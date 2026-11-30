@@ -179,8 +179,27 @@ html[data-theme="light"] .social-beta-lettering{color:#97491f;opacity:.64}
  </div>
 </header>
 
+<section class="home-overview" aria-labelledby="home-overview-title">
+ <h2 id="home-overview-title">Sua escola no dia a dia</h2>
+ <div class="home-overview-grid">
+  <button type="button" class="outline-button home-overview-card" data-go="jornada" aria-labelledby="home-progress-label" aria-describedby="home-progress-summary">
+   <svg class="home-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#nav-icon-journey"/></svg>
+   <span class="home-overview-copy"><strong id="home-progress-label">Minha jornada</strong><small id="home-progress-summary">Acompanhe seu progresso</small></span>
+   <span class="home-overview-arrow" aria-hidden="true">→</span>
+  </button>
+  <button type="button" class="outline-button home-overview-card" data-go="rotina" aria-labelledby="home-routine-label" aria-describedby="home-routine-summary">
+   <svg class="home-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#nav-icon-routine"/></svg>
+   <span class="home-overview-copy"><strong id="home-routine-label">Rotina</strong><small id="home-routine-summary">Planeje seus horários</small></span>
+   <span class="home-overview-arrow" aria-hidden="true">→</span>
+  </button>
+  <button type="button" class="outline-button home-overview-card" data-go="oportunidades" aria-labelledby="home-opportunities-label" aria-describedby="home-opportunities-summary">
+   <svg class="home-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#nav-icon-opportunities"/></svg>
+   <span class="home-overview-copy"><strong id="home-opportunities-label">Oportunidades</strong><small id="home-opportunities-summary">Materiais gratuitos e programas de apoio</small></span>
+   <span class="home-overview-arrow" aria-hidden="true">→</span>
+  </button>
+ </div>
+</section>
 <nav class="home-shortcuts" aria-label="Atalhos do Início">
- <button type="button" class="outline-button" data-go="jornada"><svg class="home-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#nav-icon-journey"/></svg>Minha jornada</button>
  <button type="button" class="outline-button" data-go="apoio"><svg class="home-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#nav-icon-support"/></svg>Rede de Apoio</button>
 </nav>
 </section><section class="page" id="page-jornada" aria-labelledby="journey-title"><div class="page-intro"><span class="section-kicker">SEU PROGRESSO</span><h1 id="journey-title">Minha jornada</h1><p>Explore suas ilhas e acompanhe cada conquista.</p></div><div class="dashboard-grid"><div class="journey-column"><article class="journey-map surface-card"><div class="map-top"><div><span class="section-kicker" id="island-number">EXPEDIÇÃO 01 · ILHA 01</span><h2 id="island-title">Ilha da Aurora</h2><p id="island-subtitle">Toda grande jornada começa com um pequeno passo.</p></div><span class="island-tag" id="island-tag">0 / 300 XP</span></div><div class="map-art" id="map-art" aria-label="Trilha da ilha"></div><div class="map-controls"><button class="map-arrow" id="previous-island" aria-label="Ver ilha anterior">←</button><div id="island-dots" aria-label="Ilhas da expedição"></div><button class="map-arrow" id="next-island" aria-label="Ver próxima ilha">→</button></div><div class="map-bottom"><div><span class="map-compass">⌁</span><div><strong id="map-next">Um novo mundo espera por você</strong><small id="map-remaining">Faltam 300 XP para a próxima ilha</small></div></div><button class="primary-button" data-start-personalized>Continuar jornada <span>→</span></button></div></article>
@@ -667,7 +686,7 @@ function navigate(page,changeHash=true){
   $('breadcrumb').textContent=labels[page];
   if(changeHash&&location.hash!=='#'+page){try{history.replaceState(null,'','#'+page);}catch{location.hash=page;}}
   $('grade-onboarding').hidden=Boolean(A.schoolYear(learner))||!['aprendizagem','rotina'].includes(page);
-  if(page==='inicio')renderPersonalization();
+  if(page==='inicio'){renderPersonalization();renderHomeOverview();}
   if(page==='jornada'){renderMap();renderJourneyMetrics();}
   if(page==='recompensas')renderRewards();
   if(page==='perfil'){fillProfile();renderProfileEvidence();}
@@ -690,7 +709,9 @@ function render(){
   const weekday=new Date(today+'T12:00:00').getDay(), monday=J.shiftDay(today,-((weekday+6)%7));
   $('week-row').innerHTML=['S','T','Q','Q','S','S','D'].map((label,i)=>{const date=J.shiftDay(monday,i),done=J.dayXP(progress,date)>=20,frozen=progress.frozen.includes(date);return `<div class="week-day ${date===today?'today':''} ${done?'done':''} ${frozen?'frozen':''}" title="${date}: ${done?'meta atingida':frozen?'dia protegido':'meta pendente'}"><span>${label}</span><b>${done?'✓':frozen?'❄':new Date(date+'T12:00:00').getDate()}</b></div>`;}).join('');
   $('level-number').textContent=p.level;$('rank-name').textContent=rank.name;$('level-caption').textContent='Nível '+p.level;$('level-xp').textContent=`${p.levelXP} / 100 XP`;$('next-level').textContent='Nível '+(p.level+1);$('level-progress').style.width=p.levelXP+'%';$('total-xp').textContent=p.xp+' XP';
-  renderMap();renderRanks();renderRewards();renderPersonalization();renderJourneyMetrics();if(state.page==='rotina'&&routineInitialized)renderRoutineCalendar();
+  renderMap();renderRanks();renderRewards();renderPersonalization();renderJourneyMetrics();
+  if(state.page==='inicio')renderHomeOverview(p.xp,streak.count);
+  if(state.page==='rotina'&&routineInitialized)renderRoutineCalendar();
 }
 function renderMap(){
   const p=J.progress(progress),view=state.viewIsland===null?p.islandIndex:state.viewIsland;
@@ -949,11 +970,21 @@ function renderCommitments(){
  $('routine-commitments').innerHTML=routineWorking.commitments.length?routineWorking.commitments.map(c=>`<article class="routine-commitment-item"><strong>${esc(c.title)}</strong><small>${c.days.map(d=>R.days[d].slice(0,3)).join(' · ')} · ${R.time(c.start)}–${R.time(c.end)}</small><div class="routine-commitment-actions"><button type="button" class="routine-action" data-routine-edit-commitment="${c.id}">Editar</button><button type="button" class="routine-action routine-action--danger" data-routine-remove-commitment="${c.id}">Remover</button></div></article>`).join(''):'<p class="routine-commitment-list-empty">Nenhum compromisso fixo informado. Adicione os horários que não devem receber estudos.</p>';
 }
 function routineConflicts(){return R.validate(routineWorking.sessions,routineWorking.config,routineWorking.commitments,{allowedSubjects:routineSubjects()});}
-function renderRoutineToday(){
+function upcomingStudyBlocks(sessions){
  const now=new Date(),day=(now.getDay()+6)%7,minutesNow=now.getHours()*60+now.getMinutes();
- const upcoming=routineWorking.sessions
-  .filter(s=>s.day===day&&s.end>minutesNow&&!R.completed(routine,s.id,today))
+ return sessions.filter(s=>s.day===day&&s.end>minutesNow&&!R.completed(routine,s.id,today))
   .sort((a,b)=>a.start-b.start);
+}
+function renderHomeOverview(xp=J.xp(progress),streak=J.streak(progress,today).count){
+ const days=streak===1?'1 dia de sequência':streak+' dias de sequência';
+ $('home-progress-summary').textContent=xp?xp.toLocaleString('pt-BR')+' XP'+(streak?' · '+days:''):'Seu progresso aparece aqui';
+ const nextBlock=upcomingStudyBlocks(routine.sessions)[0];
+ $('home-routine-summary').textContent=nextBlock
+  ? 'Hoje, '+R.time(nextBlock.start)+' · '+(nextBlock.title||subjectName(nextBlock.subject))
+  : routine.sessions.length?'Nenhum bloco restante hoje':'Planeje seus horários';
+}
+function renderRoutineToday(){
+ const upcoming=upcomingStudyBlocks(routineWorking.sessions);
  const summary=routineDirty?'<p class="routine-today-note">Prévia da rotina. Salve na semana para confirmar.</p>':'';
  const empty=routineWorking.sessions.length?'Nenhum bloco pendente para o restante de hoje.':'Você ainda não tem blocos de estudo na rotina.';
  const rows=upcoming.slice(0,3).map(s=>

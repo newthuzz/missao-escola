@@ -1,6 +1,6 @@
 # Início e permanência escolar
 
-O Início é a tela de boas-vindas. Ele apresenta a missão do projeto, o botão para começar ou retomar os estudos e os atalhos para **Minha Jornada** e **Rede de Apoio**. A escolha do ano aparece ao entrar em Estudos. A Rede de Apoio reúne o check-in opcional, e os indicadores ficam em Minha Jornada. Os quatro pilares ficam em **Nosso Impacto**, acessível pelo menu.
+O Início é a tela de boas-vindas. Ele apresenta a missão do projeto, o botão para começar ou retomar os estudos e um resumo de progresso, rotina e oportunidades. A **Rede de Apoio** tem um atalho logo abaixo. A escolha do ano aparece ao entrar em Estudos. A Rede de Apoio reúne o check-in opcional, e os indicadores ficam em Minha Jornada. Os quatro pilares ficam em **Nosso Impacto**, acessível pelo menu.
 
 ## Dados do painel
 

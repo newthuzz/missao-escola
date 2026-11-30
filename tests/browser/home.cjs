@@ -7,6 +7,7 @@ const root=path.resolve(__dirname,'../../dist');
  try{
   browser=await chromium.launch({headless:true,executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
   const page=await browser.newPage({viewport:{width:1440,height:1000},reducedMotion:'reduce'}),errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(15000);
+  await page.clock.setFixedTime(new Date('2026-11-30T12:00:00'));
   await page.addInitScript(()=>localStorage.setItem('missao-escola-personal-v1',JSON.stringify({version:2,selectedGrade:7})));
   await page.goto('http://127.0.0.1:'+server.address().port);await page.waitForFunction(()=>document.querySelector('.mobile-nav [data-page="social"]'));
   await page.locator('#app-splash').waitFor({state:'detached'});
@@ -17,7 +18,10 @@ const root=path.resolve(__dirname,'../../dist');
   const openSupport=()=>home.getByRole('button',{name:'Rede de Apoio'}).click();
   assert.equal(await home.locator('h1').innerText(),'Nenhum aluno deve ficar para trás.');
   assert.equal(await home.locator('.home-study .primary-button').count(),1);
-  assert.deepEqual(await home.locator('.home-shortcuts button').allTextContents(),['Minha jornada','Rede de Apoio']);
+  assert.deepEqual(await home.locator('.home-overview-card strong').allTextContents(),['Minha jornada','Rotina','Oportunidades']);
+  assert.deepEqual(await home.locator('.home-shortcuts button').allTextContents(),['Rede de Apoio']);
+  assert.equal(await home.locator('#home-progress-summary').innerText(),'Seu progresso aparece aqui');
+  assert.equal(await home.locator('#home-routine-summary').innerText(),'Planeje seus horários');
   assert.equal(await home.locator('details,dl,#home-checkin').count(),0);
   assert.ok(await page.locator('#grade-onboarding').isHidden());
 
@@ -83,6 +87,21 @@ const root=path.resolve(__dirname,'../../dist');
   assert.match(await journey.locator('#home-study-progress').innerText(),/1 de .* no plano atual/);
   assert.match(await journey.locator('#home-recovery-progress').innerText(),/1 questão com revisão sugerida/);
   await openHome();
+  assert.equal(await home.locator('#home-progress-summary').innerText(),'20 XP · 1 dia de sequência');
+  assert.equal(await home.locator('#home-routine-summary').innerText(),'Nenhum bloco restante hoje');
+  await page.evaluate(()=>{
+   const next={...routine.sessions[0],id:'test-next-home',day:(new Date().getDay()+6)%7,start:900,end:920,title:'Revisão de frações'};
+   routine.sessions.push(next);
+   routineWorking=structuredClone(routine);
+   render();
+  });
+  assert.equal(await home.locator('#home-routine-summary').innerText(),'Hoje, 15:00 · Revisão de frações');
+  await home.getByRole('button',{name:'Rotina',exact:true}).click();
+  assert.match(await page.locator('#routine-today-blocks').textContent(),/Revisão de frações/);
+  await openHome();
+  await home.getByRole('button',{name:'Oportunidades',exact:true}).click();
+  assert.ok(await page.locator('#page-oportunidades').isVisible());
+  await openHome();
   console.log('PASS exact study resumption and progress in Minha Jornada');
 
   for(const width of [1440,1024,768,390,320]){
@@ -90,7 +109,7 @@ const root=path.resolve(__dirname,'../../dist');
    for(const theme of ['light','dark']){
     if(await page.getAttribute('html','data-theme')!==theme)await page.locator('#theme-toggle').click();
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),width+' '+theme+' overflow');
-    for(const card of await home.locator('.home-shortcuts,.home-study,.home-welcome').all()){
+    for(const card of await home.locator('.home-overview-card,.home-shortcuts,.home-study,.home-welcome').all()){
      const box=await card.boundingBox();
      assert.ok(box.x>=0&&box.x+box.width<=width+1);
     }
