@@ -8,6 +8,7 @@ try {
  const ids=await seedPedagogy(db);
  await db.exec(sql('social.sql'));
  await db.exec(sql('migrations/20261126161316_mission_rewards.sql'));
+ await db.exec(sql('migrations/20261130145023_mission_rewards_studio.sql'));
  await db.query('insert into public.edu_workspace_owners(user_id) values($1)',[ids.admin]);
  const call=(user,mode,operation,body={})=>asUser(db,user,async()=>{
   const rows=(await db.query('select public.mission_rewards_action($1,$2,$3) result',[mode,operation,JSON.stringify(body)])).rows;
@@ -126,10 +127,22 @@ try {
  assert.equal(admin.walletInconsistencies,0);
  assert.equal(admin.stockInconsistencies,0);
 
+ const lantern={code:'lanterna',cost:25};
+ await assert.rejects(()=>call(null,'real','studio_state'),error=>error.code==='42501');
+ await assert.rejects(()=>demo('studio_redeem',lantern),error=>error.code==='22023');
+ await assert.rejects(()=>student('studio_redeem',{...lantern,cost:1}),/custo do item mudou/);
+ await assert.rejects(()=>call(ids.other,'real','studio_redeem',lantern),/insuficiente/);
+ assert.deepEqual(await student('studio_redeem',lantern),{balance:115,items:['lanterna']});
+ assert.deepEqual(await student('studio_redeem',lantern),{balance:115,items:['lanterna']});
+ assert.deepEqual(await call(ids.other,'real','studio_state'),{balance:0,items:[]});
+ assert.equal((await student('balance')).balance,115);
+ assert.equal((await student('state')).history.filter(row=>row.description==='Ateliê · Lanterna dos vaga-lumes').length,1);
+ assert.equal((await owner('admin_state')).walletInconsistencies,0);
+
  const session=uuid(102);
  await db.query('insert into auth.sessions(id,user_id) values($1,$2)',[session,ids.student]);
  await db.query("select set_config('request.jwt.claims',$1,false)",[JSON.stringify({session_id:session})]);
- assert.equal((await student('balance')).balance,140);
+ assert.equal((await student('balance')).balance,115);
  await db.query('delete from auth.sessions where id=$1',[session]);
  await assert.rejects(()=>student('balance'),error=>error.code==='42501');
  console.log('PASS Mission Rewards SQL: verified activity and personalized goal, duplicates, rules and school projects, reserve/stock/status/refund/delivery, ownership, admin audit, demo isolation, revoked session.');

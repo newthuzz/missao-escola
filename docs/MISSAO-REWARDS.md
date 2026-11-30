@@ -1,6 +1,8 @@
 # Missão Rewards
 
-A carteira de Mission Points usa a conta existente do Supabase. O XP continua medindo a evolução na jornada. As estrelas históricas e os itens já adquiridos podem ser usados no **Ateliê visual**, na página de recompensas. A página mostra os dois saldos e permite navegar entre os benefícios em MP e o Ateliê. Missões, resgates, histórico e parceiros ficam em seções recolhíveis da aba de benefícios. O Ateliê e os backups do navegador não alimentam o saldo de MP.
+A carteira de Mission Points usa a conta existente do Supabase. O mesmo saldo paga os benefícios do programa e os itens permanentes do **Ateliê visual**. O XP acompanha a evolução na jornada. Os itens comprados com estrelas continuam na coleção existente. Os créditos históricos ficam no backup de estudos e não são convertidos em MP, porque o saldo antigo era calculado no navegador. Os escudos já guardados continuam protegendo a sequência. O novo catálogo usa itens permanentes.
+
+O resgate do Ateliê é validado pelo servidor e aparece no histórico da mesma carteira dos benefícios. Cada item só é debitado uma vez por conta. A coleção de resgates em MP é consultada ao abrir a conta e ao entrar nas recompensas.
 
 ## Como os pontos são registrados
 

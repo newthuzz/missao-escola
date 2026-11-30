@@ -7,8 +7,14 @@ const view = document.querySelector('#mp-view');
 const notice = document.querySelector('#mp-mode-notice');
 const status = document.querySelector('#mp-status');
 const programBalance = document.querySelector('#mp-program-balance');
+export let rewardsBalance=null;
+export let studioReady=false;
+let studioChanged=false;
 function showProgramBalance(value) {
+ rewardsBalance=value;
  programBalance.textContent=value===null?'— MP':points(value);
+ document.querySelector('#top-coins').textContent=value===null?'—':number.format(value);
+ window.dispatchEvent(new Event('missao-rewards-balance'));
 }
 const number = new Intl.NumberFormat('pt-BR');
 const date = new Intl.DateTimeFormat('pt-BR', {dateStyle:'short', timeStyle:'short'});
@@ -158,11 +164,12 @@ function paint() {
 
 async function refresh(ticket=version) {
  const currentMode=mode;
+ const studioTicket=studioRequest;
  const [data,admin]=await Promise.all([call('state',{offset:historyOffset}),adminVisible?call('admin_state',{offset:adminOffset}):null]);
  if(ticket!==version)return;
  stateData=data;
  adminData=admin;
- if(currentMode==='real')showProgramBalance(data.balance);
+ if(currentMode==='real'&&studioTicket===studioRequest)showProgramBalance(data.balance);
  paint();
 }
 
@@ -333,21 +340,54 @@ page.addEventListener('submit',event=>{
  });
 });
 
-let balanceRequest;
-async function refreshProgramBalance() {
+let studioRequest=0;
+async function syncStudio(operation,body={}) {
  const user=getAccountUser();
- if(!user||balanceRequest===user)return;
- balanceRequest=user;
- try{
-  const data=await call('balance',{},'real');
-  if(user===getAccountUser())showProgramBalance(data.balance);
- }catch{}finally{if(balanceRequest===user)balanceRequest=null;}
+ if(!user)throw Error('Entre na sua conta para resgatar itens com MP.');
+ const ticket=operation==='studio_redeem'?++studioRequest:studioRequest;
+ const data=await call(operation,body,'real');
+ if(user!==getAccountUser()||ticket!==studioRequest)return false;
+ studioReady=true;
+ if(operation==='studio_redeem'){
+  studioRequest++;
+  studioChanged=true;
+ }
+ for(const id of data.items){
+  const item=J.rewards.find(reward=>reward.id===id&&reward.type!=='consumable');
+  if(item&&!J.ownsReward(progress,id))progress.purchases.push({item:id,cost:item.cost,date:today,mpOwner:user});
+ }
+ showProgramBalance(data.balance);
+ renderMap();
+ return true;
 }
+export function redeemStudioReward(item) {
+ return syncStudio('studio_redeem',{code:item.id,cost:item.cost});
+}
+export async function openProgramMissions(){
+ if(mode!=='real'){
+  mode='real';historyOffset=0;adminOffset=0;adminVisible=false;
+  await load();
+ }
+ const missions=view.querySelector('[data-mp-detail="missions"]');
+ if(missions){
+  missions.open=true;
+  missions.querySelector('summary').focus();
+ }else document.querySelector('#reward-tab-benefits').focus();
+}
+function refreshStudio(){
+ if(getAccountUser())void syncStudio('studio_state').catch(()=>{});
+}
+window.addEventListener('missao-rewards-tab',event=>{
+ if(event.detail==='reward-tab-benefits'&&studioChanged&&mode==='real'&&stateData){
+  studioChanged=false;
+  void refresh().catch(report);
+ }
+});
 window.addEventListener('missao-navigation',event=>{
  const next=event.detail;
  if(next==='recompensas'){
   void load();
-  if(mode==='demo')void refreshProgramBalance();
+  refreshStudio();
  }
  else{
   version++;
@@ -358,15 +398,20 @@ window.addEventListener('missao-account-change',()=>{
  const next=getAccountUser();
  if(next===owner)return;
  owner=next;
+ studioRequest++;
+ studioReady=false;
+ studioChanged=false;
+ J.setStudioOwner(next);
  pendingRequests.clear();
  showProgramBalance(null);
  adminVisible=false;
  historyOffset=0;
  adminOffset=0;
  modal?.close();
- if(state.page==='recompensas'){
-  void load();
-  if(mode==='demo')void refreshProgramBalance();
- }
+ renderMap();
+ if(state.page==='recompensas')void load();
+ refreshStudio();
 });
+J.setStudioOwner(getAccountUser());
+refreshStudio();
 if(state.page==='recompensas')void load();

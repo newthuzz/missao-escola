@@ -2,7 +2,7 @@ import {renderAvatarFigure} from './avatar-figure.js';
 import {avatar} from './social-art.js';
 import {validAvatar} from './avatar-catalog.mjs';
 export const rewardCharacters={cometa:'comet~sunset~none',astronauta:'astronaut~original~none','raposa-aurora':'fox~sunset~none','guardiao-bosque':'sprout~mint~none','dragao-eclipse':'dragon~violet~none','robo-orbital':'robot~mint~none','pinguim-polar':'penguin~original~none','fenix-solar':'phoenix~sunset~none','baleia-celeste':'starwhale~violet~none'};
-const owns=(p,id)=>Boolean(id&&p?.purchases?.some(item=>item.item===id));
+const owns=(p,id)=>Boolean(id&&(globalThis.Journey?.ownsReward(p,id)??p?.purchases?.some(item=>item.item===id)));
 export function resolveRewardLook(p,profile=null){
  const look=p?.rewardLook||{},special=(look.source==='collection'||!validAvatar(profile))&&owns(p,p?.equipped)&&Object.hasOwn(rewardCharacters,p.equipped)?p.equipped:null;
  const base=special?rewardCharacters[special]:validAvatar(profile)&&look.source!=='collection'?profile:'local-default';

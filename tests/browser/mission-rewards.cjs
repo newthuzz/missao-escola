@@ -10,7 +10,7 @@ const assets={'.js':'text/javascript','.mjs':'text/javascript','.css':'text/css'
  const {createPedagogyDB,seedPedagogy,asUser,action}=await import('../pedagogy-db.test.mjs');
  const db=await createPedagogyDB();
  const ids=await seedPedagogy(db);
- for(const name of ['social.sql','migrations/20261126161316_mission_rewards.sql']){
+ for(const name of ['social.sql','migrations/20261126161316_mission_rewards.sql','migrations/20261130145023_mission_rewards_studio.sql']){
   await db.exec(fs.readFileSync(path.resolve(__dirname,'../../supabase',name),'utf8'));
  }
  await db.query('insert into public.edu_workspace_owners(user_id) values($1)',[ids.admin]);
@@ -122,7 +122,22 @@ const assets={'.js':'text/javascript','.mjs':'text/javascript','.css':'text/css'
   assert.equal(await studioTab.getAttribute('aria-selected'),'true');
   assert.ok(await student.locator('#mission-rewards').isHidden());
   assert.ok(await student.getByRole('tabpanel',{name:'Ateliê visual'}).isVisible());
-  assert.ok(await student.locator('#wallet-coins').isVisible());
+  assert.ok(await student.locator('#mp-program-balance').isVisible());
+  assert.equal(await student.getByRole('button',{name:'Entre para resgatar com MP'}).count(),0);
+  await serial(()=>db.query("select mission_rewards.post('real',$1,'earn','fixture:studio','Crédito de teste',30)",[ids.student]));
+  await student.reload();
+  await student.locator('#mp-program-balance').getByText('30 MP',{exact:true}).waitFor();
+  await studioTab.click();
+  await student.locator('[data-reward-buy="lanterna"]').click();
+  await student.getByRole('button',{name:'Resgatar por 25 MP'}).click();
+  await student.getByRole('heading',{name:/Agora é seu/}).waitFor();
+  assert.equal(await currentBalance(),'5 MP');
+  await student.keyboard.press('Escape');
+  await benefitsTab.click();
+  await student.getByRole('heading',{name:'Catálogo de benefícios'}).waitFor();
+  await student.getByText('Histórico da carteira',{exact:true}).click();
+  await student.getByText('Ateliê · Lanterna dos vaga-lumes',{exact:true}).waitFor();
+  await studioTab.focus();
   await student.keyboard.press('Home');
   assert.equal(await benefitsTab.getAttribute('aria-selected'),'true');
   assert.ok(await student.locator('#reward-studio-section').isHidden());
