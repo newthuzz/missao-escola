@@ -47,24 +47,60 @@ function detail(id,title,content,opened) {
 }
 const badge = (text)=>'<span class="mp-badge">'+escape(text)+'</span>';
 
+const catalogPhotos = {
+ school:'./assets/rewards/kit-escolar.webp',
+ study:'./assets/rewards/oficina.webp',
+ rewards:'./assets/rewards/emblema.webp',
+ routine:'./assets/rewards/oficina.webp',
+ opportunities:'./assets/rewards/livros.webp'
+};
+
+function benefitPhoto(image,label) {
+ const source=Object.hasOwn(catalogPhotos,image)?catalogPhotos[image]:catalogPhotos.school;
+ return `<div class="mp-benefit-photo">
+  <img src="${source}" width="506" height="506" loading="lazy" decoding="async" alt="">
+  <span>${escape(label)}</span>
+ </div>`;
+}
+
+function catalogPreview() {
+ const examples=[
+  {image:'school',title:'Kit de materiais',description:'Cadernos e itens de escrita para as aulas.'},
+  {image:'study',title:'Oficina de estudos',description:'Uma atividade para organizar sua rotina de estudos.'},
+  {image:'opportunities',title:'Livros e apostilas',description:'Materiais para consultar, praticar e revisar.'}
+ ];
+ return `<section class="mp-panel" aria-labelledby="mp-preview-title"><h2 id="mp-preview-title">Exemplos de benefícios</h2>
+ <p class="mp-catalog-intro">Veja o que o programa pode oferecer quando houver parcerias e estoque confirmados.</p>
+ <div class="mp-benefit-grid">${examples.map(item=>`<article class="mp-card mp-benefit-card">
+  ${benefitPhoto(item.image,'Exemplo ilustrativo')}
+  <div class="mp-benefit-copy"><h3>${item.title}</h3><p>${item.description}</p></div>
+ </article>`).join('')}</div></section>`;
+}
+
 function catalog(data) {
- if(!data.catalog.length)return empty('Nenhum benefício confirmado está disponível neste ambiente.');
- return Object.entries(categories).map(([code,label])=>{
-  const items=data.catalog.filter(item=>item.category===code);
-  if(!items.length)return '';
-  return '<h3>'+label+'</h3><div class="mp-grid">'+items.map(item=>{
-   const available=item.available>0;
-   const images={school:'school',study:'study',rewards:'rewards',routine:'routine',opportunities:'opportunities'};
-   const icon=images[item.image]||'rewards';
-   const type=mode==='demo'?'Demonstrativo':code==='digital'?'Digital':'Benefício real';
-   const note=item.redeemed?'Resgate registrado':!item.eligible?'Verifique o vínculo exigido':!available?'Sem estoque':data.balance<item.cost?'Saldo insuficiente':'';
-   return `<article class="mp-card"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#nav-icon-${icon}"/></svg>${badge(type)}
-   <h4>${escape(item.title)}</h4><p>${escape(item.description)}</p>
-   <p><strong>${points(item.cost)}</strong> · ${number.format(item.available)} ${item.available===1?'disponível':'disponíveis'}</p>
-   <p>Elegibilidade: ${escape(item.eligibility)}${item.partner?' · '+escape(item.partner):''}</p>
-   <p>${escape(item.conditions)}</p>${note?'<p class="mp-empty">'+note+'</p>':action('confirm','Solicitar resgate',item.code)}</article>`;
-  }).join('')+'</div>';
- }).join('');
+ if(!data.catalog.length)return mode==='demo'?empty('Nenhum item de demonstração disponível.'):
+  `<div class="mp-catalog-empty"><p>Nenhum benefício confirmado está disponível neste ambiente.</p>
+  ${action('open_demo','Explorar demonstração')}</div>`;
+ return `<div class="mp-benefit-grid">${Object.entries(categories).flatMap(([code,label])=>
+  data.catalog.filter(item=>item.category===code).map(item=>{
+   const type=mode==='demo'?'Demonstração':code==='digital'?'Item digital':'Benefício real';
+   const note=item.redeemed?'Resgate registrado':!item.eligible?'Verifique o vínculo exigido':item.available<=0?'Sem estoque':
+    data.balance<item.cost?'Faltam '+points(item.cost-data.balance):'';
+   const remaining=number.format(item.available)+(item.available===1?' disponível':' disponíveis');
+   return `<article class="mp-card mp-benefit-card">
+    ${benefitPhoto(item.image,mode==='demo'?type:'Imagem ilustrativa')}
+    <div class="mp-benefit-copy">
+     <p class="mp-benefit-category">${label}${mode==='real'?' · '+type:''}</p>
+     <h3>${escape(item.title)}</h3><p>${escape(item.description)}</p>
+     <div class="mp-benefit-value"><strong>${points(item.cost)}</strong><span>${mode==='demo'?'Estoque simulado':remaining}</span></div>
+     <details class="mp-benefit-details"><summary>Condições do benefício</summary>
+      <p>Elegibilidade: ${escape(item.eligibility)}${item.partner?' · '+escape(item.partner):''}</p><p>${escape(item.conditions)}</p>
+     </details>
+     <div class="mp-benefit-action">${note?'<p>'+escape(note)+'</p>':action('confirm',mode==='demo'?'Simular resgate':'Solicitar resgate',item.code)}</div>
+    </div>
+   </article>`;
+  })
+ ).join('')}</div>`;
 }
 
 function missions(data) {
@@ -112,6 +148,7 @@ function paint() {
  (adminVisible&&adminData?renderRewardsAdmin(adminData,stateData.rules,mode,adminOffset):'')+
  (mode==='demo'?'<p class="mp-demo-balance"><strong>Saldo de teste: '+points(stateData.balance)+'</strong></p>':'')+
  '<section class="mp-panel"><h2>Catálogo de benefícios</h2>'+catalog(stateData)+'</section>'+
+ (mode==='real'&&!stateData.catalog.length?catalogPreview():'')+
  detail('missions','Como ganhar MP',missions(stateData),opened)+
  detail('redemptions','Meus resgates',redemptions(stateData),opened)+
  detail('history','Histórico da carteira','<p>Pontos acumulados em atividades: <strong>'+points(stateData.total)+'</strong></p>'+history(stateData),opened)+
@@ -147,11 +184,11 @@ async function load() {
  adminData=null;
  resetStatus();
  page.querySelectorAll('[data-mp-mode]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.mpMode===mode)));
- notice.textContent=mode==='demo'?'Modo demonstrativo · Pontos fictícios e resgates simulados':'Use seus pontos para resgatar benefícios.';
+ notice.textContent=mode==='demo'?'Modo demonstrativo · Pontos fictícios e resgates simulados':'';
  notice.classList.toggle('is-demo',mode==='demo');
  if(!getAccountUser()){
   view.innerHTML=empty('Entre com sua conta para acessar as atividades e salvar a carteira deste ambiente.')+
-   '<button type="button" class="primary-button" data-go="social">Entrar na minha conta</button>';
+   '<button type="button" class="primary-button" data-go="social">Entrar na minha conta</button>'+catalogPreview();
   return;
  }
  view.innerHTML=empty('Carregando a carteira…');
@@ -195,7 +232,7 @@ function confirmItem(code) {
  if(!item)return;
  const key=mode+':'+code;
  if(!pendingRequests.has(key))pendingRequests.set(key,crypto.randomUUID());
- showDialog(item.title,`<p>Serão reservados <strong>${points(item.cost)}</strong>. ${escape(item.conditions)}</p>
+ showDialog(item.title,`${benefitPhoto(item.image,mode==='demo'?'Simulação':'Imagem ilustrativa')}<p>Serão reservados <strong>${points(item.cost)}</strong>. ${escape(item.conditions)}</p>
  <form data-mp-form="redeem" data-code="${escape(code)}"><button class="primary-button">Confirmar resgate</button></form>`);
 }
 
@@ -219,12 +256,14 @@ page.addEventListener('click',event=>{
  const button=event.target.closest('button');
  if(!button)return;
  const chosen=button.dataset.mpMode;
- if(chosen){
-  if(chosen!==mode){
+ if(chosen||button.dataset.mpAction==='open_demo'){
+  const nextMode=chosen||'demo';
+  if(nextMode!==mode){
    modal?.close();
-   mode=chosen;
+   mode=nextMode;
    historyOffset=0;adminOffset=0;adminVisible=false;
    void load();
+   if(!chosen)page.querySelector('[data-mp-mode="demo"]').focus();
   }
   return;
  }

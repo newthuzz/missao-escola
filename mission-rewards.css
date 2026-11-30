@@ -3,6 +3,7 @@
 .mp-controls button { min-height:44px; }
 .mp-controls [aria-pressed="true"] { background:var(--brand-soft); border-color:var(--brand); color:var(--ink); font-weight:700; }
 #mp-mode-notice { margin:.75rem 0; color:var(--muted); }
+#mp-mode-notice:empty { display:none; }
 #mp-mode-notice.is-demo { padding:.6rem .8rem; background:var(--brand-soft); color:var(--ink); border-inline-start:3px solid var(--brand); border-radius:.4rem; font-weight:700; }
 #mp-status { color:var(--brand); }
 #mp-status.is-error { color:var(--ink); border-inline-start:3px solid var(--brand); padding-inline-start:.65rem; }
@@ -51,7 +52,17 @@
 .mp-dialog [data-mp-feedback] { color:var(--muted); }
 .mp-dialog [data-mp-feedback]:empty { margin:0; }
 
-#page-recompensas .page-intro { margin-bottom:1rem; }
+.mp-hero {
+ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,24%); align-items:center; gap:clamp(.5rem,4vw,2.75rem);
+ margin:0 0 .85rem; padding:clamp(.95rem,4vw,2.5rem); border-radius:1.25rem;
+ background:radial-gradient(ellipse at 82% 50%,#245748,transparent 72%),#102e27; color:#f4fcf6;
+}
+.mp-hero-copy { min-width:0; overflow-wrap:anywhere; }
+#page-recompensas .mp-hero h1 {
+ margin:0; color:#f4fcf6; font-size:clamp(1.65rem,5vw,3.2rem); line-height:1.1; letter-spacing:-.035em;
+}
+.mp-hero p { margin:.6rem 0 0; max-width:43ch; color:#d5e9dc; line-height:1.5; }
+.mp-hero-art { display:block; width:min(100%,10rem); height:auto; border-radius:50%; border:2px solid #bfd896; justify-self:center; }
 .mp-balance { grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr)); }
 .mp-balance article { padding:clamp(.65rem,2vw,1rem); min-width:0; overflow-wrap:anywhere; }
 .mp-balance article + article { background:var(--panel); }
@@ -69,3 +80,34 @@
 #page-recompensas [role="tabpanel"][hidden] { display:none; }
 .reward-tabs button:focus-visible,#page-recompensas [role="tabpanel"]:focus-visible { outline:3px solid var(--brand); outline-offset:2px; }
 .mp-demo-balance { color:var(--ink); }
+.mp-catalog-intro { margin:-.25rem 0 .75rem; color:var(--muted); }
+.mp-catalog-empty {
+ display:flex; flex-wrap:wrap; gap:.55rem 1rem; align-items:center; justify-content:space-between;
+ padding:.75rem 1rem; background:var(--panel); border:1px solid var(--line); border-radius:.85rem;
+}
+.mp-catalog-empty p { margin:0; color:var(--muted); }
+.mp-benefit-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,15.5rem),1fr)); gap:.8rem; }
+.mp-benefit-card { display:flex; flex-direction:column; padding:0; overflow:hidden; }
+.mp-benefit-photo { position:relative; background:var(--brand-soft); }
+.mp-benefit-photo img { display:block; width:100%; height:auto; aspect-ratio:16/9; object-fit:cover; }
+.mp-benefit-photo span {
+ position:absolute; inset-block-start:.65rem; inset-inline-start:.65rem; max-width:calc(100% - 1.3rem);
+ padding:.2rem .55rem; border-radius:.4rem; color:#f3fcf5; background:#12342d; font-size:.78rem; font-weight:650;
+}
+.mp-benefit-copy { flex:1; display:flex; flex-direction:column; padding:.85rem; min-width:0; }
+.mp-benefit-copy .mp-benefit-category { margin:0; font-size:.8rem; }
+.mp-benefit-copy h3 { font-size:1.08rem; line-height:1.35; }
+.mp-benefit-value {
+ display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:.25rem .6rem;
+ margin:auto 0 0; padding-top:.4rem; color:var(--muted); font-size:.85rem;
+}
+.mp-benefit-value strong { color:var(--ink); font-size:1.2rem; padding:.12rem .45rem; background:var(--brand-soft); border-radius:.4rem; }
+.mp-benefit-details summary {
+ display:list-item; align-content:center; min-height:44px; margin-top:.35rem; cursor:pointer; color:var(--ink); font-size:.9rem;
+}
+.mp-benefit-action { margin-top:.3rem; }
+.mp-benefit-action p { margin:0; font-weight:650; }
+.mp-benefit-action button { width:100%; justify-content:center; }
+.mp-benefit-card button,.mp-catalog-empty button { min-height:44px; white-space:normal; }
+.mp-dialog .mp-benefit-photo { margin:.75rem 0; border-radius:.6rem; overflow:hidden; }
+.mp-dialog .mp-benefit-photo img { max-height:12rem; }

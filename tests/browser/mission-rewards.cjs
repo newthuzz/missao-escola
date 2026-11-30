@@ -72,9 +72,15 @@ const assets={'.js':'text/javascript','.mjs':'text/javascript','.css':'text/css'
   assert.equal(await currentBalance(),'0 MP');
   assert.ok(await student.getByText('Nenhum benefício confirmado está disponível neste ambiente.').isVisible());
   assert.equal(await student.getByRole('button',{name:'Administrar programa'}).count(),0);
-  await student.getByRole('button',{name:'Demonstração',exact:true}).click();
-  await student.getByRole('heading',{name:'Catálogo de benefícios'}).waitFor();
+  assert.equal(await student.locator('[aria-labelledby="mp-preview-title"] .mp-benefit-photo img').count(),3);
+  assert.equal(await student.locator('[aria-labelledby="mp-preview-title"] button').count(),0);
+  await student.getByRole('button',{name:'Explorar demonstração',exact:true}).click();
+  await student.locator('.mp-demo-balance').waitFor();
   assert.match(await student.locator('#mp-mode-notice').innerText(),/Pontos fictícios/);
+  const photos=student.locator('#mp-view .mp-benefit-photo img');
+  assert.equal(await photos.count(),3);
+  for(const photo of await photos.all())await photo.scrollIntoViewIfNeeded();
+  await student.waitForFunction(()=>[...document.querySelectorAll('#mp-view .mp-benefit-photo img')].every(img=>img.complete&&img.naturalWidth>0));
   await student.getByText('Como ganhar MP',{exact:true}).click();
   const fractions=student.locator('.mp-card').filter({has:student.getByRole('heading',{name:'Frações em pequenas partes'})});
   await fractions.getByRole('button',{name:'Começar atividade'}).click();
@@ -89,7 +95,11 @@ const assets={'.js':'text/javascript','.mjs':'text/javascript','.css':'text/css'
   assert.equal(await demoBalance(),'Saldo de teste: 20 MP');
   assert.equal(await currentBalance(),'0 MP');
   const digital=student.locator('.mp-card').filter({has:student.getByRole('heading',{name:'Emblema ilustrativo',exact:true})});
-  await digital.getByRole('button',{name:'Solicitar resgate'}).click();
+  assert.ok(await digital.getByText('20 MP',{exact:true}).isVisible());
+  await digital.getByText('Condições do benefício',{exact:true}).click();
+  assert.ok(await digital.getByText(/não altera sua coleção/).isVisible());
+  await digital.getByRole('button',{name:'Simular resgate'}).click();
+  assert.ok(await challenge.locator('.mp-benefit-photo img').isVisible());
   deferRedeem=true;
   await challenge.getByRole('button',{name:'Confirmar resgate'}).click();
   await challenge.locator('[data-mp-feedback]').getByText(/failed|fetch|conexão/i).waitFor();
@@ -145,6 +155,12 @@ const assets={'.js':'text/javascript','.mjs':'text/javascript','.css':'text/css'
   await student.locator('.mp-dialog').waitFor();
   assert.ok(await student.locator('.mp-dialog').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
   await student.keyboard.press('Escape');
+  const guest=await browser.newPage({viewport:{width:390,height:844}});
+  guest.on('pageerror',error=>errors.push(error.message));
+  await guest.goto(origin+'/#recompensas');
+  await guest.getByRole('heading',{name:'Exemplos de benefícios'}).waitFor();
+  assert.ok(await guest.getByRole('heading',{name:'Kit de materiais'}).isVisible());
+  assert.equal(await guest.getByRole('button',{name:/Simular resgate|Solicitar resgate/}).count(),0);
   assert.deepEqual(errors,[]);
   console.log('PASS browser Mission Rewards: feedback, verified credit, lost-response retry, refund, demo isolation, owner rules, responsiveness and keyboard.');
  }finally{
