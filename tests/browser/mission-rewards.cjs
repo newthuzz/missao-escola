@@ -64,6 +64,7 @@ const assets={'.js':'text/javascript','.mjs':'text/javascript','.css':'text/css'
     await page.locator('#page-administracao').getByRole('button',{name:'Missão Rewards',exact:true}).click();
    }
    await page.getByRole('heading',{name:'Catálogo de benefícios'}).waitFor();
+   await page.getByRole('button',{name:'Atualizar',exact:true}).waitFor();
    return page;
   }
   const student=await pageFor(ids.student);
@@ -72,6 +73,13 @@ const assets={'.js':'text/javascript','.mjs':'text/javascript','.css':'text/css'
   assert.equal(await currentBalance(),'0 MP');
   assert.ok(await student.getByText('Nenhum benefício confirmado está disponível neste ambiente.').isVisible());
   assert.equal(await student.getByRole('button',{name:'Administrar programa'}).count(),0);
+  const guideButton=student.getByRole('button',{name:'Guia do programa',exact:true});
+  await guideButton.focus();
+  await student.keyboard.press('Enter');
+  assert.equal(await guideButton.getAttribute('aria-pressed'),'true');
+  assert.ok(await student.getByRole('heading',{name:'Instituições parceiras'}).isVisible());
+  assert.equal(await student.getByRole('heading',{name:'Catálogo de benefícios'}).count(),0);
+  await student.getByRole('button',{name:'Catálogo',exact:true}).click();
   assert.equal(await student.locator('[aria-labelledby="mp-preview-title"] .mp-benefit-photo img').count(),3);
   assert.equal(await student.locator('[aria-labelledby="mp-preview-title"] button').count(),0);
   await student.getByRole('button',{name:'Explorar demonstração',exact:true}).click();
@@ -81,7 +89,7 @@ const assets={'.js':'text/javascript','.mjs':'text/javascript','.css':'text/css'
   assert.equal(await photos.count(),3);
   for(const photo of await photos.all())await photo.scrollIntoViewIfNeeded();
   await student.waitForFunction(()=>[...document.querySelectorAll('#mp-view .mp-benefit-photo img')].every(img=>img.complete&&img.naturalWidth>0));
-  await student.getByText('Como ganhar MP',{exact:true}).click();
+  await student.getByRole('button',{name:'Ganhar MP',exact:true}).click();
   const fractions=student.locator('.mp-card').filter({has:student.getByRole('heading',{name:'Frações em pequenas partes'})});
   await fractions.getByRole('button',{name:'Começar atividade'}).click();
   const challenge=student.locator('.mp-dialog');
@@ -94,6 +102,7 @@ const assets={'.js':'text/javascript','.mjs':'text/javascript','.css':'text/css'
   await student.locator('#mp-status').getByText(/Atividade concluída/).waitFor();
   assert.equal(await demoBalance(),'Saldo de teste: 20 MP');
   assert.equal(await currentBalance(),'0 MP');
+  await student.getByRole('button',{name:'Catálogo',exact:true}).click();
   const digital=student.locator('.mp-card').filter({has:student.getByRole('heading',{name:'Emblema ilustrativo',exact:true})});
   assert.ok(await digital.getByText('20 MP',{exact:true}).isVisible());
   await digital.getByText('Condições do benefício',{exact:true}).click();
@@ -106,6 +115,7 @@ const assets={'.js':'text/javascript','.mjs':'text/javascript','.css':'text/css'
   await challenge.getByRole('button',{name:'Confirmar resgate'}).click();
   await student.locator('#mp-status').getByText(/Solicitação registrada/).waitFor();
   assert.equal(await demoBalance(),'Saldo de teste: 0 MP');
+  assert.equal(await student.getByRole('button',{name:'Meus resgates',exact:true}).getAttribute('aria-pressed'),'true');
   assert.equal(await student.getByRole('button',{name:'Cancelar pedido'}).count(),1);
   await student.getByRole('button',{name:'Cancelar pedido'}).click();
   await student.getByText('Cancelado',{exact:true}).last().waitFor();
@@ -113,6 +123,7 @@ const assets={'.js':'text/javascript','.mjs':'text/javascript','.css':'text/css'
   assert.equal(await currentBalance(),'0 MP');
   await student.getByRole('button',{name:'Programa',exact:true}).click();
   await student.getByRole('heading',{name:'Catálogo de benefícios'}).waitFor();
+  await student.getByRole('button',{name:'Atualizar',exact:true}).waitFor();
   assert.equal(await currentBalance(),'0 MP');
   assert.equal(await student.getByText('Emblema ilustrativo',{exact:true}).count(),0);
   const benefitsTab=student.getByRole('tab',{name:'Benefícios em MP'});
@@ -135,13 +146,13 @@ const assets={'.js':'text/javascript','.mjs':'text/javascript','.css':'text/css'
   await student.keyboard.press('Escape');
   await benefitsTab.click();
   await student.getByRole('heading',{name:'Catálogo de benefícios'}).waitFor();
-  await student.getByText('Histórico da carteira',{exact:true}).click();
+  await student.getByRole('button',{name:'Carteira',exact:true}).click();
   await student.getByText('Ateliê · Lanterna dos vaga-lumes',{exact:true}).waitFor();
   await studioTab.focus();
   await student.keyboard.press('Home');
   assert.equal(await benefitsTab.getAttribute('aria-selected'),'true');
   assert.ok(await student.locator('#reward-studio-section').isHidden());
-  await student.getByText('Como ganhar MP',{exact:true}).click();
+  await student.getByRole('button',{name:'Ganhar MP',exact:true}).click();
 
 
   const admin=await pageFor(ids.admin,"administracao");
@@ -160,6 +171,7 @@ const assets={'.js':'text/javascript','.mjs':'text/javascript','.css':'text/css'
    for(const theme of ['dark','light']){
     await student.evaluate(t=>document.documentElement.dataset.theme=t,theme);
     assert.ok(await student.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),width+' '+theme);
+    assert.equal(await student.locator('[data-mp-section]:visible').count(),5);
    }
   }
   await student.setViewportSize({width:320,height:844});
@@ -177,7 +189,7 @@ const assets={'.js':'text/javascript','.mjs':'text/javascript','.css':'text/css'
   assert.ok(await guest.getByRole('heading',{name:'Kit de materiais'}).isVisible());
   assert.equal(await guest.getByRole('button',{name:/Simular resgate|Solicitar resgate/}).count(),0);
   assert.deepEqual(errors,[]);
-  console.log('PASS browser Mission Rewards: feedback, verified credit, lost-response retry, refund, demo isolation, owner rules, responsiveness and keyboard.');
+  console.log('PASS browser Mission Rewards: section navigation, partner guide, redemption routing, wallet, demo isolation, owner rules, responsiveness and keyboard.');
  }finally{
   await browser?.close();
   server.close();

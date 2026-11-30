@@ -334,14 +334,35 @@ html[data-theme="light"] .social-beta-lettering{color:#97491f;opacity:.64}
    <button type="button" class="outline-button" data-mp-mode="demo" aria-pressed="false">Demonstração</button>
   </nav>
   <p id="mp-mode-notice" role="status"></p>
+  <div class="mp-destinations" role="group" aria-label="Seções dos benefícios">
+   <button type="button" data-mp-section="catalog" aria-pressed="true" aria-controls="mp-content" aria-labelledby="mp-nav-catalog">
+    <svg class="home-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#nav-icon-rewards"/></svg>
+    <span><strong id="mp-nav-catalog">Catálogo</strong><small>Ver os benefícios</small></span>
+   </button>
+   <button type="button" data-mp-section="missions" aria-pressed="false" aria-controls="mp-content" aria-labelledby="mp-nav-missions">
+    <svg class="home-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#nav-icon-missions"/></svg>
+    <span><strong id="mp-nav-missions">Ganhar MP</strong><small>Atividades e metas</small></span>
+   </button>
+   <button type="button" data-mp-section="redemptions" aria-pressed="false" aria-controls="mp-content" aria-labelledby="mp-nav-redemptions">
+    <svg class="home-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#nav-icon-routine"/></svg>
+    <span><strong id="mp-nav-redemptions">Meus resgates</strong><small>Acompanhar pedidos</small></span>
+   </button>
+   <button type="button" data-mp-section="history" aria-pressed="false" aria-controls="mp-content" aria-labelledby="mp-nav-history">
+    <svg class="home-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#nav-icon-impact"/></svg>
+    <span><strong id="mp-nav-history">Carteira</strong><small>Ver movimentações</small></span>
+   </button>
+   <button type="button" data-mp-section="guide" aria-pressed="false" aria-controls="mp-content" aria-labelledby="mp-nav-guide">
+    <svg class="home-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#nav-icon-support"/></svg>
+    <span><strong id="mp-nav-guide">Guia do programa</strong><small>Regras e parceiros</small></span>
+   </button>
+  </div>
   <p id="mp-status" role="status"></p>
-  <div id="mp-view"><p>Entre na sua conta para acessar a carteira e as missões elegíveis.</p></div>
-  <details class="mp-information">
-   <summary>Como funciona</summary>
-   <p>O XP acompanha sua evolução na jornada. Os Mission Points (MP) são créditos para resgates. Conclua atividades verificadas para ganhar MP.</p>
-   <p>Pedidos reservam pontos até a entrega. Um pedido cancelado ou recusado devolve a reserva. Benefícios dependem de disponibilidade confirmada. O acesso ao apoio escolar independe do saldo.</p>
-   <p>Os MP são virtuais e de uso individual. Na demonstração, pontos, estoque e pedidos são fictícios.</p>
-  </details>
+  <div id="mp-view">
+   <section id="mp-content" class="mp-panel" aria-labelledby="mp-content-title">
+    <h2 id="mp-content-title">Catálogo de benefícios</h2>
+    <p>Entre na sua conta para acessar a carteira e as missões elegíveis.</p>
+   </section>
+  </div>
  </div>
  <div id="reward-studio-section" role="tabpanel" aria-labelledby="reward-tab-studio" tabindex="0" hidden>
   <div id="reward-studio-content"><div class="reward-grid" id="reward-grid"></div><div class="surface-card collection"><div><h2>Seu viajante</h2><p>Escolha um avatar da sua coleção.</p></div><div id="avatar-choices"></div></div><div class="tip-banner"></div></div></div>

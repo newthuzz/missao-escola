@@ -25,6 +25,9 @@ export const escape = value => String(value ?? '').replace(/[&<>"']/g, char=>({'
 export const points = value => number.format(value)+' MP';
 export const time = value => date.format(new Date(value));
 let mode = 'real';
+let activeSection = 'catalog';
+let loading = false;
+let loadFailed = false;
 let stateData, adminData, historyOffset = 0, adminOffset = 0;
 let adminVisible = false;
 let owner = getAccountUser();
@@ -48,9 +51,6 @@ function call(operation, body={}, targetMode=mode) {
 
 const empty = message=>'<p class="mp-empty">'+escape(message)+'</p>';
 const action = (op, label, id='')=>'<button type="button" class="outline-button" data-mp-action="'+op+'" value="'+escape(id)+'">'+escape(label)+'</button>';
-function detail(id,title,content,opened) {
- return '<details class="mp-information" data-mp-detail="'+id+'"'+(opened.has(id)?' open':'')+'><summary>'+title+'</summary>'+content+'</details>';
-}
 const badge = (text)=>'<span class="mp-badge">'+escape(text)+'</span>';
 
 const catalogPhotos = {
@@ -146,20 +146,60 @@ function redemptions(data) {
  }).join('')+'</div>':empty('Você ainda não tem pedidos.');
 }
 
-function paint() {
- if(!stateData)return;
- const opened = new Set([...view.querySelectorAll('[data-mp-detail][open]')].map(item=>item.dataset.mpDetail));
- view.innerHTML=`<div class="mp-controls mp-wallet-controls">
- ${action('reload','Atualizar')}${stateData.canAdmin?action('admin_toggle',adminVisible?'Fechar administração':'Administrar programa'):''}</div>`+
- (adminVisible&&adminData?renderRewardsAdmin(adminData,stateData.rules,mode,adminOffset):'')+
- (mode==='demo'?'<p class="mp-demo-balance"><strong>Saldo de teste: '+points(stateData.balance)+'</strong></p>':'')+
- '<section class="mp-panel"><h2>Catálogo de benefícios</h2>'+catalog(stateData)+'</section>'+
- (mode==='real'&&!stateData.catalog.length?catalogPreview():'')+
- detail('missions','Como ganhar MP',missions(stateData),opened)+
- detail('redemptions','Meus resgates',redemptions(stateData),opened)+
- detail('history','Histórico da carteira','<p>Pontos acumulados em atividades: <strong>'+points(stateData.total)+'</strong></p>'+history(stateData),opened)+
- detail('partners','Instituições parceiras',stateData.partners.length?'<div class="mp-grid">'+stateData.partners.map(item=>`<article class="mp-card"><h3>${escape(item.name)}</h3><p>${escape(item.summary)}</p></article>`).join('')+'</div>':empty(mode==='demo'?'Este catálogo contém exemplos e funciona sem parceiros.':'Nenhuma parceria confirmada publicada.'),opened);
+const sectionTitles = {
+ catalog:'Catálogo de benefícios',
+ missions:'Como ganhar MP',
+ redemptions:'Meus resgates',
+ history:'Histórico da carteira',
+ guide:'Como funciona'
+};
 
+function guide(data) {
+ const partners=data?.partners||[];
+ return `<div class="mp-guide-grid">
+  <article class="mp-card"><h3>Ganhe pontos</h3><p>Conclua atividades elegíveis para ganhar Mission Points. O XP acompanha sua evolução na jornada.</p></article>
+  <article class="mp-card"><h3>Use seu saldo</h3><p>Use MP para benefícios e itens do Ateliê. Ao solicitar um benefício, os pontos são reservados. Pedidos cancelados ou recusados devolvem a reserva.</p></article>
+ </div>
+ <p class="mp-guide-note">Os pontos são individuais. Na demonstração, saldo, estoque e pedidos são fictícios. O apoio escolar está disponível independentemente do saldo.</p>
+ <div class="mp-partners"><h3>Instituições parceiras</h3>${partners.length?'<div class="mp-grid">'+partners.map(item=>`<article class="mp-card"><h4>${escape(item.name)}</h4><p>${escape(item.summary)}</p></article>`).join('')+'</div>':empty(mode==='demo'?'A demonstração usa exemplos ilustrativos.':!data?'Entre na conta para consultar as instituições participantes.':'Nenhuma parceria confirmada publicada.')}</div>`;
+}
+
+function sectionContent() {
+ if(activeSection==='guide')return guide(stateData);
+ if(loading)return '<p role="status">Carregando a carteira…</p>';
+ if(loadFailed)return action('reload','Tentar novamente');
+ if(!stateData){
+  return empty('Entre na conta para consultar seu saldo, as atividades e os resgates.')+
+   '<button type="button" class="primary-button" data-go="social">Entrar na minha conta</button>'+
+   (activeSection==='catalog'?catalogPreview():'');
+ }
+ switch(activeSection){
+  case 'missions': return missions(stateData);
+  case 'redemptions': return redemptions(stateData);
+  case 'history': return '<p class="mp-earned-total">Pontos acumulados em atividades <strong>'+points(stateData.total)+'</strong></p>'+history(stateData);
+  default: return catalog(stateData)+(mode==='real'&&!stateData.catalog.length?catalogPreview():'');
+ }
+}
+
+function paintSection() {
+ view.querySelector('#mp-content').innerHTML='<h2 id="mp-content-title" tabindex="-1">'+sectionTitles[activeSection]+'</h2>'+sectionContent();
+}
+
+function selectSection(section,focus=false) {
+ if(!Object.hasOwn(sectionTitles,section))return;
+ activeSection=section;
+ page.querySelectorAll('[data-mp-section]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.mpSection===section)));
+ paintSection();
+ if(focus)view.querySelector('#mp-content-title').focus();
+}
+
+function paint() {
+ view.innerHTML=(stateData?`<div class="mp-controls mp-wallet-controls">
+ ${action('reload','Atualizar')}${stateData.canAdmin?action('admin_toggle',adminVisible?'Fechar administração':'Administrar programa'):''}</div>`:'')+
+ (adminVisible&&adminData?renderRewardsAdmin(adminData,stateData.rules,mode,adminOffset):'')+
+ (mode==='demo'&&stateData?'<p class="mp-demo-balance"><strong>Saldo de teste: '+points(stateData.balance)+'</strong></p>':'')+
+ '<section id="mp-content" class="mp-panel" aria-labelledby="mp-content-title"></section>';
+ paintSection();
 }
 
 async function refresh(ticket=version) {
@@ -167,6 +207,8 @@ async function refresh(ticket=version) {
  const studioTicket=studioRequest;
  const [data,admin]=await Promise.all([call('state',{offset:historyOffset}),adminVisible?call('admin_state',{offset:adminOffset}):null]);
  if(ticket!==version)return;
+ loading=false;
+ loadFailed=false;
  stateData=data;
  adminData=admin;
  if(currentMode==='real'&&studioTicket===studioRequest)showProgramBalance(data.balance);
@@ -189,21 +231,21 @@ async function load() {
  const ticket=++version;
  stateData=null;
  adminData=null;
+ loading=Boolean(getAccountUser());
+ loadFailed=false;
  resetStatus();
  page.querySelectorAll('[data-mp-mode]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.mpMode===mode)));
  notice.textContent=mode==='demo'?'Modo demonstrativo · Pontos fictícios e resgates simulados':'';
  notice.classList.toggle('is-demo',mode==='demo');
- if(!getAccountUser()){
-  view.innerHTML=empty('Entre com sua conta para acessar as atividades e salvar a carteira deste ambiente.')+
-   '<button type="button" class="primary-button" data-go="social">Entrar na minha conta</button>'+catalogPreview();
-  return;
- }
- view.innerHTML=empty('Carregando a carteira…');
+ paint();
+ if(!loading)return;
  try{await refresh(ticket);}
  catch(error){
   if(ticket!==version)return;
+  loading=false;
+  loadFailed=true;
   report(error);
-  view.innerHTML=action('reload','Tentar novamente');
+  paint();
  }
 }
 
@@ -262,12 +304,14 @@ async function perform(control, work) {
 page.addEventListener('click',event=>{
  const button=event.target.closest('button');
  if(!button)return;
+ if(button.dataset.mpSection){selectSection(button.dataset.mpSection);return;}
  const chosen=button.dataset.mpMode;
  if(chosen||button.dataset.mpAction==='open_demo'){
   const nextMode=chosen||'demo';
   if(nextMode!==mode){
    modal?.close();
    mode=nextMode;
+   selectSection('catalog');
    historyOffset=0;adminOffset=0;adminVisible=false;
    void load();
    if(!chosen)page.querySelector('[data-mp-mode="demo"]').focus();
@@ -297,7 +341,10 @@ page.addEventListener('click',event=>{
     :rewardStatus[result.status]);
   }
   await refresh(ticket);
-  if(ticket===version)view.querySelector('[data-mp-action="'+op+'"]')?.focus();
+  if(ticket===version){
+   const control=view.querySelector('[data-mp-action="'+op+'"]');
+   (control||view.querySelector('#mp-content-title'))?.focus();
+  }
  });
 });
 
@@ -332,7 +379,7 @@ page.addEventListener('submit',event=>{
   modal?.close();
   await refresh(ticket);
   if(ticket!==version)return;
-  if(op==='redeem')view.querySelector('[data-mp-detail="redemptions"]').open=true;
+  if(op==='redeem')selectSection('redemptions');
   const messages={complete:result.duplicate?'Esta atividade já foi registrada.':result.earned?'Atividade concluída · '+points(result.earned):'Atividade concluída. O limite de pontos foi atingido.',redeem:'Solicitação registrada. Acompanhe em Meus resgates.',set_goal:'Meta semanal definida.'};
   resetStatus(messages[op]||'Alteração registrada.');
   status.tabIndex=-1;
@@ -368,11 +415,7 @@ export async function openProgramMissions(){
   mode='real';historyOffset=0;adminOffset=0;adminVisible=false;
   await load();
  }
- const missions=view.querySelector('[data-mp-detail="missions"]');
- if(missions){
-  missions.open=true;
-  missions.querySelector('summary').focus();
- }else document.querySelector('#reward-tab-benefits').focus();
+ selectSection('missions',true);
 }
 function refreshStudio(){
  if(getAccountUser())void syncStudio('studio_state').catch(()=>{});
