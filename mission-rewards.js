@@ -6,10 +6,8 @@ const page = document.querySelector('#mission-rewards');
 const view = document.querySelector('#mp-view');
 const notice = document.querySelector('#mp-mode-notice');
 const status = document.querySelector('#mp-status');
-const homeBalance = document.querySelector('#home-mission-points');
 const programBalance = document.querySelector('#mp-program-balance');
 function showProgramBalance(value) {
- homeBalance.textContent=value===null?'—':number.format(value);
  programBalance.textContent=value===null?'— MP':points(value);
 }
 const number = new Intl.NumberFormat('pt-BR');
@@ -297,7 +295,7 @@ page.addEventListener('submit',event=>{
 });
 
 let balanceRequest;
-async function refreshHome() {
+async function refreshProgramBalance() {
  const user=getAccountUser();
  if(!user||balanceRequest===user)return;
  balanceRequest=user;
@@ -310,12 +308,11 @@ window.addEventListener('missao-navigation',event=>{
  const next=event.detail;
  if(next==='recompensas'){
   void load();
-  if(mode==='demo')void refreshHome();
+  if(mode==='demo')void refreshProgramBalance();
  }
  else{
   version++;
   modal?.close();
-  if(next==='inicio')void refreshHome();
  }
 });
 window.addEventListener('missao-account-change',()=>{
@@ -328,8 +325,9 @@ window.addEventListener('missao-account-change',()=>{
  historyOffset=0;
  adminOffset=0;
  modal?.close();
- if(state.page==='recompensas')void load();
- else if(state.page==='inicio')void refreshHome();
+ if(state.page==='recompensas'){
+  void load();
+  if(mode==='demo')void refreshProgramBalance();
+ }
 });
 if(state.page==='recompensas')void load();
-if(state.page==='inicio')void refreshHome();

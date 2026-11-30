@@ -41,7 +41,7 @@ export function mountPedagogy({getToken,getUser,refreshAccount,signOut}){
    });
    activateLive();
   }else cleanupLive();
-  if(page==='inicio')updateHomeRequests();
+  if(page==='jornada')updateJourneyRequests();
   return result;
  };
  function currentRoot(){return state.page==='professor'?pages.professor:state.page==='administracao'?pages.administracao:state.page==='professor-pendente'?pages['professor-pendente']:state.page==='social'?document.querySelector('#page-social'):support;}
@@ -62,9 +62,9 @@ export function mountPedagogy({getToken,getUser,refreshAccount,signOut}){
   });
   return entry.promise;
  }
- async function updateHomeRequests(){
+ async function updateJourneyRequests(){
   const summary=document.querySelector('#home-help-progress');
-  if(state.page!=='inicio'||!summary)return;
+  if(state.page!=='jornada'||!summary)return;
   if(!getUser()){summary.textContent='Entre na sua conta para consultar seus pedidos.';return;}
   if(!ctx){summary.textContent=unavailable?'Pedidos indisponíveis agora. Confira a Rede de Apoio.':'Verificando acesso aos seus pedidos…';return;}
   if(workspace!=='student'){summary.textContent='Consulte seus atendimentos no painel institucional.';return;}
@@ -72,12 +72,12 @@ export function mountPedagogy({getToken,getUser,refreshAccount,signOut}){
   summary.textContent='Consultando seus pedidos…';
   try{
    const {items,hasMore}=await readRecentRequests();
-   if(user!==getUser()||version!==generation||workspace!=='student'||state.page!=='inicio')return;
+   if(user!==getUser()||version!==generation||workspace!=='student'||state.page!=='jornada')return;
    summary.textContent=items.length
     ? (hasMore?`${items.length} pedidos recentes`:`${items.length} ${items.length===1?'pedido registrado':'pedidos registrados'}`)+'. Último pedido: '+(statuses[items[0].status]||'consulte seus pedidos')+'.'
     : 'Nenhum pedido de ajuda registrado.';
   }catch{
-   if(user===getUser()&&version===generation&&workspace==='student'&&state.page==='inicio')summary.textContent='Pedidos indisponíveis agora. Confira a Rede de Apoio para tentar novamente.';
+   if(user===getUser()&&version===generation&&workspace==='student'&&state.page==='jornada')summary.textContent='Pedidos indisponíveis agora. Confira a Rede de Apoio para tentar novamente.';
   }
  }
  async function getCatalog(){if(catalog)return catalog;if(!catalogPromise)catalogPromise=api('catalog').then(value=>catalog=value).finally(()=>catalogPromise=null);return catalogPromise;}
@@ -149,7 +149,7 @@ export function mountPedagogy({getToken,getUser,refreshAccount,signOut}){
   else if(teacherForm&&loginMode==='teacher')openTeacherFields(form);
  }
  async function openTeacherFields(form){if(form.querySelector('[data-teacher-fields]'))return;const cat=await getCatalog(),extra=document.createElement('section');if(!form.isConnected)return;extra.dataset.teacherFields='true';extra.innerHTML='<h3>Solicitação de cadastro</h3><label>Confirme a senha<input name="password_confirm" type="password" minlength="10" autocomplete="new-password" required></label>'+applicationFields(cat);form.querySelector('.social-actions').before(extra);const signup=form.querySelector('[data-teacher-form]');signup.type='submit';delete signup.dataset.teacherForm;signup.value='teacher-signup';signup.textContent='Enviar solicitação de professor';signup.disabled=!cat.schools.length;form.querySelector('[value="login"]').hidden=true;}
- async function afterAuthentication({intent='student',redirect=true}={}){const owner=getUser(),version=++generation;cleanupLive();ctx=null;unavailable='';recentRequests=null;setEnvironment();updateHomeRequests();if(!owner){render();return null;}try{const data=await api('context');if(version!==generation||owner!==getUser())return null;if(data.userId!==owner)throw Error('A sessão mudou. Entre novamente na sua conta.');ctx=data;workspace=initialWorkspace();setEnvironment();refreshAccount?.();if(redirect){if(canSwitchWorkspace())navigate(state.page==='recompensas'?'recompensas':workspace==='admin'?'administracao':workspace==='teacher'?'professor':'inicio');else if(ctx.role==='admin')navigate('administracao');else if(ctx.role==='teacher')navigate('professor');else if(intent==='teacher'||ctx.applications.some(a=>a.status==='pending')||(ctx.teacherRegistrations||[]).some(r=>r.state==='pending'))navigate('professor-pendente');}render();activateLive();updateHomeRequests();return ctx;}catch(error){if(version===generation){unavailable=error.message;ctx=null;setEnvironment();render();updateHomeRequests();}return null;}}
+ async function afterAuthentication({intent='student',redirect=true}={}){const owner=getUser(),version=++generation;cleanupLive();ctx=null;unavailable='';recentRequests=null;setEnvironment();updateJourneyRequests();if(!owner){render();return null;}try{const data=await api('context');if(version!==generation||owner!==getUser())return null;if(data.userId!==owner)throw Error('A sessão mudou. Entre novamente na sua conta.');ctx=data;workspace=initialWorkspace();setEnvironment();refreshAccount?.();if(redirect){if(canSwitchWorkspace())navigate(state.page==='recompensas'?'recompensas':workspace==='admin'?'administracao':workspace==='teacher'?'professor':'inicio');else if(ctx.role==='admin')navigate('administracao');else if(ctx.role==='teacher')navigate('professor');else if(intent==='teacher'||ctx.applications.some(a=>a.status==='pending')||(ctx.teacherRegistrations||[]).some(r=>r.state==='pending'))navigate('professor-pendente');}render();activateLive();updateJourneyRequests();return ctx;}catch(error){if(version===generation){unavailable=error.message;ctx=null;setEnvironment();render();updateJourneyRequests();}return null;}}
  async function refreshData(silent=false){if(!ctx||busy||document.hidden||!activePage())return;try{const n=await api('notifications');if(connectionState==='offline')connectionState='polling';paintConnection();ctx.unread=n.unread;updateUnread();const latest=await api('context');if(latest.role!==ctx.role||Boolean(latest.canSwitchWorkspace)!==Boolean(ctx.canSwitchWorkspace)){ctx=latest;threadId=null;setEnvironment();refreshAccount?.();if(!canSwitchWorkspace())return navigate(ctx.role==='admin'?'administracao':ctx.role==='teacher'?'professor':'inicio');return render();}ctx=latest;recentRequests=null;if(state.page==='professor-pendente'){const data=await api('context');ctx=data;if(ctx.role==='teacher')return navigate('professor');return render();}if(threadId){const area=currentRoot().querySelector('.peda-view');if(area)await loadThread(area,true);return;}if(currentRoot().contains(document.activeElement)&&document.activeElement.matches('input,textarea,select'))return;if(silent&&view!=='overview'&&view!=='notifications'&&!['requests','mine','history','applications'].includes(view))return;if(state.page==='apoio'&&view==='overview')return;await render();}catch(error){if(error.status===403||error.code==='42501'){threadId=null;await afterAuthentication({redirect:false});}else{connectionState='offline';paintConnection();if(!silent)notice(error.message,true);}}}
  async function transact(work){if(busy)return;busy=true;const root=currentRoot(),dialog=document.querySelector('.peda-dialog'),controls=[...root.querySelectorAll('button'),...(dialog?.querySelectorAll('button')||[])].map(b=>[b,b.disabled]);for(const [b]of controls)b.disabled=true;root.setAttribute('aria-busy','true');try{await work();}catch(error){if(error.status===403||error.code==='42501')await afterAuthentication({redirect:false});const dialog=document.querySelector('.peda-dialog');if(dialog)dialog.querySelector('[data-application-error]').textContent=error.message;else notice(error.message,true);}finally{busy=false;for(const [b,disabled]of controls)if(b.isConnected)b.disabled=disabled;root.removeAttribute('aria-busy');}}
  document.addEventListener('change',async event=>{try{if(event.target.matches('[data-application-school]'))updateApplicationOptions(event.target.form,await getCatalog());if(event.target.matches('[data-student-class]'))await loadDirectory(event.target.form);if(event.target.matches('[data-student-subject],[data-student-difficulty]'))updateTeachers(event.target.form);if(event.target.matches('[data-peda-school]')){school=event.target.value;offset=0;threadId=null;render();}}catch(error){notice(error.message,true);}});
@@ -201,7 +201,7 @@ export function mountPedagogy({getToken,getUser,refreshAccount,signOut}){
  window.addEventListener('missao-account-change',()=>{
   const next=getUser();
   if(next===activeOwner)return;
-  activeOwner=next;generation++;ctx=null;recentRequests=null;unavailable='';updateHomeRequests();lastSchool=null;lastTeacher=null;threadId=null;older=[];
+  activeOwner=next;generation++;ctx=null;recentRequests=null;unavailable='';updateJourneyRequests();lastSchool=null;lastTeacher=null;threadId=null;older=[];
   cleanupLive();setEnvironment();
   document.querySelectorAll('.peda-dialog').forEach(d=>d.close());
   for(const p of Object.values(pages))p.innerHTML='<p role="status">Verificando seu acesso…</p>';
@@ -217,7 +217,7 @@ export function mountPedagogy({getToken,getUser,refreshAccount,signOut}){
    navigate('social');
   }
  });
- document.addEventListener('visibilitychange',()=>{if(document.hidden)cleanupLive();else{activateLive();refreshData(true);updateHomeRequests();}});window.addEventListener('online',()=>{activateLive();refreshData(true);updateHomeRequests();});window.addEventListener('pagehide',cleanupLive);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)cleanupLive();else{activateLive();refreshData(true);updateJourneyRequests();}});window.addEventListener('online',()=>{activateLive();refreshData(true);updateJourneyRequests();});window.addEventListener('pagehide',cleanupLive);
  support.innerHTML='<h2 id="pedagogy-support-title">Solicitar ajuda a um professor</h2>'+(getUser()?'<p role="status">Verificando sua conta e a disponibilidade de apoio…</p>':'<p>Entre na sua conta para consultar a disponibilidade da sua instituição.</p>'+button('login','Entrar ou criar conta'));
  const initial=location.hash.slice(1);if(Object.values(pages).some(p=>p.id==='page-'+initial))navigate(initial,false);
  return {decorateAccount,afterAuthentication,signupBody:teacherSignupBody,get intent(){return loginMode;},activationBody:teacherActivationBody,get context(){return ctx;},get workspace(){return workspace;}};

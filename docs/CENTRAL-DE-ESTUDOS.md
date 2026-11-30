@@ -1,6 +1,6 @@
 # Início e permanência escolar
 
-O Início apresenta a missão do projeto antes de pedir o ano escolar. O estudo atual e o resumo diário vêm antes dos cartões de meta semanal e unidades concluídas. O check-in apresenta quatro escolhas de imediato e duas em **Mais opções**. A Rede de Apoio, as recompensas e os detalhes da jornada abrem em seções recolhíveis. Os quatro pilares ficam em **Nosso Impacto**, acessível pelo menu.
+O Início é a tela de boas-vindas. Ele apresenta a missão do projeto, o botão para começar ou retomar os estudos e os atalhos para **Minha Jornada** e **Rede de Apoio**. A escolha do ano aparece ao entrar em Estudos. A Rede de Apoio reúne o check-in opcional, e os indicadores ficam em Minha Jornada. Os quatro pilares ficam em **Nosso Impacto**, acessível pelo menu.
 
 ## Dados do painel
 
@@ -10,11 +10,11 @@ O Início apresenta a missão do projeto antes de pedir o ano escolar. O estudo 
 | Objetivo semanal | Blocos da rotina salva e marcações da semana |
 | Conteúdos concluídos | Unidades distintas dos planos concluídos no histórico salvo |
 | Atividades de recuperação | Questões já praticadas que o motor de revisão indica para hoje |
-| Solicitações de ajuda | Primeira página de **Meus pedidos**, após a verificação do acesso do estudante |
+| Solicitações de ajuda | Resumo em **Minha Jornada**, lido da primeira página de **Meus pedidos** após a verificação de acesso |
 | Frequência oficial | Registro da escola ainda sem integração. A interface mostra a ausência de dados |
-| Mission Points | Saldo da carteira autenticada do Missão Rewards. As estrelas continuam no Ateliê |
+| Mission Points | Saldo exibido no Missão Rewards. As estrelas continuam no Ateliê |
 
-O check-in utiliza apenas a interface da página. Selecionar uma opção revela caminhos de apoio e não altera o perfil, o plano ou os registros. A seleção é limpa ao sair do Início ou ao fechar **Mais opções** com uma das opções extras selecionada.
+O check-in utiliza apenas a interface da página. Selecionar uma opção revela caminhos de apoio e não altera o perfil, o plano ou os registros. A seleção é limpa ao sair da Rede de Apoio ou ao fechar **Mais opções** com uma das opções extras selecionada.
 
 ## Integrações
 

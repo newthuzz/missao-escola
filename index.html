@@ -166,108 +166,41 @@ html[data-theme="light"] .social-beta-lettering{color:#97491f;opacity:.64}
 <button class="nav-link nav-secondary" data-page="conquistas"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#nav-icon-ranks"/></svg></span><span>Ranks e conquistas</span></button>
 </nav><div class="local-label"><i></i> Progresso salvo neste navegador</div></aside>
 <main class="main-content" id="main"><header class="topbar"><button type="button" class="mobile-menu-toggle" aria-label="Abrir menu" aria-haspopup="dialog" aria-controls="mobile-menu" aria-expanded="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><div class="breadcrumb"><span>Meu universo</span><b>/</b><strong id="breadcrumb">Central de estudos</strong></div><a class="mobile-brand" href="#inicio"><img class="brand-logo" src="./assets/brand/logo.svg" width="48" height="36" alt="" aria-hidden="true" decoding="async"><span class="brand-name">Missão Escola</span></a><div class="top-stats"><button id="theme-toggle" class="theme-toggle" aria-pressed="false" aria-label="Alternar modo claro e escuro">☀ <span>Modo claro</span></button><button class="top-pill streak-pill" data-go="jornada" aria-label="Ver sequência diária"><span class="small-flame"><svg viewBox="0 0 48 64" fill="none" aria-hidden="true"><path d="M26 2C30 22 46 24 44 42 42 56 32 62 23 61 7 60 1 50 4 38 6 29 13 25 14 17 17 22 18 28 17 33 29 26 29 16 26 2Z" fill="#F0AB70"/><path d="M26 32C30 41 35 44 32 51 28 60 15 57 15 48 16 42 23 41 26 32Z" fill="#FFD99C"/></svg></span><strong id="top-streak">0</strong><small>dias</small></button><button class="top-pill coins-pill" data-go="recompensas" aria-label="Abrir recompensas"><span>✧</span><strong id="top-coins">0</strong></button><span class="top-divider"></span><button class="profile-chip" data-go="perfil" aria-label="Abrir meu perfil"><b id="top-avatar" aria-hidden="true"><span id="top-avatar-symbol">✦</span></b><span><strong id="profile-name-chip">Meu perfil</strong><small id="top-level">Nível 1</small></span></button></div></header>
-<div class="content-wrap"><section id="grade-onboarding" class="surface-card grade-onboarding" aria-labelledby="grade-title"><h2 id="grade-title">Em que ano você está?</h2><p>Escolha seu ano para encontrar atividades adequadas. Você pode trocar depois.</p><form id="quick-grade-form"><label for="quick-grade">Seu ano escolar</label><select id="quick-grade" required><option value="">Escolha seu ano</option><option value="1">1º ano · Fundamental</option><option value="2">2º ano · Fundamental</option><option value="3">3º ano · Fundamental</option><option value="4">4º ano · Fundamental</option><option value="5">5º ano · Fundamental</option><option value="6">6º ano · Fundamental</option><option value="7">7º ano · Fundamental</option><option value="8">8º ano · Fundamental</option><option value="9">9º ano · Fundamental</option><option value="10">1º ano · Ensino Médio</option><option value="11">2º ano · Ensino Médio</option><option value="12">3º ano · Ensino Médio</option></select><button id="grade-save" class="primary-button">Salvar meu ano</button><p role="status" id="grade-status"></p></form><small>Sem conta, seus estudos ficam neste navegador. Entre em Minha conta para sincronizar entre aparelhos.</small></section><section class="page active" id="page-inicio" aria-labelledby="home-mission-title">
+<div class="content-wrap"><section id="grade-onboarding" hidden class="surface-card grade-onboarding" aria-labelledby="grade-title"><h2 id="grade-title">Em que ano você está?</h2><p>Escolha seu ano para encontrar atividades adequadas. Você pode trocar depois.</p><form id="quick-grade-form"><label for="quick-grade">Seu ano escolar</label><select id="quick-grade" required><option value="">Escolha seu ano</option><option value="1">1º ano · Fundamental</option><option value="2">2º ano · Fundamental</option><option value="3">3º ano · Fundamental</option><option value="4">4º ano · Fundamental</option><option value="5">5º ano · Fundamental</option><option value="6">6º ano · Fundamental</option><option value="7">7º ano · Fundamental</option><option value="8">8º ano · Fundamental</option><option value="9">9º ano · Fundamental</option><option value="10">1º ano · Ensino Médio</option><option value="11">2º ano · Ensino Médio</option><option value="12">3º ano · Ensino Médio</option></select><button id="grade-save" class="primary-button">Salvar meu ano</button><p role="status" id="grade-status"></p></form><small>Sem conta, seus estudos ficam neste navegador. Entre em Minha conta para sincronizar entre aparelhos.</small></section><section class="page active" id="page-inicio" aria-labelledby="home-mission-title">
 <header class="home-welcome" id="home-welcome">
  <div class="home-welcome-copy">
-  <p id="home-title">Sua jornada continua aqui.</p>
+  <p id="home-title">Boas-vindas ao Missão Escola.</p>
   <h1 id="home-mission-title">Nenhum aluno deve ficar para trás.</h1>
-  <p class="home-mission-purpose">Apoio para seguir na escola e superar dificuldades nos estudos.</p>
+  <p class="home-mission-purpose">Estude no seu ritmo e encontre apoio para seguir na escola.</p>
+  <div class="home-study"><button type="button" id="home-study-button" class="primary-button" data-go="aprendizagem"><span>Começar a estudar</span><span aria-hidden="true">→</span></button></div>
  </div>
  <div class="home-welcome-art" aria-hidden="true">
   <img src="./assets/mascot/mascot.webp" alt="" width="240" height="280" decoding="async">
  </div>
 </header>
 
-<div id="personalized-route"></div>
-
-<dl class="home-progress" aria-label="Resumo do progresso">
- <div class="home-progress-metric">
-  <dt><svg class="home-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#nav-icon-missions"/></svg>Meta diária</dt>
-  <dd><strong id="home-meta-value">0/20 XP</strong><span id="home-daily-progress" class="home-progress-track" role="progressbar" aria-label="Meta diária de pontos de estudo" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0"><span id="home-daily-fill"></span></span></dd>
- </div>
- <div class="home-progress-metric"><dt><svg class="home-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#home-icon-flame"/></svg>Sequência</dt><dd><strong id="home-streak-value">0 dias</strong></dd></div>
- <div class="home-progress-metric"><dt><svg class="home-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#home-icon-star"/></svg>XP total</dt><dd><strong id="home-xp-value">0 XP</strong></dd></div>
-</dl>
-
-<dl class="home-highlight-grid" aria-label="Progresso nos estudos">
- <div class="home-highlight">
-  <dt><svg class="home-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#nav-icon-routine"/></svg>Meta de estudos da semana</dt>
-  <dd><strong id="home-weekly-value">Sem meta</strong><small id="home-weekly-progress">Monte sua rotina de estudos.</small></dd>
- </div>
- <div class="home-highlight">
-  <dt><svg class="home-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#nav-icon-study"/></svg>Unidades concluídas</dt>
-  <dd><strong id="home-completed-value">0</strong></dd>
- </div>
-</dl>
-
-<section id="home-checkin" aria-labelledby="home-checkin-title">
- <h2 id="home-checkin-title">Como está sua jornada escolar?</h2>
- <p class="home-checkin-note">Opcional. Sua escolha não é salva.</p>
- <div class="home-checkin-options" role="group" aria-labelledby="home-checkin-title">
-  <button type="button" class="outline-button" data-home-checkin="acompanho" aria-pressed="false"><svg class="home-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#home-icon-smile"/></svg><span>Estou bem</span></button>
-  <button type="button" class="outline-button" data-home-checkin="materias" aria-pressed="false"><svg class="home-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#nav-icon-study"/></svg><span>Tenho dificuldades</span></button>
-  <button type="button" class="outline-button" data-home-checkin="tempo" aria-pressed="false"><svg class="home-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#home-icon-time"/></svg><span>Estou sem tempo</span></button>
-  <button type="button" class="outline-button" data-home-checkin="professor" aria-pressed="false"><svg class="home-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#nav-icon-support"/></svg><span>Preciso de ajuda</span></button>
- </div>
- <details id="home-checkin-more">
-  <summary>Mais opções</summary>
-  <div class="home-checkin-options">
-   <button type="button" class="outline-button" data-home-checkin="frequencia" aria-pressed="false"><svg class="home-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#nav-icon-school"/></svg><span>Ir à escola está difícil</span></button>
-   <button type="button" class="outline-button" data-home-checkin="oportunidades" aria-pressed="false"><svg class="home-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#nav-icon-opportunities"/></svg><span>Busco oportunidades</span></button>
-  </div>
- </details>
- <div class="home-checkin-result" id="home-checkin-result" hidden>
-  <p id="home-checkin-guidance" role="status"></p><div id="home-checkin-links" class="home-actions"></div>
- </div>
-</section>
-
-<div class="home-details">
- <details class="home-disclosure" id="home-support" name="home-details">
-  <summary><svg class="home-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#nav-icon-support"/></svg><span class="home-row-title"><strong>Rede de Apoio Escolar</strong><small>Encontre ajuda para continuar estudando.</small></span></summary>
-  <div class="home-disclosure-content">
-   <p>Se sua escola participa, você pode conversar com professores autorizados.</p>
-   <div class="home-actions">
-    <button class="primary-button" type="button" data-home-support="overview">Solicitar ajuda pedagógica</button>
-    <button class="outline-button" type="button" data-home-support="requests">Acompanhar meus pedidos</button>
-    <button class="outline-button" type="button" data-home-support="directory">Encontrar um professor</button>
-    <button class="outline-button" type="button" data-go="oportunidades">Central de Oportunidades</button>
-    <button class="outline-button" type="button" data-go="aprendizagem">Abrir meu plano de estudos</button>
-   </div>
-  </div>
- </details>
-
- <details class="home-disclosure" id="home-rewards" name="home-details">
-  <summary><svg class="home-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#nav-icon-rewards"/></svg><span class="home-row-title"><strong>Missão Rewards</strong><small>Troque seus pontos por itens.</small></span><span class="home-rewards-balance"><span id="home-mission-points">—</span> <abbr title="Mission Points">MP</abbr></span></summary>
-  <div class="home-disclosure-content">
-   <dl class="home-metrics home-reward-metrics">
-    <div><dt>Próxima meta de estudo</dt><dd id="home-reward-goal">Concluir seu primeiro estudo.</dd></div>
-   </dl>
-   <button class="outline-button" type="button" data-go="recompensas">Central de recompensas</button>
-  </div>
- </details>
-
- <details class="home-disclosure" id="home-journey-details" name="home-details">
-  <summary><svg class="home-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#nav-icon-journey"/></svg><span class="home-row-title">Detalhes da jornada</span></summary>
+<nav class="home-shortcuts" aria-label="Atalhos do Início">
+ <button type="button" class="outline-button" data-go="jornada"><svg class="home-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#nav-icon-journey"/></svg>Minha jornada</button>
+ <button type="button" class="outline-button" data-go="apoio"><svg class="home-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#nav-icon-support"/></svg>Rede de Apoio</button>
+</nav>
+</section><section class="page" id="page-jornada" aria-labelledby="journey-title"><div class="page-intro"><span class="section-kicker">SEU PROGRESSO</span><h1 id="journey-title">Minha jornada</h1><p>Explore suas ilhas e acompanhe cada conquista.</p></div><div class="dashboard-grid"><div class="journey-column"><article class="journey-map surface-card"><div class="map-top"><div><span class="section-kicker" id="island-number">EXPEDIÇÃO 01 · ILHA 01</span><h2 id="island-title">Ilha da Aurora</h2><p id="island-subtitle">Toda grande jornada começa com um pequeno passo.</p></div><span class="island-tag" id="island-tag">0 / 300 XP</span></div><div class="map-art" id="map-art" aria-label="Trilha da ilha"></div><div class="map-controls"><button class="map-arrow" id="previous-island" aria-label="Ver ilha anterior">←</button><div id="island-dots" aria-label="Ilhas da expedição"></div><button class="map-arrow" id="next-island" aria-label="Ver próxima ilha">→</button></div><div class="map-bottom"><div><span class="map-compass">⌁</span><div><strong id="map-next">Um novo mundo espera por você</strong><small id="map-remaining">Faltam 300 XP para a próxima ilha</small></div></div><button class="primary-button" data-start-personalized>Continuar jornada <span>→</span></button></div></article>
+</div><aside class="dashboard-aside" aria-label="Seu progresso"><article class="surface-card streak-card"><div class="card-heading"><h2>Sua constância</h2><span class="soft-pill">DIÁRIA</span></div><div class="streak-total"><div class="flame-art"><svg viewBox="0 0 48 64" fill="none" aria-hidden="true"><path d="M26 2C30 22 46 24 44 42 42 56 32 62 23 61 7 60 1 50 4 38 6 29 13 25 14 17 17 22 18 28 17 33 29 26 29 16 26 2Z" fill="#F0AB70"/><path d="M26 32C30 41 35 44 32 51 28 60 15 57 15 48 16 42 23 41 26 32Z" fill="#FFD99C"/></svg></div><div><strong id="streak-count">0</strong><span id="streak-caption">dias de sequência</span></div></div><div class="week-row" id="week-row"></div><p id="streak-message">Um pequeno estudo hoje já faz diferença.</p><div class="daily-goal"><div><span>Meta de estudo</span><strong id="daily-xp">0 / 20 XP</strong></div><div class="meter"><i id="daily-progress"></i></div></div><div class="freeze-row"><span>❄ <b id="freeze-count">0</b> escudos</span><button class="text-button" data-go="recompensas">Ver proteção →</button></div></article>
+<article class="surface-card level-card"><div class="card-heading"><h2>Seu próximo nível</h2><span>✦</span></div><div class="level-value"><div class="level-emblem" id="level-number">1</div><div><strong id="rank-name">Aprendiz</strong><small id="level-caption">Nível 1</small></div></div><div class="level-meter"><div class="meter"><i id="level-progress"></i></div><div><span id="level-xp">0 / 100 XP</span><span id="next-level">Nível 2</span></div></div><div class="level-footer"><span>XP total</span><strong id="total-xp">0 XP</strong></div></article>
+</aside></div>
+ <details class="home-disclosure" id="home-journey-details">
+  <summary><svg class="home-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#nav-icon-journey"/></svg>Detalhes da jornada</summary>
   <div class="home-disclosure-content">
    <dl class="home-metrics">
+    <div><dt>Meta de estudos da semana</dt><dd id="home-weekly-value">Sem meta</dd><dd id="home-weekly-progress">Monte sua rotina de estudos.</dd></div>
+    <div><dt>Unidades concluídas</dt><dd id="home-completed-value">0</dd></div>
     <div><dt>Atividades educacionais</dt><dd id="home-study-progress">Nenhuma atividade registrada ainda.</dd></div>
     <div><dt>Atividades de recuperação</dt><dd id="home-recovery-progress">Suas revisões aparecem após as primeiras tentativas.</dd></div>
     <div><dt>Solicitações de ajuda</dt><dd id="home-help-progress" role="status">Entre na sua conta para consultar seus pedidos.</dd></div>
     <div><dt>Frequência escolar oficial</dt><dd>Sem dados da escola nesta plataforma. Consulte a secretaria para ver seu registro.</dd></div>
    </dl>
-   <button class="outline-button" type="button" data-go="jornada">Abrir Minha Jornada</button>
   </div>
  </details>
-</div>
-
-<nav class="home-shortcuts" aria-label="Atalhos do Início">
- <button type="button" class="outline-button" data-go="rotina"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#nav-icon-routine"/></svg>Rotina</button>
- <button type="button" class="outline-button" data-go="oportunidades"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#nav-icon-opportunities"/></svg>Oportunidades</button>
-</nav>
-</section><section class="page" id="page-jornada" aria-labelledby="journey-title"><div class="page-intro"><span class="section-kicker">SEU PROGRESSO</span><h1 id="journey-title">Minha jornada</h1><p>Explore suas ilhas e acompanhe cada conquista.</p></div><div class="dashboard-grid"><div class="journey-column"><article class="journey-map surface-card"><div class="map-top"><div><span class="section-kicker" id="island-number">EXPEDIÇÃO 01 · ILHA 01</span><h2 id="island-title">Ilha da Aurora</h2><p id="island-subtitle">Toda grande jornada começa com um pequeno passo.</p></div><span class="island-tag" id="island-tag">0 / 300 XP</span></div><div class="map-art" id="map-art" aria-label="Trilha da ilha"></div><div class="map-controls"><button class="map-arrow" id="previous-island" aria-label="Ver ilha anterior">←</button><div id="island-dots" aria-label="Ilhas da expedição"></div><button class="map-arrow" id="next-island" aria-label="Ver próxima ilha">→</button></div><div class="map-bottom"><div><span class="map-compass">⌁</span><div><strong id="map-next">Um novo mundo espera por você</strong><small id="map-remaining">Faltam 300 XP para a próxima ilha</small></div></div><button class="primary-button" data-start-personalized>Continuar jornada <span>→</span></button></div></article>
-</div><aside class="dashboard-aside" aria-label="Seu progresso"><article class="surface-card streak-card"><div class="card-heading"><h2>Sua constância</h2><span class="soft-pill">DIÁRIA</span></div><div class="streak-total"><div class="flame-art"><svg viewBox="0 0 48 64" fill="none" aria-hidden="true"><path d="M26 2C30 22 46 24 44 42 42 56 32 62 23 61 7 60 1 50 4 38 6 29 13 25 14 17 17 22 18 28 17 33 29 26 29 16 26 2Z" fill="#F0AB70"/><path d="M26 32C30 41 35 44 32 51 28 60 15 57 15 48 16 42 23 41 26 32Z" fill="#FFD99C"/></svg></div><div><strong id="streak-count">0</strong><span id="streak-caption">dias de sequência</span></div></div><div class="week-row" id="week-row"></div><p id="streak-message">Um pequeno estudo hoje já faz diferença.</p><div class="daily-goal"><div><span>Meta de estudo</span><strong id="daily-xp">0 / 20 XP</strong></div><div class="meter"><i id="daily-progress"></i></div></div><div class="freeze-row"><span>❄ <b id="freeze-count">0</b> escudos</span><button class="text-button" data-go="recompensas">Ver proteção →</button></div></article>
-<article class="surface-card level-card"><div class="card-heading"><h2>Seu próximo nível</h2><span>✦</span></div><div class="level-value"><div class="level-emblem" id="level-number">1</div><div><strong id="rank-name">Aprendiz</strong><small id="level-caption">Nível 1</small></div></div><div class="level-meter"><div class="meter"><i id="level-progress"></i></div><div><span id="level-xp">0 / 100 XP</span><span id="next-level">Nível 2</span></div></div><div class="level-footer"><span>XP total</span><strong id="total-xp">0 XP</strong></div></article>
-</aside></div></section>
+</section>
 <section class="page" id="page-missoes" aria-labelledby="missions-title"><div class="page-intro"><span class="section-kicker">CADA AÇÃO CONTA</span><h1 id="missions-title">Missões do dia <span>◎</span></h1><p>Ganhe XP, receba estrelas e avance na sua ilha. Novas missões a cada dia.</p></div><div class="mission-progress surface-card"><div><strong id="missions-count">0 de 8 concluídas</strong><p>As missões da Central são registradas quando você estuda.</p></div><span id="missions-total">0 XP hoje</span></div><div class="mission-grid full" id="all-missions"></div><div class="tip-banner"><span>♡</span><div><strong>O progresso começa com honestidade</strong><p>Nas missões de rotina, registre algo que você realmente fez. Pedir ajuda é uma opção quando precisar. Não é preciso concluir tudo para ter um bom dia.</p></div></div></section>
 <section class="page" id="page-rotina" aria-labelledby="routine-title"><div class="page-intro routine-intro"><div><span class="section-kicker">ROTINA DE ESTUDOS</span><h1 id="routine-title">Sua semana. Seu tempo. Seu jeito.</h1><p>Organize os estudos em torno da sua rotina, com espaço para seus outros compromissos.</p></div><span class="routine-orbit" aria-hidden="true">◷</span></div>
 <section class="surface-card routine-today" aria-labelledby="routine-today-title">
@@ -391,6 +324,26 @@ html[data-theme="light"] .social-beta-lettering{color:#97491f;opacity:.64}
 </section>
         <section class="page" id="page-apoio" aria-labelledby="support-title">
           <div class="page-intro"><span class="section-kicker">ACOLHIMENTO</span><h1 id="support-title">Rede de Apoio</h1><p>Pedir ajuda também é um passo importante. Você decide o que quer compartilhar.</p></div>
+          <section id="home-checkin" aria-labelledby="home-checkin-title">
+ <h2 id="home-checkin-title">Como está sua jornada escolar?</h2>
+ <p class="home-checkin-note">Opcional. Sua escolha não é salva.</p>
+ <div class="home-checkin-options" role="group" aria-labelledby="home-checkin-title">
+  <button type="button" class="outline-button" data-home-checkin="acompanho" aria-pressed="false"><svg class="home-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#home-icon-smile"/></svg><span>Estou bem</span></button>
+  <button type="button" class="outline-button" data-home-checkin="materias" aria-pressed="false"><svg class="home-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#nav-icon-study"/></svg><span>Tenho dificuldades</span></button>
+  <button type="button" class="outline-button" data-home-checkin="tempo" aria-pressed="false"><svg class="home-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#home-icon-time"/></svg><span>Estou sem tempo</span></button>
+  <button type="button" class="outline-button" data-home-checkin="professor" aria-pressed="false"><svg class="home-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#nav-icon-support"/></svg><span>Preciso de ajuda</span></button>
+ </div>
+ <details id="home-checkin-more">
+  <summary>Mais opções</summary>
+  <div class="home-checkin-options">
+   <button type="button" class="outline-button" data-home-checkin="frequencia" aria-pressed="false"><svg class="home-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#nav-icon-school"/></svg><span>Ir à escola está difícil</span></button>
+   <button type="button" class="outline-button" data-home-checkin="oportunidades" aria-pressed="false"><svg class="home-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#nav-icon-opportunities"/></svg><span>Busco oportunidades</span></button>
+  </div>
+ </details>
+ <div class="home-checkin-result" id="home-checkin-result" hidden>
+  <p id="home-checkin-guidance" role="status"></p><div id="home-checkin-links" class="home-actions"></div>
+ </div>
+</section>
           <div class="support-quick"><article><span>♡</span><strong>Estou com dificuldade em um conteúdo</strong><p>Vamos dividir o estudo em passos menores.</p><button class="outline-button" data-start-personalized>Encontrar um próximo passo →</button></article><article><span>◷</span><strong>Preciso organizar meu ritmo</strong><p>Um plano curto já pode ajudar a retomar.</p><button class="outline-button" data-go="perfil">Ajustar meu perfil →</button></article></div><div class="support-grid"><div class="support-form surface-card"><h2>Como buscar ajuda</h2><p>O atendimento pela plataforma depende da participação da sua escola. Confira a disponibilidade na seção de apoio pedagógico.</p><p>Converse diretamente com um professor, a coordenação ou um adulto de confiança. Conte qual dificuldade está enfrentando e combine um próximo passo.</p><button class="primary-button" data-go="aprendizagem">Voltar ao meu estudo →</button></div><div class="support-steps surface-card"><div class="support-quote">“Você não precisa resolver tudo sozinho.”</div><div class="support-step"><span>01</span><div><strong>Converse com alguém da escola</strong><small>Professor, coordenação ou orientação.</small></div></div><div class="support-step"><span>02</span><div><strong>Combine um próximo passo</strong><small>Uma ação pequena para esta semana.</small></div></div><div class="support-step"><span>03</span><div><strong>Retome no seu ritmo</strong><small>Uma dificuldade não define sua capacidade.</small></div></div><div class="support-warning">Se precisar de ajuda imediata, procure diretamente um adulto de confiança ou a equipe da escola. Este protótipo não é um serviço de emergência.</div></div></div>
         </section>
 
@@ -707,18 +660,15 @@ function commit(action,message){
 }
 function navigate(page,changeHash=true){
   if(!labels[page])page='inicio';
-  if(state.page==='inicio'&&page!=='inicio')window.MissaoHome.reset();
+  if(state.page==='apoio'&&page!=='apoio')window.MissaoHome.reset();
   state.page=page;document.body.dataset.screen=page;
-  const onboarding=$('grade-onboarding'),home=$('page-inicio');
-  if(page==='inicio')$('home-welcome').after(onboarding);
-  else home.before(onboarding);
   document.querySelectorAll('.page').forEach(s=>s.classList.toggle('active',s.id==='page-'+page));
   document.querySelectorAll('[data-page]').forEach(b=>{b.classList.toggle('active',b.dataset.page===page);if(b.dataset.page===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
   $('breadcrumb').textContent=labels[page];
   if(changeHash&&location.hash!=='#'+page){try{history.replaceState(null,'','#'+page);}catch{location.hash=page;}}
-  $('grade-onboarding').hidden=Boolean(A.schoolYear(learner))||!['inicio','aprendizagem','rotina'].includes(page);
-  if(page==='inicio'){renderPersonalization();renderHomeMetrics();}
-  if(page==='jornada')renderMap();
+  $('grade-onboarding').hidden=Boolean(A.schoolYear(learner))||!['aprendizagem','rotina'].includes(page);
+  if(page==='inicio')renderPersonalization();
+  if(page==='jornada'){renderMap();renderJourneyMetrics();}
   if(page==='recompensas')renderRewards();
   if(page==='perfil'){fillProfile();renderProfileEvidence();}
   if(page==='diagnostico')renderDiagnostic();
@@ -736,18 +686,11 @@ function render(){
   $('all-missions').innerHTML=J.missions.map(missionCard).join('');$('missions-count').textContent=`${count} de ${J.missions.length} concluídas`;$('missions-total').textContent=dayXP+' XP de estudo hoje';
   $('streak-count').textContent=streak.count;$('streak-caption').textContent=streak.count===1?'dia de sequência':'dias de sequência';
   $('streak-message').textContent=streak.done?'Meta diária de pontos atingida. Seu estudo pode continuar.':streak.count?`Sua sequência está viva. Faltam ${Math.max(0,20-dayXP)} XP de estudo hoje.`:'Comece hoje. Seu primeiro passo já conta.';
-  const goalXP=Math.min(dayXP,20);
-  $('home-meta-value').textContent=goalXP+'/20 XP';
-  $('home-daily-fill').style.width=(goalXP/20*100)+'%';
-  $('home-daily-progress').setAttribute('aria-valuenow',goalXP);
-  $('home-daily-progress').setAttribute('aria-valuetext',goalXP===20?'Meta diária atingida':goalXP+' de 20 XP de estudo');
-  $('home-streak-value').textContent=streak.count+(streak.count===1?' dia':' dias');
-  $('home-xp-value').textContent=p.xp+' XP';
   $('daily-xp').textContent=`${dayXP} / 20 XP`;$('daily-progress').style.width=Math.min(100,dayXP/20*100)+'%';$('freeze-count').textContent=progress.freezes;
   const weekday=new Date(today+'T12:00:00').getDay(), monday=J.shiftDay(today,-((weekday+6)%7));
   $('week-row').innerHTML=['S','T','Q','Q','S','S','D'].map((label,i)=>{const date=J.shiftDay(monday,i),done=J.dayXP(progress,date)>=20,frozen=progress.frozen.includes(date);return `<div class="week-day ${date===today?'today':''} ${done?'done':''} ${frozen?'frozen':''}" title="${date}: ${done?'meta atingida':frozen?'dia protegido':'meta pendente'}"><span>${label}</span><b>${done?'✓':frozen?'❄':new Date(date+'T12:00:00').getDate()}</b></div>`;}).join('');
   $('level-number').textContent=p.level;$('rank-name').textContent=rank.name;$('level-caption').textContent='Nível '+p.level;$('level-xp').textContent=`${p.levelXP} / 100 XP`;$('next-level').textContent='Nível '+(p.level+1);$('level-progress').style.width=p.levelXP+'%';$('total-xp').textContent=p.xp+' XP';
-  renderMap();renderRanks();renderRewards();renderPersonalization();renderHomeMetrics();if(state.page==='rotina'&&routineInitialized)renderRoutineCalendar();
+  renderMap();renderRanks();renderRewards();renderPersonalization();renderJourneyMetrics();if(state.page==='rotina'&&routineInitialized)renderRoutineCalendar();
 }
 function renderMap(){
   const p=J.progress(progress),view=state.viewIsland===null?p.islandIndex:state.viewIsland;
@@ -808,13 +751,25 @@ function renderPersonalization(){
  const schoolYear=A.schoolYear(learner);
  if(previousSchoolYear!==schoolYear){previousSchoolYear=schoolYear;window.dispatchEvent(new Event('missao-school-year-change'));}
  const recommendation=A.recommend(learner,today)[0],profile=learner.profile;
- $('home-title').textContent=profile?`Olá, ${firstName()}.`:'Sua jornada continua aqui.';
+ $('home-title').textContent=profile?`Olá, ${firstName()}.`:'Boas-vindas ao Missão Escola.';
  $('profile-name-chip').textContent=profile?firstName():'Meu perfil';
- $('grade-onboarding').hidden=Boolean(A.schoolYear(learner))||!['inicio','aprendizagem','rotina'].includes(state.page);
+ $('grade-onboarding').hidden=Boolean(A.schoolYear(learner))||!['aprendizagem','rotina'].includes(state.page);
  const activePlan=learner.plan&&!learner.plan.finished&&A.subject(learner.plan.subject)?learner.plan:null;
  const homeSubject=A.studyState(learner,today).subject;
- if(!A.schoolYear(learner)){$('personalized-route').replaceChildren();state.subject='';$('subject-select').replaceChildren();$('curriculum-caption').textContent='Ano ainda não escolhido';renderProfileEvidence();return;}
- $('personalized-route').innerHTML=`<article class="home-study"><div class="home-study-copy"><h2>${esc(subjectName(homeSubject))}</h2><p>${gradeLabel(A.schoolYear(learner))} · cerca de ${A.minutes(learner)} minutos</p></div><button type="button" class="primary-button" data-study-subject="${homeSubject}">${activePlan?.started?'Continuar estudo':'Começar estudo'} <span aria-hidden="true">→</span></button></article>`;
+ const studyButton=$('home-study-button');
+ studyButton.firstElementChild.textContent=activePlan?.started?'Continuar estudo':'Começar a estudar';
+ if(schoolYear){
+  delete studyButton.dataset.go;
+  studyButton.dataset.studySubject=homeSubject;
+ }else{
+  delete studyButton.dataset.studySubject;
+  studyButton.dataset.go='aprendizagem';
+  state.subject='';
+  $('subject-select').replaceChildren();
+  $('curriculum-caption').textContent='Ano ainda não escolhido';
+  renderProfileEvidence();
+  return;
+ }
  $('learning-greeting').textContent=profile?`${firstName()}, suas escolhas e primeiras tentativas orientam os próximos estudos.`:'Você pode explorar agora ou preencher o perfil para receber sugestões mais pessoais.';
  const allowed=A.subjects(learner);if(!allowed.some(s=>s.id===state.subject)){state.subject=recommendation?.id||'';state.currentQuestion=null;}
  $('subject-select').innerHTML=allowed.map(s=>`<option value="${s.id}" ${s.id===state.subject?'selected':''}>${subjectName(s.id)}</option>`).join('');
@@ -1034,7 +989,7 @@ function generateRoutine(){
 function saveRoutinePlan(){
  const config=collectRoutineConfig();if(!config)return;routineWorking.config=config;const errors=routineConflicts();if(errors.length){routineFeedback(errors,true);return;}
  const next=R.load({...routineWorking,completions:routine.completions,active:routine.active,savedAt:new Date().toISOString()});
- if(!persistRoutine(next))return;routine=next;routineWorking=structuredClone(next);routineDirty=false;routineNotes=[];renderRoutineCalendar();renderHomeMetrics();
+ if(!persistRoutine(next))return;routine=next;routineWorking=structuredClone(next);routineDirty=false;routineNotes=[];renderRoutineCalendar();renderJourneyMetrics();
  if(routine.sessions.length&&!J.missionDone(progress,'organizar',today))commit(()=>J.completeMission(progress,'organizar',today),'Rotina salva. Sua semana já está organizada!');else toast('Sua rotina está salva e pronta para acompanhar sua semana.');
 }
 function discardRoutineChanges(){routineWorking=structuredClone(routine);routineDirty=false;routineNotes=[];fillRoutineFields();setRoutineMode(routineWorking.mode);clearRoutineEditor();renderRoutineCalendar();toast('Você voltou à rotina que estava salva.');}
@@ -1063,11 +1018,11 @@ function studyRoutineSession(id){
 }
 function completeRoutineFromPlan(plan){
  const active=routine.active;if(!active||!plan?.finished||active.planDate!==plan.date||active.exampleId!==plan.exampleId)return;
- const updated=structuredClone(routine);R.setCompleted(updated,active.id,active.week,true);updated.active=null;if(!persistRoutine(updated))return;routine=updated;if(!routineDirty)routineWorking=structuredClone(updated);renderHomeMetrics();if(state.page==='rotina')renderRoutineCalendar();
+ const updated=structuredClone(routine);R.setCompleted(updated,active.id,active.week,true);updated.active=null;if(!persistRoutine(updated))return;routine=updated;if(!routineDirty)routineWorking=structuredClone(updated);renderJourneyMetrics();if(state.page==='rotina')renderRoutineCalendar();
 }
-function toggleRoutineDone(id,done){const next=structuredClone(routine);if(!R.setCompleted(next,id,today,done)||!persistRoutine(next))return;routine=next;if(!routineDirty)routineWorking=structuredClone(next);renderRoutineCalendar();renderHomeMetrics();toast(done?'Bloco registrado nesta semana. O XP vem das atividades de estudo.':'A marcação deste bloco foi retirada.');}
-function renderHomeMetrics(){
- if(state.page==='inicio')window.MissaoHome.render();
+function toggleRoutineDone(id,done){const next=structuredClone(routine);if(!R.setCompleted(next,id,today,done)||!persistRoutine(next))return;routine=next;if(!routineDirty)routineWorking=structuredClone(next);renderRoutineCalendar();renderJourneyMetrics();toast(done?'Bloco registrado nesta semana. O XP vem das atividades de estudo.':'A marcação deste bloco foi retirada.');}
+function renderJourneyMetrics(){
+ if(state.page==='jornada')window.MissaoHome.render();
 }
 
 function handleRoutineButton(b){
@@ -1108,7 +1063,10 @@ document.addEventListener('click',event=>{
  const b=event.target.closest('button,[data-checkpoint]');if(!b||b.disabled)return;refreshDay();handleRoutineButton(b);
  if(b.hasAttribute('data-edit-grade'))requestGrade();
  if(b.dataset.page)navigate(b.dataset.page);
- if(b.dataset.go)navigate(b.dataset.go);
+ if(b.dataset.go){
+  navigate(b.dataset.go);
+  if(b.id==='home-study-button'&&state.page==='aprendizagem')requestGrade();
+ }
  if(b.hasAttribute('data-start-personalized'))startPersonalized();
  if(b.dataset.studySubject&&A.subject(b.dataset.studySubject))startPersonalized(b.dataset.studySubject);
  if(b.dataset.tool){const tool=b.dataset.tool;if(tool==='exercicios'&&!state.currentQuestion)renderQuestion();if(tool==='resumo')renderSummary();if(tool==='recuperacao')renderPlan();selectTool(tool);}

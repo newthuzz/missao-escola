@@ -1,4 +1,4 @@
-/* Student dashboard. The check-in exists only in the current page. */
+/* Study indicators and private guidance for the support page. */
 (() => {
  const guides = {
   acompanho: ['Que bom que você encontrou um ritmo. Veja o que está previsto para a semana ou retome seu plano.',
@@ -8,7 +8,7 @@
   tempo: ['Planeje um bloco curto na rotina ou escolha um tempo disponível para estudar hoje.',
    [['Organizar minha rotina', {go:'rotina'}], ['Escolher tempo de estudo', {homeStudy:'time'}]]],
   frequencia: ['Se está difícil ir à escola, converse com a coordenação ou com um adulto de confiança. Eles podem ajudar a encontrar um próximo passo.',
-   [['Abrir Rede de Apoio', {go:'apoio'}], ['Buscar apoio para permanecer na escola', {go:'oportunidades'}]]],
+   [['Pedir ajuda pedagógica', {homeSupport:'overview'}], ['Buscar apoio para permanecer na escola', {go:'oportunidades'}]]],
   professor: ['Se sua escola participa, você pode pedir ajuda aos professores autorizados da sua turma.',
    [['Pedir ajuda', {homeSupport:'overview'}], ['Encontrar um professor', {homeSupport:'directory'}]]],
   oportunidades: ['Confira materiais gratuitos, programas educacionais e caminhos para retomar os estudos.',
@@ -32,7 +32,6 @@
  }
 
  function reset() {
-  document.querySelectorAll('.home-disclosure[open]').forEach(details=>{details.open=false;});
   moreOptions.open=false;
   resetCheckin();
  }
@@ -61,7 +60,7 @@
   const plan=learner.plan;
   const answers=progress.events.filter(event=>event.kind==='questao').length;
   $('home-study-progress').textContent=plan?.started
-   ? format.format(plan.answeredIds.length)+' de '+countLabel(plan.questionIds.length,'questão do plano resolvida','questões do plano resolvidas')+'.'
+   ? format.format(plan.answeredIds.length)+' de '+format.format(plan.questionIds.length)+' no plano atual.'
    : answers?countLabel(answers,'questão resolvida registrada','questões resolvidas registradas')+'.':'Nenhuma atividade registrada ainda.';
 
   const total=routine.sessions.length;
@@ -69,7 +68,7 @@
   const hasWeeklyGoal=Boolean(routine.savedAt&&total);
   $('home-weekly-value').textContent=hasWeeklyGoal?percent.format(Math.floor(100*done/total)/100):'Sem meta';
   $('home-weekly-progress').textContent=hasWeeklyGoal
-   ? format.format(done)+' de '+countLabel(total,'bloco concluído','blocos concluídos')
+   ? format.format(done)+' de '+format.format(total)+(total===1?' bloco concluído':' blocos concluídos')
    : 'Monte sua rotina de estudos.';
 
   const units=new Set([...learner.planHistory,plan].filter(item=>item?.finished&&item.unitId).map(item=>item.unitId));
@@ -81,12 +80,6 @@
   $('home-recovery-progress').textContent=pending
    ? countLabel(pending,'questão com revisão sugerida','questões com revisão sugerida')+'.'
    : observed.size?'Nenhuma revisão pendente para hoje.':'Suas revisões aparecem após as primeiras tentativas.';
-
-  const completedStudies=progress.events.filter(event=>event.kind==='fim').length;
-  const journey=J.progress(progress);
-  $('home-reward-goal').textContent=!completedStudies?'Concluir seu primeiro estudo.':completedStudies<3
-   ? 'Concluir três estudos · '+completedStudies+' de 3.'
-   : countLabel(journey.remaining,'XP','XP')+' para chegar a '+journey.nextIsland.name+'.';
  }
 
  document.addEventListener('click',event=>{

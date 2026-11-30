@@ -28,13 +28,12 @@ const {chromium}=require('/opt/codex/runtimes/codex-primary-runtime/dependencies
   await serial(()=>db.query('update auth.users set email_confirmed_at=now() where id=$1',[uuid(40)]));await t.goto(origin+'/#access_token=fixture-'+uuid(40)+'&refresh_token=refresh-fixture&expires_in=3600&type=signup');await ready(t);await t.waitForFunction(()=>state.page==='professor-pendente');assert.ok(!t.url().includes('access_token'));await t.getByText('Aguardando análise',{exact:true}).waitFor();await t.screenshot({path:out+'/pending.png'});
   await a.getByRole('button',{name:'Aprovar acesso',exact:true}).click();await a.getByText(/Acesso aprovado com os vínculos/).waitFor();await t.getByRole('button',{name:'Atualizar status',exact:true}).click();await t.waitForFunction(()=>state.page==='professor');await t.getByRole('heading',{name:'Painel do professor',exact:true}).waitFor();assert.ok(await t.locator('.mobile-nav').isHidden());
   await s.goto(origin+'/#apoio');await ready(s);await s.locator('[data-peda-form="request"]').waitFor();await s.locator('[data-peda-form="request"] [name=display_name]').fill('Aluno da fixture');await s.locator('[data-peda-form="request"] [name=title]').fill('Como começar esta atividade?');await s.locator('[data-peda-form="request"] [name=description]').fill('Tentei separar os números, mas preciso de orientação sobre o próximo passo.');await s.getByRole('button',{name:'Enviar pedido de ajuda',exact:true}).click();await s.getByRole('heading',{name:'Como começar esta atividade?',exact:true}).waitFor();
-  await s.evaluate(()=>navigate('inicio'));
+  await s.evaluate(()=>navigate('jornada'));
   await s.locator('#home-journey-details summary').click();
   await s.locator('#home-help-progress').getByText(/1 pedido registrado/).waitFor();
   assert.doesNotMatch(await s.locator('#home-help-progress').innerText(),/Como começar esta atividade/);
   const fetched=studentRequests;
-  await s.locator('#home-support summary').click();
-  await s.locator('[data-home-support="requests"]').click();
+  await s.evaluate(()=>navigate('apoio',true,{supportView:'requests'}));
   await s.getByRole('heading',{name:'Meus pedidos',exact:true}).waitFor();
   assert.equal(studentRequests,fetched);
   await s.getByRole('button',{name:'Abrir atendimento',exact:true}).click();
