@@ -1,5 +1,5 @@
 import {readPasswordRecovery} from '../auth-callback.mjs';
-import {isInvalidAuthSession, request, requestPasswordRecovery} from '../cloud-api.mjs';
+import {isInvalidAuthSession, passwordRecoverySendError, request, requestPasswordRecovery} from '../cloud-api.mjs';
 
 const recoveryUrl = new URL(location.href);
 const receivedLink = Boolean(recoveryUrl.search || recoveryUrl.hash);
@@ -7,6 +7,9 @@ const credentials = readPasswordRecovery(recoveryUrl.href);
 recoveryUrl.search = '';
 recoveryUrl.hash = '';
 if (receivedLink) history.replaceState(null, '', recoveryUrl.href);
+window.addEventListener('hashchange', () => {
+  if (location.hash) location.reload();
+});
 
 const status = document.getElementById('recovery-status');
 const passwordForm = document.getElementById('password-form');
@@ -15,6 +18,10 @@ const retry = document.getElementById('retry-verification');
 const invalidLink = 'Este link expirou, já foi usado ou é inválido. Solicite um novo abaixo.';
 let accessToken = credentials?.accessToken;
 let tokenHash = credentials?.tokenHash;
+
+function invalidRecovery(error) {
+  return error.code === 'otp_expired' || isInvalidAuthSession(error.status, error.code);
+}
 
 function showStatus(message, error = false) {
   status.textContent = message;
@@ -31,7 +38,13 @@ function requestNewLink(message, error = false) {
 }
 
 async function verifyLink() {
-  if (!accessToken && !tokenHash) {
+  if (tokenHash) {
+    // Opening the email link must never consume its one-time token.
+    passwordForm.hidden = false;
+    showStatus('Escolha e confirme a nova senha da sua conta.');
+    return;
+  }
+  if (!accessToken) {
     requestNewLink(receivedLink ? invalidLink : 'Informe o e-mail da sua conta para receber um link de recuperação.', receivedLink);
     return;
   }
@@ -39,23 +52,12 @@ async function verifyLink() {
   retry.hidden = true;
   showStatus('Verificando o link de recuperação…');
   try {
-    let user;
-    if (tokenHash) {
-      const session = await request('/auth/v1/verify', {method: 'POST', body: {type: 'recovery', token_hash: tokenHash}});
-      accessToken = session.access_token;
-      tokenHash = undefined;
-      user = session.user;
-    } else {
-      user = await request('/auth/v1/user', {token: accessToken});
-    }
-    if (!accessToken || !user?.email) {
-      requestNewLink(invalidLink, true);
-      return;
-    }
+    const user = await request('/auth/v1/user', {token: accessToken});
+    if (!user?.email) throw Error('Invalid user response');
     passwordForm.hidden = false;
     showStatus(`Escolha uma nova senha para ${user.email}.`);
   } catch (error) {
-    if ([400, 403, 404, 422].includes(error.status) || isInvalidAuthSession(error.status, error.code)) {
+    if (invalidRecovery(error)) {
       requestNewLink(invalidLink, true);
       return;
     }
@@ -71,7 +73,7 @@ passwordForm.addEventListener('submit', async event => {
   const fields = new FormData(passwordForm);
   const password = fields.get('password');
   const fieldset = passwordForm.querySelector('fieldset');
-  if (!accessToken || fieldset.disabled) return;
+  if ((!accessToken && !tokenHash) || fieldset.disabled) return;
   if (password !== fields.get('password_confirm')) {
     showStatus('As senhas precisam ser iguais.', true);
     passwordForm.elements.password_confirm.focus();
@@ -81,6 +83,12 @@ passwordForm.addEventListener('submit', async event => {
   fieldset.disabled = true;
   showStatus('Salvando sua nova senha…');
   try {
+    if (tokenHash) {
+      const session = await request('/auth/v1/verify', {method: 'POST', body: {type: 'recovery', token_hash: tokenHash}});
+      accessToken = session.access_token;
+      if (!accessToken) throw Error('Invalid recovery session');
+      tokenHash = undefined;
+    }
     await request('/auth/v1/user', {token: accessToken, method: 'PUT', body: {password}});
     void request('/auth/v1/logout?scope=local', {token: accessToken, method: 'POST', allowNoContent: true}).catch(() => {});
     accessToken = undefined;
@@ -89,7 +97,10 @@ passwordForm.addEventListener('submit', async event => {
     passwordForm.hidden = true;
     showStatus('Senha atualizada. Use sua nova senha para entrar.');
   } catch (error) {
-    if (isInvalidAuthSession(error.status, error.code)) requestNewLink(invalidLink, true);
+    if (invalidRecovery(error)) {
+      requestNewLink(invalidLink, true);
+      resendForm.elements.email.focus();
+    }
     else if (error.code === 'same_password') showStatus('Escolha uma senha diferente da anterior.', true);
     else if (error.code === 'weak_password') showStatus('Escolha uma senha mais forte, usando uma combinação de letras, números e símbolos.', true);
     else showStatus('Não foi possível salvar a senha agora. Tente novamente.', true);
@@ -111,7 +122,7 @@ resendForm.addEventListener('submit', async event => {
     resendForm.hidden = true;
     showStatus('Se existir uma conta para este e-mail, você receberá um novo link de recuperação.');
   } catch (error) {
-    showStatus(error.status === 429 ? 'Aguarde um pouco antes de pedir outro link.' : 'Não foi possível enviar o link agora. Tente novamente.', true);
+    showStatus(passwordRecoverySendError(error), true);
   } finally {
     fieldset.disabled = false;
   }

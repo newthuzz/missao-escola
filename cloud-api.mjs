@@ -37,3 +37,11 @@ export function requestPasswordRecovery(email, redirectTo) {
   const query = new URLSearchParams({redirect_to: redirectTo});
   return request('/auth/v1/recover?' + query, {method: 'POST', body: {email}});
 }
+
+export function passwordRecoverySendError(error) {
+  if (error.code === 'over_email_send_rate_limit' || error.message === 'email rate limit exceeded') {
+    return 'O serviço de e-mail atingiu o limite de envios. Nenhum novo link foi enviado. Tente novamente mais tarde.';
+  }
+  if (error.status === 429) return 'Um novo link ainda não pôde ser enviado. Aguarde um pouco antes de tentar novamente.';
+  return 'Não foi possível enviar o link agora. Tente novamente.';
+}

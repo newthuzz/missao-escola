@@ -1,7 +1,7 @@
 const {chromium}=require('/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');const fs=require('node:fs'),http=require('node:http'),path=require('node:path'),assert=require('node:assert/strict');
 (async()=>{
  const {createPedagogyDB,seedPedagogyDB,seedPedagogy,action,uuid}=await import('../pedagogy-db.test.mjs');const db=await createPedagogyDB(),ids=await seedPedagogy(db),out=path.resolve('work/pedagogy-captures');fs.mkdirSync(out,{recursive:true});
- let queue=Promise.resolve(),signupEmail=null,recoveryRedirects=[],passwordUpdated=false,dropMessageOnce=false,apiCalls=0,studentRequests=0;
+ let queue=Promise.resolve(),signupEmail=null,recoveryRedirects=[],recoveryLimited=false,recoveryVerifications=0,passwordUpdated=false,dropMessageOnce=false,apiCalls=0,studentRequests=0;
  const serial=fn=>{const next=queue.then(fn);queue=next.catch(()=>{});return next;};
  const root=path.resolve('dist'),server=http.createServer((req,res)=>{try{const pathname=req.url.split('?')[0];const file=path.join(root,pathname.endsWith('/')?pathname+'index.html':pathname);res.setHeader('Content-Type',({'.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.woff2':'font/woff2','.webp':'image/webp'})[path.extname(file)]||'text/html');res.end(fs.readFileSync(file));}catch{res.writeHead(404);res.end();}});await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser;
  try{
@@ -10,8 +10,14 @@ const {chromium}=require('/opt/codex/runtimes/codex-primary-runtime/dependencies
    await c.route('**/*.supabase.co/**',async route=>{const req=route.request(),url=new URL(req.url()),body=req.postData()?req.postDataJSON():{},authorization=req.headers().authorization||'',user=authorization.replace('Bearer fixture-','');apiCalls++;
     try{
      if(url.pathname==='/auth/v1/signup'){signupEmail=body.email;await serial(()=>db.query('insert into auth.users(id,email,raw_user_meta_data)values($1,$2,$3)',[uuid(40),body.email,JSON.stringify(body.data||{})]));return route.fulfill({json:{user:{id:uuid(40),email:body.email}}});}
-     if(url.pathname==='/auth/v1/recover'){recoveryRedirects.push(url.searchParams.get('redirect_to'));return route.fulfill({json:{}});}
-     if(url.pathname==='/auth/v1/verify'&&body.type==='recovery'&&body.token_hash==='fixture-hash'){
+     if(url.pathname==='/auth/v1/recover'){
+      recoveryRedirects.push(url.searchParams.get('redirect_to'));
+      if(recoveryLimited)return route.fulfill({status:429,json:{error_code:'over_email_send_rate_limit',msg:'email rate limit exceeded'}});
+      return route.fulfill({json:{}});
+     }
+     if(url.pathname==='/auth/v1/verify'&&body.type==='recovery'){
+      recoveryVerifications++;
+      if(body.token_hash!=='fixture-hash'||recoveryVerifications>1)return route.fulfill({status:403,json:{error_code:'otp_expired'}});
       return route.fulfill({json:{access_token:'fixture-'+uuid(40),user:{id:uuid(40),email:'new-teacher@example.test'}}});
      }
      if(url.pathname==='/auth/v1/token'){const rows=await serial(()=>db.query('select id,email,email_confirmed_at from auth.users where email=$1',[body.email]));if(!rows.rows[0]?.email_confirmed_at)return route.fulfill({status:400,json:{message:'Confirme seu e-mail antes de entrar.'}});const u=rows.rows[0];return route.fulfill({json:{access_token:'fixture-'+u.id,refresh_token:'refresh-'+u.id,expires_in:3600,user:u}});}
@@ -58,10 +64,15 @@ const {chromium}=require('/opt/codex/runtimes/codex-primary-runtime/dependencies
   recovery.on('pageerror',e=>errors.push(e.message));
   await recovery.goto(origin+'/#social');await ready(recovery);
   await recovery.locator('#account-form [name=email]').fill('new-teacher@example.test');
+  recoveryLimited=true;
+  await recovery.getByRole('button',{name:'Esqueci minha senha',exact:true}).click();
+  await recovery.getByText(/Nenhum novo link foi enviado/).waitFor();
+  assert.equal(await recovery.locator('#account-form [name=email]').inputValue(),'new-teacher@example.test');
+  recoveryLimited=false;
   await recovery.getByRole('button',{name:'Esqueci minha senha',exact:true}).click();
   await recovery.getByText(/você receberá um link de recuperação/).waitFor();
   const recoveryPage=origin+'/redefinir-senha/';
-  assert.deepEqual(recoveryRedirects,[recoveryPage]);
+  assert.deepEqual(recoveryRedirects,[recoveryPage,recoveryPage]);
   await recovery.setViewportSize({width:320,height:700});
   await recovery.goto(origin+'/#access_token=fixture-'+uuid(40)+'&refresh_token=refresh-fixture&expires_in=3600&type=recovery');
   await recovery.getByRole('heading',{name:'Redefinir senha',exact:true}).waitFor();
@@ -83,16 +94,43 @@ const {chromium}=require('/opt/codex/runtimes/codex-primary-runtime/dependencies
   await recovery.getByRole('link',{name:'Ir para Minha conta',exact:true}).click();
   await ready(recovery);
   await recovery.locator('#account-form').waitFor();
+  await recovery.goto(origin+'/#error_code=otp_expired');
+  await recovery.getByText(/Este link expirou ou já foi usado/).waitFor();
+  await recovery.getByRole('button',{name:'Esqueci minha senha',exact:true}).click();
+  await recovery.getByLabel('E-mail da conta').waitFor();
   await recovery.goto(recoveryPage+'#error_code=otp_expired');
   await recovery.getByText(/Este link expirou/).waitFor();
   assert.equal(recovery.url(),recoveryPage);
   await recovery.getByLabel('E-mail da conta').fill('new-teacher@example.test');
+  recoveryLimited=true;
+  await recovery.getByRole('button',{name:'Enviar novo link',exact:true}).click();
+  await recovery.getByText(/Nenhum novo link foi enviado/).waitFor();
+  assert.equal(await recovery.getByLabel('E-mail da conta').inputValue(),'new-teacher@example.test');
+  recoveryLimited=false;
   await recovery.getByRole('button',{name:'Enviar novo link',exact:true}).click();
   await recovery.getByText(/você receberá um novo link de recuperação/).waitFor();
-  assert.deepEqual(recoveryRedirects,[recoveryPage,recoveryPage]);
-  await recovery.goto(recoveryPage+'?type=recovery&token_hash=fixture-hash');
-  await recovery.getByText('Escolha uma nova senha para new-teacher@example.test.').waitFor();
+  assert.deepEqual(recoveryRedirects,Array(4).fill(recoveryPage));
+  const emailedLink=recoveryPage+'#type=recovery&token_hash=fixture-hash';
+  const scanner=await recovery.context().newPage();
+  await scanner.goto(emailedLink);
+  await scanner.getByLabel('Nova senha',{exact:true}).waitFor();
+  assert.equal(recoveryVerifications,0);
+  await scanner.close();
+  await recovery.goto(emailedLink);
+  await recovery.getByLabel('Nova senha',{exact:true}).waitFor();
+  assert.equal(recoveryVerifications,0);
   assert.equal(recovery.url(),recoveryPage);
+  await recovery.locator('#new-password').fill('nova-senha-fixture');
+  await recovery.locator('#confirm-password').fill('nova-senha-fixture');
+  await recovery.getByRole('button',{name:'Salvar nova senha',exact:true}).click();
+  await recovery.getByText('Senha atualizada. Use sua nova senha para entrar.').waitFor();
+  assert.equal(recoveryVerifications,1);
+  await recovery.goto(emailedLink);
+  await recovery.locator('#new-password').fill('nova-senha-fixture');
+  await recovery.locator('#confirm-password').fill('nova-senha-fixture');
+  await recovery.getByRole('button',{name:'Salvar nova senha',exact:true}).click();
+  await recovery.getByText(/Este link expirou/).waitFor();
+  await recovery.getByRole('button',{name:'Enviar novo link',exact:true}).waitFor();
 
   await t.evaluate(()=>navigate('professor'));
   await t.locator('#page-professor [data-peda-action="logout"]').click();

@@ -16,6 +16,10 @@ Execute `node --test tests/cloud-api.test.mjs` para os testes do transporte HTTP
 
 ## Recuperar senha
 
-Em **Authentication → URL Configuration → Redirect URLs**, permita `https://missao-escola.arthur-m2602.workers.dev/redefinir-senha/`. Mantenha o link da mensagem **Reset Password** apontando para `{{ .ConfirmationURL }}` para o Supabase validar a recuperação e redirecionar à página. A aplicação também encaminha para essa tela quando o Supabase usa o **Site URL** com um retorno do tipo `recovery`.
+Em **Authentication → URL Configuration**, use `https://missao-escola.arthur-m2602.workers.dev` como **Site URL**, sem a barra final, e permita `https://missao-escola.arthur-m2602.workers.dev/redefinir-senha/` em **Redirect URLs**.
+
+Depois de publicar o site, em **Authentication → Emails → Reset Password**, copie o conteúdo de [`templates/recovery.html`](templates/recovery.html) para o corpo do e-mail. Esse modelo abre o formulário da Missão Escola e só valida `{{ .TokenHash }}` quando o usuário salva a nova senha. Assim, verificadores de e-mail podem abrir a página sem consumir o link de uso único. A aplicação também aceita os links antigos emitidos com `{{ .ConfirmationURL }}` enquanto estiverem válidos.
+
+O erro `over_email_send_rate_limit` indica que o envio foi recusado. Se o projeto usar o serviço de e-mail padrão, configure SMTP próprio em **Authentication → Emails → SMTP Settings** e revise o limite de e-mails em **Authentication → Rate Limits**. O limite é compartilhado com os outros e-mails de autenticação. Mantenha a confirmação de e-mail habilitada. [Documentação do Supabase](https://supabase.com/docs/guides/auth/auth-smtp)
 
 Para conferir o fluxo publicado, abra **Minha conta**, informe o e-mail de uma conta de teste e clique em **Esqueci minha senha**. Abra o e-mail, salve a nova senha e entre com ela.

@@ -2,7 +2,7 @@ import {mountPedagogy} from './pedagogy-ui.js';
 import {passwordRecoveryPage, passwordRecoveryRedirect, readAuthCallback} from './auth-callback.mjs';
 import {setIslandAvatarAccount,islandAvatarReceiver} from './island-avatar.js';
 import {mountCommunityNavigation} from './community-navigation.js';
-import {request, requestPasswordRecovery, saveBackup, isInvalidAuthSession, URL as SUPABASE_URL, KEY as SUPABASE_KEY} from './cloud-api.mjs';
+import {request, requestPasswordRecovery, passwordRecoverySendError, saveBackup, isInvalidAuthSession, URL as SUPABASE_URL, KEY as SUPABASE_KEY} from './cloud-api.mjs';
 import {createProgressSync} from './progress-sync.mjs';
 const SESSION_KEY='missao-escola-supabase-session', META_KEY='missao-escola-cloud-sync-v1';
 const initialSyncStatus={kind:'checking',message:'Conferindo seus estudos…'};
@@ -203,12 +203,31 @@ page.addEventListener('submit',event=>{
   window.dispatchEvent(new CustomEvent('missao-account-ready',{detail:{role:context?.role||'student'}}));return context?'Conta conectada. Suas permissões foram verificadas no servidor.':'Conta conectada. O apoio institucional está indisponível; seus estudos continuam disponíveis.';
  });
 });
+async function recoverAccount(button){
+ const email=button.form.elements.email;
+ const target=passwordRecoveryPage(location.href).href;
+ if(!email.value.trim()){
+  location.assign(target);
+  return;
+ }
+ if(!email.reportValidity())return;
+ const status=page.querySelector('.account-tools > [role="status"]');
+ button.disabled=true;
+ status.textContent='Enviando o link de recuperação…';
+ try{
+  await requestPasswordRecovery(email.value.trim(),target);
+  status.textContent='Se existir uma conta para este e-mail, você receberá um link de recuperação.';
+ }catch(error){
+  status.textContent=passwordRecoverySendError(error);
+ }finally{
+  button.disabled=false;
+ }
+}
 page.addEventListener('click',event=>{
- const action=event.target.closest('[data-account]')?.dataset.account;if(!action||busy)return;
+ const button=event.target.closest('[data-account]'),action=button?.dataset.account;if(!action||busy)return;
  if(action==='logout')return signOut();
- const recoveryEmail=page.querySelector('[name=email]')?.value?.trim();
+ if(action==='recover')return void recoverAccount(button);
  run(async()=>{
-  if(action==='recover'){if(!recoveryEmail)throw Error('Preencha seu e-mail para receber o link de recuperação.');await requestPasswordRecovery(recoveryEmail,passwordRecoveryPage(location.href).href);return 'Se existir uma conta para este e-mail, você receberá um link de recuperação.';}
   if(!sync)startSync();
   if(action==='refresh'){await sync?.tick();return syncStatus.message;}
   if(action==='save'){if(!confirm('Usar o progresso deste aparelho? Isso substituirá a cópia mais recente da conta.'))return 'Envio cancelado.';await sync?.keepLocal();return syncStatus.message;}

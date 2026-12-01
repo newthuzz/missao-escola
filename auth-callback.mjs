@@ -40,6 +40,9 @@ export function passwordRecoveryRedirect(url) {
 export function readAuthCallback(url){
  const parsed=new URL(url),hash=authFragment(parsed);
  if(recoveryParams(parsed))return null;
+ if(hash.get('error_code')==='otp_expired'||parsed.searchParams.get('error_code')==='otp_expired'){
+  return {error:'Este link expirou ou já foi usado. Para redefinir a senha, use “Esqueci minha senha” e solicite outro.'};
+ }
  if(!hash.has('access_token')&&!hash.has('error_description'))return null;
  if(hash.has('error_description'))return {error:'Este link não pôde ser utilizado. Solicite outro link de acesso ou recuperação.'};
  const access_token=hash.get('access_token'),refresh_token=hash.get('refresh_token');
