@@ -1,0 +1,92 @@
+:root {
+  --canvas: #f2f7f4;
+  --surface: #fff;
+  --ink: #19392c;
+  --muted: #49665a;
+  --border: #b4cdbf;
+  --action: #176e47;
+  --on-action: #fff;
+  --accent: #176e47;
+  --danger: #9e342b;
+}
+:root[data-theme="dark"] {
+  --canvas: #101b30;
+  --surface: #20334a;
+  --ink: #edf4ff;
+  --muted: #c9d9eb;
+  --border: #6f8ca5;
+  --action: #8ee0b8;
+  --on-action: #102d23;
+  --accent: #8ee0b8;
+  --danger: #ffc0b7;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: clamp(1rem, 5vw, 3rem);
+  background: var(--canvas);
+  color: var(--ink);
+  font: 1rem/1.55 'Segoe UI', Inter, system-ui, sans-serif;
+}
+.recovery-card {
+  width: min(100%, 31rem);
+  min-width: 0;
+  padding: clamp(1rem, 5vw, 2.25rem);
+  border: 1px solid var(--border);
+  border-radius: 1.25rem;
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  color: var(--accent);
+  font-weight: 700;
+}
+h1 { margin: 1rem 0 .5rem; font-size: clamp(1.65rem, 6vw, 2.15rem); line-height: 1.15; }
+p { margin: .65rem 0 1rem; color: var(--muted); }
+p[data-error] { color: var(--danger); }
+fieldset { display: grid; gap: .5rem; min-width: 0; border: 0; margin: 0; padding: 0; }
+label { font-weight: 600; }
+small { margin-bottom: .45rem; color: var(--muted); }
+input, button { color: inherit; font: inherit; }
+input {
+  width: 100%;
+  min-width: 0;
+  min-height: 3rem;
+  padding: .55rem .75rem;
+  border: 1px solid var(--border);
+  border-radius: .55rem;
+  background: var(--surface);
+}
+button {
+  margin-top: .4rem;
+  min-height: 3rem;
+  width: 100%;
+  padding: .55rem .8rem;
+  color: var(--on-action);
+  background: var(--action);
+  border: 1px solid transparent;
+  border-radius: .55rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+button:disabled { opacity: .65; cursor: wait; }
+.account-link {
+  display: inline-flex;
+  align-items: center;
+  margin-top: .8rem;
+  min-height: 2.75rem;
+  color: var(--accent);
+  font-weight: 600;
+  text-underline-offset: .2em;
+}
+a:focus-visible, button:focus-visible, input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}

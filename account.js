@@ -1,8 +1,8 @@
 import {mountPedagogy} from './pedagogy-ui.js';
-import {readAuthCallback} from './auth-callback.mjs';
+import {passwordRecoveryPage, passwordRecoveryRedirect, readAuthCallback} from './auth-callback.mjs';
 import {setIslandAvatarAccount,islandAvatarReceiver} from './island-avatar.js';
 import {mountCommunityNavigation} from './community-navigation.js';
-import {request, saveBackup, isInvalidAuthSession, URL as SUPABASE_URL, KEY as SUPABASE_KEY} from './cloud-api.mjs';
+import {request, requestPasswordRecovery, saveBackup, isInvalidAuthSession, URL as SUPABASE_URL, KEY as SUPABASE_KEY} from './cloud-api.mjs';
 import {createProgressSync} from './progress-sync.mjs';
 const SESSION_KEY='missao-escola-supabase-session', META_KEY='missao-escola-cloud-sync-v1';
 const initialSyncStatus={kind:'checking',message:'Conferindo seus estudos…'};
@@ -10,6 +10,15 @@ const expiredSessionMessage='Sua sessão expirou. Entre novamente; seus estudos 
 let session=null,backup=null,busy=false,sync=null,syncTimer=null,refreshingToken=null,pedagogy=null,callbackMessage='';
 let syncStatus=initialSyncStatus, formDirty=false, sessionExpired=false;
 try {session=JSON.parse(localStorage.getItem(SESSION_KEY));} catch {}
+// Recovery sessions saved by older versions should not sign the app in.
+if(session?.recoveryPending){session=null;try{localStorage.removeItem(SESSION_KEY);}catch{}}
+function redirectToPasswordRecovery(){
+ const target=passwordRecoveryRedirect(location.href);
+ if(!target)return false;
+ location.replace(target.href);
+ return true;
+}
+const redirectingToRecovery=redirectToPasswordRecovery();
 const authCallback=location.protocol==='file:'?null:readAuthCallback(location.href);
 if(authCallback){history.replaceState(null,'',location.pathname+location.search+'#social');if(authCallback.session)session=authCallback.session;else callbackMessage=authCallback.error;}
 const snapshot=()=>({progress,learner,routine});
@@ -43,7 +52,7 @@ async function token(){
  if(!session?.access_token)throw Error('Entre na sua conta primeiro.');
  if(!session.expires_at||session.expires_at<Date.now()/1000+60){
   if(!refreshingToken){const original=session;refreshingToken=(async()=>{
-   try{const next=await request('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:original.refresh_token}});if(session?.refresh_token!==original.refresh_token||session?.user?.id!==original.user?.id)throw Error('A conta foi alterada durante a renovação da sessão.');store({...next,expires_at:Date.now()/1000+next.expires_in,recoveryPending:original.recoveryPending});}
+   try{const next=await request('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:original.refresh_token}});if(session?.refresh_token!==original.refresh_token||session?.user?.id!==original.user?.id)throw Error('A conta foi alterada durante a renovação da sessão.');store({...next,expires_at:Date.now()/1000+next.expires_in});}
    catch(e){if((e.status===400||isInvalidAuthSession(e.status,e.code))&&session?.refresh_token===original.refresh_token&&session?.user?.id===original.user?.id)invalidateSession(original.access_token);throw e;}
   })().finally(()=>{refreshingToken=null;});}
   await refreshingToken;
@@ -78,7 +87,6 @@ function renderAccount(message=''){
  const keepSettingsOpen=mobileAccount.matches&&page.querySelector('.account-settings')?.open;
  setIslandAvatarAccount(session?.user?.id);
  page.innerHTML=`
-  ${session?.recoveryPending&&session.user?.id?`<section class="social-box"><h2>Escolha uma nova senha</h2><form id="account-reset-form"><label>Nova senha<input name="password" type="password" minlength="10" autocomplete="new-password" required></label><label>Confirme a nova senha<input name="password_confirm" type="password" minlength="10" autocomplete="new-password" required></label><button class="primary-button">Salvar nova senha</button></form></section>`:''}
   <div class="section-heading"><h1>${staffAccount?'Minha conta institucional':'Minha conta'}</h1><p class="account-intro">Seu perfil, seus amigos e seus estudos sincronizados.</p></div>
   <details class="social-box account-tools ${signedIn?'account-connected':'account-access'}" ${!signedIn||keepMobileSyncOpen?'open':''}>
    <summary><span class="account-label-desktop">Minha conta e sincronização</span><span class="account-label-mobile">${signedIn?'Sincronização':'Acesso à conta'}</span>${signedIn?'<span class="account-label-mobile account-sync-action" hidden> · Escolher cópia</span>':''}</summary>
@@ -179,23 +187,6 @@ function signOut(){
  });
 }
 page.addEventListener('submit',event=>{
- if(event.target.id==='account-reset-form'){
-  event.preventDefault();
-  const fields=new FormData(event.target),accountId=session.user.id;
-  run(async()=>{
-   const password=fields.get('password');
-   if(password!==fields.get('password_confirm'))throw Error('As senhas precisam ser iguais.');
-   const access=await token();
-   if(session?.user?.id!==accountId||!session.recoveryPending)throw Error('Esta sessão de recuperação mudou. Abra o link novamente.');
-   await request('/auth/v1/user',{token:access,method:'PUT',body:{password}});
-   if(session?.user?.id===accountId){
-    store({...session,recoveryPending:false});
-    await pedagogy?.afterAuthentication({intent:pedagogy.intent});
-   }
-   return 'Senha atualizada. Entre com sua nova senha nos próximos acessos.';
-  });
-  return;
- }
  if(event.target.id!=='account-form')return;event.preventDefault();const fields=new FormData(event.target),action=event.submitter?.value||'login',intent=pedagogy?.intent||'student';
  let body;try{body=action==='teacher-signup'?pedagogy.signupBody(fields):action==='teacher-activate'?pedagogy.activationBody(fields):{email:fields.get('email').trim(),password:fields.get('password')};}catch(error){renderAccount(error.message);return;}
  run(async()=>{
@@ -217,7 +208,7 @@ page.addEventListener('click',event=>{
  if(action==='logout')return signOut();
  const recoveryEmail=page.querySelector('[name=email]')?.value?.trim();
  run(async()=>{
-  if(action==='recover'){if(!recoveryEmail)throw Error('Preencha seu e-mail para receber o link de recuperação.');await request('/auth/v1/recover?redirect_to='+encodeURIComponent(location.origin+location.pathname+'#social'),{method:'POST',body:{email:recoveryEmail}});return 'Se existir uma conta para este e-mail, você receberá um link de recuperação.';}
+  if(action==='recover'){if(!recoveryEmail)throw Error('Preencha seu e-mail para receber o link de recuperação.');await requestPasswordRecovery(recoveryEmail,passwordRecoveryPage(location.href).href);return 'Se existir uma conta para este e-mail, você receberá um link de recuperação.';}
   if(!sync)startSync();
   if(action==='refresh'){await sync?.tick();return syncStatus.message;}
   if(action==='save'){if(!confirm('Usar o progresso deste aparelho? Isso substituirá a cópia mais recente da conta.'))return 'Envio cancelado.';await sync?.keepLocal();return syncStatus.message;}
@@ -278,20 +269,21 @@ async function prepareInitialAccount(){
   if(session?.access_token!==(access||initialAccess)&&(!session?.access_token||session.user?.id!==userId))return {connectionError:false};
  }
  renderAccount(message);
- const context=await pedagogy?.afterAuthentication({redirect:!session?.recoveryPending});
+ const context=await pedagogy?.afterAuthentication();
  if(context)store({...session,pedagogy_staff:['teacher','admin'].includes(context.role)});
  if(context?.canSwitchWorkspace&&pedagogy.workspace==='student'||!context&&!session?.pedagogy_staff||context?.role==='student'&&(!context.applications.some(a=>a.status==='pending')||context.memberships.length)){startSync();}else stopSync();
- if(session?.recoveryPending||location.hash==='#social')navigate('social',false);
+ if(location.hash==='#social')navigate('social',false);
  return {connectionError};
 }
 pedagogy=mountPedagogy({getToken:token,getUser:getAccountUser,refreshAccount:()=>renderAccount(),signOut});
 window.addEventListener('missao-workspace-change',()=>{if(!pedagogy?.context)return;if(pedagogy.workspace==='student'){if(!sync)startSync()?.catch(error=>showSync({kind:'error',message:error.message}));}else stopSync();});
 window.addEventListener('hashchange',()=>{
+ if(redirectToPasswordRecovery())return;
  const incoming=readAuthCallback(location.href);if(!incoming)return;
  history.replaceState(null,'',location.pathname+location.search+'#social');
  if(incoming.session){stopSync();session=incoming.session;callbackMessage='';prepareInitialAccount();}
  else{callbackMessage=incoming.error;renderAccount(callbackMessage);navigate('social',false);}
 });
 renderAccount();
-const initialAccountReady=prepareInitialAccount();
+const initialAccountReady=redirectingToRecovery?Promise.resolve({connectionError:false}):prepareInitialAccount();
 window.MissaoStartup?.waitForAuthentication(initialAccountReady);

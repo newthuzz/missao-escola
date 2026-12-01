@@ -1,16 +1,19 @@
 const {chromium}=require('/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');const fs=require('node:fs'),http=require('node:http'),path=require('node:path'),assert=require('node:assert/strict');
 (async()=>{
  const {createPedagogyDB,seedPedagogyDB,seedPedagogy,action,uuid}=await import('../pedagogy-db.test.mjs');const db=await createPedagogyDB(),ids=await seedPedagogy(db),out=path.resolve('work/pedagogy-captures');fs.mkdirSync(out,{recursive:true});
- let queue=Promise.resolve(),signupEmail=null,recoveryCount=0,passwordUpdated=false,dropMessageOnce=false,apiCalls=0,studentRequests=0;
+ let queue=Promise.resolve(),signupEmail=null,recoveryRedirects=[],passwordUpdated=false,dropMessageOnce=false,apiCalls=0,studentRequests=0;
  const serial=fn=>{const next=queue.then(fn);queue=next.catch(()=>{});return next;};
- const root=path.resolve('dist'),server=http.createServer((req,res)=>{try{const file=path.join(root,req.url.split('?')[0]==='/'?'index.html':req.url.split('?')[0]);res.setHeader('Content-Type',({'.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.woff2':'font/woff2','.webp':'image/webp'})[path.extname(file)]||'text/html');res.end(fs.readFileSync(file));}catch{res.writeHead(404);res.end();}});await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser;
+ const root=path.resolve('dist'),server=http.createServer((req,res)=>{try{const pathname=req.url.split('?')[0];const file=path.join(root,pathname.endsWith('/')?pathname+'index.html':pathname);res.setHeader('Content-Type',({'.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.woff2':'font/woff2','.webp':'image/webp'})[path.extname(file)]||'text/html');res.end(fs.readFileSync(file));}catch{res.writeHead(404);res.end();}});await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser;
  try{
   browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});const origin='http://127.0.0.1:'+server.address().port,errors=[];
   async function context(user=null){const c=await browser.newContext({viewport:{width:1440,height:1100},reducedMotion:'reduce',locale:'pt-BR'});await c.addInitScript(user=>{if(user)localStorage.setItem('missao-escola-supabase-session',JSON.stringify({access_token:'fixture-'+user,refresh_token:'refresh-'+user,expires_at:Date.now()/1000+3600,user:{id:user,email:'fixture@example.test'}}));window.WebSocket=class{constructor(){this.readyState=0;setTimeout(()=>this.onclose?.(),20);}close(){this.readyState=3;}send(){}};},user);
    await c.route('**/*.supabase.co/**',async route=>{const req=route.request(),url=new URL(req.url()),body=req.postData()?req.postDataJSON():{},authorization=req.headers().authorization||'',user=authorization.replace('Bearer fixture-','');apiCalls++;
     try{
      if(url.pathname==='/auth/v1/signup'){signupEmail=body.email;await serial(()=>db.query('insert into auth.users(id,email,raw_user_meta_data)values($1,$2,$3)',[uuid(40),body.email,JSON.stringify(body.data||{})]));return route.fulfill({json:{user:{id:uuid(40),email:body.email}}});}
-     if(url.pathname==='/auth/v1/recover'){recoveryCount++;return route.fulfill({json:{}});}
+     if(url.pathname==='/auth/v1/recover'){recoveryRedirects.push(url.searchParams.get('redirect_to'));return route.fulfill({json:{}});}
+     if(url.pathname==='/auth/v1/verify'&&body.type==='recovery'&&body.token_hash==='fixture-hash'){
+      return route.fulfill({json:{access_token:'fixture-'+uuid(40),user:{id:uuid(40),email:'new-teacher@example.test'}}});
+     }
      if(url.pathname==='/auth/v1/token'){const rows=await serial(()=>db.query('select id,email,email_confirmed_at from auth.users where email=$1',[body.email]));if(!rows.rows[0]?.email_confirmed_at)return route.fulfill({status:400,json:{message:'Confirme seu e-mail antes de entrar.'}});const u=rows.rows[0];return route.fulfill({json:{access_token:'fixture-'+u.id,refresh_token:'refresh-'+u.id,expires_in:3600,user:u}});}
      if(url.pathname==='/auth/v1/user'){if(req.method()==='PUT')passwordUpdated=body.password==='nova-senha-fixture';const row=await serial(()=>db.query('select id,email from auth.users where id=$1',[user]));return route.fulfill({status:row.rows[0]?200:401,json:row.rows[0]||{message:'Sessão inválida'}});}
      if(url.pathname==='/auth/v1/logout')return route.fulfill({status:204});
@@ -51,11 +54,45 @@ const {chromium}=require('/opt/codex/runtimes/codex-primary-runtime/dependencies
   a.on('dialog',d=>d.accept());await a.locator('[data-peda-action="unenroll"][data-email="other@example.test"]').click();await a.getByText('Inativo',{exact:false}).waitFor();
   await a.locator('[data-peda-view="teachers"]').click();await a.getByRole('button',{name:'Editar atribuições',exact:true}).click();const dialog=a.locator('.peda-dialog');await dialog.getByRole('heading',{name:/Atribuições de/}).waitFor();await a.keyboard.press('Tab');assert.ok(await dialog.evaluate(d=>d.contains(document.activeElement)));await dialog.getByRole('button',{name:'Salvar atribuições',exact:true}).click();await a.getByText('Atribuições atualizadas.',{exact:true}).waitFor();await a.getByRole('button',{name:'Suspender acesso',exact:true}).click();await a.getByRole('button',{name:'Reativar acesso',exact:true}).waitFor();assert.equal((await serial(()=>action(db,uuid(40),'context'))).role,'student');await a.getByRole('button',{name:'Reativar acesso',exact:true}).click();await a.getByRole('button',{name:'Suspender acesso',exact:true}).waitFor();assert.equal((await serial(()=>action(db,uuid(40),'context'))).role,'teacher');
   // Recovery flow is an Auth fixture; no email is sent by this test.
-  const recovery=await (await context()).newPage();recovery.on('pageerror',e=>errors.push(e.message));await recovery.goto(origin+'/#social');await ready(recovery);await recovery.locator('#account-form [name=email]').fill('new-teacher@example.test');await recovery.getByRole('button',{name:'Esqueci minha senha',exact:true}).click();await recovery.getByText(/você receberá um link de recuperação/).waitFor();assert.equal(recoveryCount,1);await recovery.goto(origin+'/#access_token=fixture-'+uuid(40)+'&refresh_token=refresh-fixture&expires_in=3600&type=recovery');await ready(recovery);await recovery.locator('#account-reset-form').waitFor();
-  await recovery.waitForFunction(user=>JSON.parse(localStorage.getItem('missao-escola-supabase-session'))?.user?.id===user,uuid(40));
-  assert.ok(!recovery.url().includes('access_token'));
-  await recovery.reload();await ready(recovery);await recovery.locator('#account-reset-form').waitFor({timeout:5000});
-  await recovery.locator('#account-reset-form [name=password]').fill('nova-senha-fixture');await recovery.locator('#account-reset-form [name=password_confirm]').fill('nova-senha-fixture');await recovery.getByRole('button',{name:'Salvar nova senha',exact:true}).click();await recovery.waitForFunction(()=>state.page==='professor');assert.equal(passwordUpdated,true);await recovery.getByRole('button',{name:'Sair',exact:true}).click();await recovery.locator('#account-form').waitFor();assert.ok(await recovery.locator('#page-social').isVisible());
+  const recovery=await (await context()).newPage();
+  recovery.on('pageerror',e=>errors.push(e.message));
+  await recovery.goto(origin+'/#social');await ready(recovery);
+  await recovery.locator('#account-form [name=email]').fill('new-teacher@example.test');
+  await recovery.getByRole('button',{name:'Esqueci minha senha',exact:true}).click();
+  await recovery.getByText(/você receberá um link de recuperação/).waitFor();
+  const recoveryPage=origin+'/redefinir-senha/';
+  assert.deepEqual(recoveryRedirects,[recoveryPage]);
+  await recovery.setViewportSize({width:320,height:700});
+  await recovery.goto(origin+'/#access_token=fixture-'+uuid(40)+'&refresh_token=refresh-fixture&expires_in=3600&type=recovery');
+  await recovery.getByRole('heading',{name:'Redefinir senha',exact:true}).waitFor();
+  await recovery.getByText('Escolha uma nova senha para new-teacher@example.test.').waitFor();
+  assert.equal(recovery.url(),recoveryPage);
+  assert.equal(await recovery.evaluate(()=>localStorage.getItem('missao-escola-supabase-session')),null);
+  await recovery.evaluate(()=>{document.documentElement.style.fontSize='200%';});
+  assert.ok(await recovery.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await recovery.evaluate(()=>{document.documentElement.style.fontSize='';});
+  await recovery.locator('#new-password').fill('nova-senha-fixture');
+  await recovery.locator('#confirm-password').fill('senha-diferente');
+  await recovery.getByRole('button',{name:'Salvar nova senha',exact:true}).click();
+  await recovery.getByText('As senhas precisam ser iguais.').waitFor();
+  assert.equal(passwordUpdated,false);
+  await recovery.locator('#confirm-password').fill('nova-senha-fixture');
+  await recovery.getByRole('button',{name:'Salvar nova senha',exact:true}).click();
+  await recovery.getByText('Senha atualizada. Use sua nova senha para entrar.').waitFor();
+  assert.equal(passwordUpdated,true);
+  await recovery.getByRole('link',{name:'Ir para Minha conta',exact:true}).click();
+  await ready(recovery);
+  await recovery.locator('#account-form').waitFor();
+  await recovery.goto(recoveryPage+'#error_code=otp_expired');
+  await recovery.getByText(/Este link expirou/).waitFor();
+  assert.equal(recovery.url(),recoveryPage);
+  await recovery.getByLabel('E-mail da conta').fill('new-teacher@example.test');
+  await recovery.getByRole('button',{name:'Enviar novo link',exact:true}).click();
+  await recovery.getByText(/você receberá um novo link de recuperação/).waitFor();
+  assert.deepEqual(recoveryRedirects,[recoveryPage,recoveryPage]);
+  await recovery.goto(recoveryPage+'?type=recovery&token_hash=fixture-hash');
+  await recovery.getByText('Escolha uma nova senha para new-teacher@example.test.').waitFor();
+  assert.equal(recovery.url(),recoveryPage);
 
   await t.evaluate(()=>navigate('professor'));
   await t.locator('#page-professor [data-peda-action="logout"]').click();

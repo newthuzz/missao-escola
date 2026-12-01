@@ -33,3 +33,7 @@ export async function request(path, {token, method = 'GET', body, timeout = 1500
 export function saveBackup(token, snapshot, revision) {
   return request('/rest/v1/rpc/save_learner_backup', {token, method: 'POST', body: {p_snapshot: snapshot, p_revision: revision}});
 }
+export function requestPasswordRecovery(email, redirectTo) {
+  const query = new URLSearchParams({redirect_to: redirectTo});
+  return request('/auth/v1/recover?' + query, {method: 'POST', body: {email}});
+}

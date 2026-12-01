@@ -10,6 +10,7 @@ for(const file of ['index.html','beta.css','splash.css','splash.js','theme.js','
  await copyFile(new URL('../'+file,import.meta.url),new URL('../dist/'+file,import.meta.url));
 }
 await rm(new URL('../dist/assets/',import.meta.url),{recursive:true,force:true});
+await cp(new URL('../redefinir-senha/',import.meta.url),new URL('../dist/redefinir-senha/',import.meta.url),{recursive:true});
 await cp(new URL('../assets/',import.meta.url),new URL('../dist/assets/',import.meta.url),{recursive:true,filter:source=>!(/\.(png|ttf)$/.test(source))});
 await mkdir(new URL('../dist/assets/katex/',import.meta.url),{recursive:true});
 for(const file of ['katex.min.js','katex.min.css'])await copyFile(new URL('../node_modules/katex/dist/'+file,import.meta.url),new URL('../dist/assets/katex/'+file,import.meta.url));

@@ -16,4 +16,6 @@ Execute `node --test tests/cloud-api.test.mjs` para os testes do transporte HTTP
 
 ## Recuperar senha
 
-Esta primeira integração ainda não inclui fluxo de recuperação de senha na interface. Configure um fluxo de recuperação antes de disponibilizar contas ao público em produção.
+Em **Authentication → URL Configuration → Redirect URLs**, permita `https://missao-escola.arthur-m2602.workers.dev/redefinir-senha/`. Mantenha o link da mensagem **Reset Password** apontando para `{{ .ConfirmationURL }}` para o Supabase validar a recuperação e redirecionar à página. A aplicação também encaminha para essa tela quando o Supabase usa o **Site URL** com um retorno do tipo `recovery`.
+
+Para conferir o fluxo publicado, abra **Minha conta**, informe o e-mail de uma conta de teste e clique em **Esqueci minha senha**. Abra o e-mail, salve a nova senha e entre com ela.
