@@ -10,8 +10,9 @@
  const pauseIcon=play.querySelector('[data-carousel-pause-icon]');
  const announcement=carousel.querySelector('.home-carousel-status');
  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
- const interval=8000;
+ const interval=7000;
  let slideIndex=0, timer, playing=!reducedMotion.matches, hovering=false, gesture=null, swiped=false;
+ let finishTransition;
 
  function scheduleSlide(){
   clearTimeout(timer);
@@ -23,16 +24,35 @@
  function showSlide(index,announce=false){
   const next=(index+slides.length)%slides.length;
   if(next!==slideIndex){
+   finishTransition?.();
    const previous=slides[slideIndex];
+   const incoming=slides[next];
+   const direction=index<slideIndex?-1:1;
    if(previous.contains(document.activeElement))pages[next].focus({preventScroll:true});
-   previous.hidden=true;
-   previous.removeAttribute('data-entering');
    pages[slideIndex].removeAttribute('aria-current');
    slideIndex=next;
-   slides[next].hidden=false;
-   slides[next].setAttribute('data-entering','');
+   incoming.hidden=false;
+   if(reducedMotion.matches){
+    previous.hidden=true;
+   }else{
+    previous.inert=true;
+    previous.setAttribute('data-outgoing','');
+    const timing={duration:460,easing:'cubic-bezier(.22,.61,.36,1)',fill:'both'};
+    const leave=previous.animate([{transform:'translateX(0)'},{transform:`translateX(${-direction*100}%)`}],timing);
+    const enter=incoming.animate([{transform:`translateX(${direction*100}%)`},{transform:'translateX(0)'}],timing);
+    finishTransition=()=>{
+     previous.hidden=true;
+     previous.inert=false;
+     previous.removeAttribute('data-outgoing');
+     leave.onfinish=null;
+     leave.cancel();
+     enter.cancel();
+     finishTransition=undefined;
+    };
+    leave.onfinish=finishTransition;
+   }
    pages[next].setAttribute('aria-current','true');
-   if(announce)announcement.textContent=slides[next].getAttribute('aria-label');
+   if(announce)announcement.textContent=incoming.getAttribute('aria-label');
   }
   scheduleSlide();
  }
@@ -66,7 +86,10 @@
  carousel.addEventListener('focusout',()=>queueMicrotask(scheduleSlide));
  document.addEventListener('visibilitychange',scheduleSlide);
  window.addEventListener('missao-navigation',()=>{hovering=carousel.matches(':hover');scheduleSlide();});
- reducedMotion.addEventListener('change',event=>setPlaying(!event.matches));
+ reducedMotion.addEventListener('change',event=>{
+  if(event.matches)finishTransition?.();
+  setPlaying(!event.matches);
+ });
 
  track.addEventListener('pointerdown',event=>{
   swiped=false;

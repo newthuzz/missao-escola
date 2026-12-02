@@ -39,18 +39,14 @@ html[data-theme] .mobile-nav button.active { background:var(--brand-soft); color
  border:1px solid var(--line); border-radius:1.25rem;
  background:radial-gradient(ellipse at 88% 25%,var(--brand-soft),transparent 70%),var(--panel);
 }
-#home-slides { touch-action:pan-y pinch-zoom; }
+#home-slides { position:relative; overflow:hidden; touch-action:pan-y pinch-zoom; }
 .home-welcome {
  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,42%); align-items:center;
  min-height:24rem; gap:clamp(.75rem,3vw,2.1rem);
  padding:clamp(1.25rem,4vw,3rem); cursor:pointer;
 }
 .home-welcome[hidden], .home-carousel-controls[hidden], .home-carousel-controls svg[hidden] { display:none; }
-.home-welcome[data-entering] :is(.home-welcome-copy,.home-welcome-art) { animation:home-slide-in .3s ease-out both; }
-@keyframes home-slide-in { from { opacity:.45; transform:translateY(.35rem); } }
-@media (prefers-reduced-motion:reduce) {
- .home-welcome[data-entering] :is(.home-welcome-copy,.home-welcome-art) { animation:none; }
-}
+.home-welcome[data-outgoing] { position:absolute; inset:0; pointer-events:none; }
 .home-welcome-copy { min-width:0; overflow-wrap:anywhere; }
 .home-welcome #home-title { margin:0 0 .55rem; color:var(--brand); font-weight:700; font-size:.95rem; }
 .home-welcome :is(h1,h2) {
