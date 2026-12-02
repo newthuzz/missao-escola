@@ -17,7 +17,7 @@ const root=path.resolve(__dirname,'../../dist');
   const openHome=()=>page.locator('.side-nav [data-page="inicio"]').click();
   const openSupport=()=>home.getByRole('button',{name:'Rede de Apoio'}).click();
   assert.equal(await home.locator('h1').innerText(),'Nenhum aluno deve ficar para trás.');
-  assert.equal(await home.locator('.home-study .primary-button').count(),1);
+  assert.equal(await home.locator('.home-study .primary-button:visible').count(),1);
   assert.deepEqual(await home.locator('.home-overview-card strong').allTextContents(),['Minha jornada','Rotina','Oportunidades']);
   assert.deepEqual(await home.locator('.home-shortcuts button').allTextContents(),['Rede de Apoio']);
   assert.equal(await home.locator('#home-progress-summary').innerText(),'Seu progresso aparece aqui');
@@ -96,7 +96,7 @@ const root=path.resolve(__dirname,'../../dist');
    render();
   });
   assert.equal(await home.locator('#home-routine-summary').innerText(),'Hoje, 15:00 · Revisão de frações');
-  await home.getByRole('button',{name:'Rotina',exact:true}).click();
+  await home.locator('.home-overview').getByRole('button',{name:'Rotina',exact:true}).click();
   assert.match(await page.locator('#routine-today-blocks').textContent(),/Revisão de frações/);
   await openHome();
   await home.getByRole('button',{name:'Oportunidades',exact:true}).click();
@@ -109,7 +109,7 @@ const root=path.resolve(__dirname,'../../dist');
    for(const theme of ['light','dark']){
     if(await page.getAttribute('html','data-theme')!==theme)await page.locator('#theme-toggle').click();
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),width+' '+theme+' overflow');
-    for(const card of await home.locator('.home-overview-card,.home-shortcuts,.home-study,.home-welcome').all()){
+    for(const card of await home.locator('.home-overview-card,.home-shortcuts,.home-study:visible,.home-welcome:visible').all()){
      const box=await card.boundingBox();
      assert.ok(box.x>=0&&box.x+box.width<=width+1);
     }
@@ -122,17 +122,70 @@ const root=path.resolve(__dirname,'../../dist');
    if(route==='apoio')await checkin.locator('summary').click();
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),route+' overflow at 200%');
   }
+  await page.setViewportSize({width:390,height:844});
+  await page.evaluate(()=>{document.documentElement.style.fontSize='';navigate('inicio');});
+  const carousel=home.locator('#home-welcome');
+  const selected=()=>carousel.locator('[aria-current="true"]').getAttribute('aria-label');
+  assert.equal(await selected(),'Estudos');
+  assert.ok(await carousel.getByRole('button',{name:'Reproduzir rotação automática'}).isVisible());
+  await carousel.getByRole('button',{name:'Próximo banner'}).click();
+  assert.equal(await selected(),'Apoio');
+  const supportArt=carousel.locator('[data-scene="support"] .home-welcome-art');
+  assert.ok(await supportArt.locator('img').evaluate(img=>img.complete&&img.naturalWidth>0));
+  const artBox=await supportArt.boundingBox();
+  await page.mouse.click(artBox.x+artBox.width/2,artBox.y+artBox.height/2);
+  assert.ok(await page.locator('#page-apoio').isVisible());
+  await page.evaluate(()=>navigate('inicio'));
+  await carousel.getByRole('button',{name:'Personalização'}).click();
+  await carousel.getByRole('button',{name:'Abrir Estúdio'}).click();
+  assert.equal(await page.locator('#reward-tab-studio').getAttribute('aria-selected'),'true');
+  await page.evaluate(()=>navigate('inicio'));
+  await carousel.getByRole('button',{name:'Próximo banner'}).click();
+  assert.equal(await selected(),'Rotina');
+  await carousel.getByRole('button',{name:'Ver minha rotina'}).click();
+  assert.ok(await page.locator('#page-rotina').isVisible());
+  await page.evaluate(()=>navigate('inicio'));
+  await carousel.getByRole('button',{name:'Rotina',exact:true}).click();
+  await page.keyboard.press('ArrowRight');
+  assert.equal(await selected(),'Recompensas');
+  await carousel.getByRole('button',{name:'Abrir Missão Rewards'}).click();
+  assert.equal(await page.locator('#reward-tab-benefits').getAttribute('aria-selected'),'true');
+  await page.evaluate(()=>navigate('inicio'));
+  await carousel.getByRole('button',{name:'Próximo banner'}).click();
+  assert.equal(await selected(),'Estudos');
+  await carousel.getByRole('button',{name:'Banner anterior'}).click();
+  assert.equal(await selected(),'Recompensas');
+  await carousel.getByRole('button',{name:'Estudos'}).click();
+  await carousel.locator('#home-slides').evaluate(track=>{
+   for(const [type,x] of [['pointerdown',250],['pointerup',100]]){
+    track.dispatchEvent(new PointerEvent(type,{bubbles:true,pointerType:'touch',isPrimary:true,pointerId:2,clientX:x,clientY:100}));
+   }
+  });
+  assert.equal(await selected(),'Apoio');
+  if(await page.getAttribute('html','data-theme')!=='dark')await page.locator('#theme-toggle').click();
+  await page.screenshot({path:'/tmp/missao-carrossel-celular.png'});
+  await page.setViewportSize({width:1440,height:950});
+  await page.screenshot({path:'/tmp/missao-carrossel-computador.png'});
   const guest=await browser.newPage({viewport:{width:390,height:844}});
   guest.on('pageerror',error=>errors.push(error.message));
+  await guest.clock.install();
   await guest.goto('http://127.0.0.1:'+server.address().port);
   await guest.locator('#app-splash').waitFor({state:'detached'});
   assert.ok(await guest.locator('#home-welcome').isVisible());
   assert.ok(await guest.locator('#grade-onboarding').isHidden());
+  await guest.clock.fastForward(8000);
+  assert.equal(await guest.locator('#home-welcome [aria-current="true"]').getAttribute('aria-label'),'Apoio');
+  await guest.getByRole('button',{name:'Pausar rotação automática'}).click();
+  await guest.mouse.move(0,0);
+  await guest.locator('[data-carousel-play]').blur();
+  await guest.clock.fastForward(16000);
+  assert.equal(await guest.locator('#home-welcome [aria-current="true"]').getAttribute('aria-label'),'Apoio');
+  await guest.locator('[data-carousel-slide="0"]').click();
   await guest.getByRole('button',{name:'Começar a estudar',exact:true}).click();
   assert.ok(await guest.locator('#page-aprendizagem').isVisible());
   assert.ok(await guest.locator('#grade-onboarding').isVisible());
   assert.equal(await guest.locator('#quick-grade').evaluate(el=>el===document.activeElement),true);
   assert.deepEqual(errors,[]);
-  console.log('PASS both themes, 320–1440px, 200% text, keyboard and first-visit study onboarding');
+  console.log('PASS carousel rotation, pause, swipe, keyboard and destinations; both themes, 320–1440px, 200% text and first-visit onboarding');
  }finally{await browser?.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

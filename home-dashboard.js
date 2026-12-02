@@ -1,5 +1,91 @@
 /* Study indicators and private guidance for the support page. */
 (() => {
+ const carousel=document.getElementById('home-welcome');
+ const track=carousel.querySelector('#home-slides');
+ const slides=[...track.children];
+ const controls=carousel.querySelector('.home-carousel-controls');
+ const pages=[...controls.querySelectorAll('[data-carousel-slide]')];
+ const play=controls.querySelector('[data-carousel-play]');
+ const playIcon=play.querySelector('[data-carousel-play-icon]');
+ const pauseIcon=play.querySelector('[data-carousel-pause-icon]');
+ const announcement=carousel.querySelector('.home-carousel-status');
+ const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+ const interval=8000;
+ let slideIndex=0, timer, playing=!reducedMotion.matches, hovering=false, gesture=null, swiped=false;
+
+ function scheduleSlide(){
+  clearTimeout(timer);
+  if(playing&&!hovering&&!document.hidden&&document.body.dataset.screen==='inicio'&&!carousel.contains(document.activeElement)){
+   timer=setTimeout(()=>showSlide(slideIndex+1),interval);
+  }
+ }
+
+ function showSlide(index,announce=false){
+  const next=(index+slides.length)%slides.length;
+  if(next!==slideIndex){
+   const previous=slides[slideIndex];
+   if(previous.contains(document.activeElement))pages[next].focus({preventScroll:true});
+   previous.hidden=true;
+   previous.removeAttribute('data-entering');
+   pages[slideIndex].removeAttribute('aria-current');
+   slideIndex=next;
+   slides[next].hidden=false;
+   slides[next].setAttribute('data-entering','');
+   pages[next].setAttribute('aria-current','true');
+   if(announce)announcement.textContent=slides[next].getAttribute('aria-label');
+  }
+  scheduleSlide();
+ }
+
+ function setPlaying(value){
+  playing=value;
+  const label=playing?'Pausar rotação automática':'Reproduzir rotação automática';
+  play.setAttribute('aria-label',label);
+  play.title=label;
+  playIcon.toggleAttribute('hidden',playing);
+  pauseIcon.toggleAttribute('hidden',!playing);
+  scheduleSlide();
+ }
+
+ controls.hidden=false;
+ setPlaying(playing);
+ play.addEventListener('click',()=>setPlaying(!playing));
+ controls.querySelectorAll('[data-carousel-step]').forEach(button=>{
+  button.addEventListener('click',()=>showSlide(slideIndex+Number(button.dataset.carouselStep),true));
+ });
+ pages.forEach((button,index)=>button.addEventListener('click',()=>showSlide(index,true)));
+ carousel.addEventListener('keydown',event=>{
+  if(!['ArrowLeft','ArrowRight'].includes(event.key)||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+  event.preventDefault();
+  showSlide(slideIndex+(event.key==='ArrowLeft'?-1:1),true);
+  if(pages.includes(event.target))pages[slideIndex].focus();
+ });
+ carousel.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse'){hovering=true;scheduleSlide();}});
+ carousel.addEventListener('pointerleave',event=>{if(event.pointerType==='mouse'){hovering=false;scheduleSlide();}});
+ carousel.addEventListener('focusin',scheduleSlide);
+ carousel.addEventListener('focusout',()=>queueMicrotask(scheduleSlide));
+ document.addEventListener('visibilitychange',scheduleSlide);
+ window.addEventListener('missao-navigation',()=>{hovering=carousel.matches(':hover');scheduleSlide();});
+ reducedMotion.addEventListener('change',event=>setPlaying(!event.matches));
+
+ track.addEventListener('pointerdown',event=>{
+  swiped=false;
+  if(event.pointerType!=='mouse'&&event.isPrimary)gesture={id:event.pointerId,x:event.clientX,y:event.clientY};
+ });
+ track.addEventListener('pointercancel',()=>{gesture=null;});
+ track.addEventListener('pointerup',event=>{
+  if(gesture?.id!==event.pointerId)return;
+  const dx=event.clientX-gesture.x, dy=event.clientY-gesture.y;
+  gesture=null;
+  if(Math.abs(dx)<45||Math.abs(dx)<=Math.abs(dy))return;
+  swiped=true;
+  showSlide(slideIndex+(dx<0?1:-1),true);
+ });
+ track.addEventListener('click',event=>{
+  if(swiped&&event.detail>0){swiped=false;event.stopPropagation();event.preventDefault();return;}
+  if(!event.target.closest('button'))slides[slideIndex].querySelector('.primary-button').click();
+ });
+
  const guides = {
   acompanho: ['Que bom que você encontrou um ritmo. Veja o que está previsto para a semana ou retome seu plano.',
    [['Abrir meu plano', {go:'aprendizagem'}], ['Ver rotina da semana', {go:'rotina'}]]],
@@ -85,7 +171,14 @@
  document.addEventListener('click',event=>{
   const button=event.target.closest('button');
   if(!button||button.disabled)return;
-  const {homeCheckin,homeSupport,homeStudy}=button.dataset;
+  const {homeCheckin,homeSupport,homeStudy,homeRewardTab}=button.dataset;
+  if(homeRewardTab){
+   navigate('recompensas');
+   const tab=document.getElementById(homeRewardTab);
+   tab.click();
+   tab.focus({preventScroll:true});
+   return;
+  }
   if(homeCheckin){showGuide(button);return;}
   if(homeSupport){navigate('apoio',true,{supportView:homeSupport});return;}
   if(homeStudy){

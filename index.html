@@ -166,8 +166,10 @@ html[data-theme="light"] .social-beta-lettering{color:#97491f;opacity:.64}
 <button class="nav-link nav-secondary" data-page="conquistas"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#nav-icon-ranks"/></svg></span><span>Ranks e conquistas</span></button>
 </nav><div class="local-label"><i></i> Progresso salvo neste navegador</div></aside>
 <main class="main-content" id="main"><header class="topbar"><button type="button" class="mobile-menu-toggle" aria-label="Abrir menu" aria-haspopup="dialog" aria-controls="mobile-menu" aria-expanded="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><div class="breadcrumb"><span>Meu universo</span><b>/</b><strong id="breadcrumb">Central de estudos</strong></div><a class="mobile-brand" href="#inicio"><img class="brand-logo" src="./assets/brand/logo.svg" width="48" height="36" alt="" aria-hidden="true" decoding="async"><span class="brand-name">Missão Escola</span></a><div class="top-stats"><button id="theme-toggle" class="theme-toggle" aria-pressed="false" aria-label="Alternar modo claro e escuro">☀ <span>Modo claro</span></button><button class="top-pill streak-pill" data-go="jornada" aria-label="Ver sequência diária"><span class="small-flame"><svg viewBox="0 0 48 64" fill="none" aria-hidden="true"><path d="M26 2C30 22 46 24 44 42 42 56 32 62 23 61 7 60 1 50 4 38 6 29 13 25 14 17 17 22 18 28 17 33 29 26 29 16 26 2Z" fill="#F0AB70"/><path d="M26 32C30 41 35 44 32 51 28 60 15 57 15 48 16 42 23 41 26 32Z" fill="#FFD99C"/></svg></span><strong id="top-streak">0</strong><small>dias</small></button><button class="top-pill coins-pill" data-go="recompensas" aria-label="Abrir recompensas"><span>MP</span><strong id="top-coins">—</strong></button><span class="top-divider"></span><button class="profile-chip" data-go="perfil" aria-label="Abrir meu perfil"><b id="top-avatar" aria-hidden="true"><span id="top-avatar-symbol">✦</span></b><span><strong id="profile-name-chip">Meu perfil</strong><small id="top-level">Nível 1</small></span></button></div></header>
-<div class="content-wrap"><section id="grade-onboarding" hidden class="surface-card grade-onboarding" aria-labelledby="grade-title"><h2 id="grade-title">Em que ano você está?</h2><p>Escolha seu ano para encontrar atividades adequadas. Você pode trocar depois.</p><form id="quick-grade-form"><label for="quick-grade">Seu ano escolar</label><select id="quick-grade" required><option value="">Escolha seu ano</option><option value="1">1º ano · Fundamental</option><option value="2">2º ano · Fundamental</option><option value="3">3º ano · Fundamental</option><option value="4">4º ano · Fundamental</option><option value="5">5º ano · Fundamental</option><option value="6">6º ano · Fundamental</option><option value="7">7º ano · Fundamental</option><option value="8">8º ano · Fundamental</option><option value="9">9º ano · Fundamental</option><option value="10">1º ano · Ensino Médio</option><option value="11">2º ano · Ensino Médio</option><option value="12">3º ano · Ensino Médio</option></select><button id="grade-save" class="primary-button">Salvar meu ano</button><p role="status" id="grade-status"></p></form><small>Sem conta, seus estudos ficam neste navegador. Entre em Minha conta para sincronizar entre aparelhos.</small></section><section class="page active" id="page-inicio" aria-labelledby="home-mission-title">
-<header class="home-welcome" id="home-welcome">
+<div class="content-wrap"><section id="grade-onboarding" hidden class="surface-card grade-onboarding" aria-labelledby="grade-title"><h2 id="grade-title">Em que ano você está?</h2><p>Escolha seu ano para encontrar atividades adequadas. Você pode trocar depois.</p><form id="quick-grade-form"><label for="quick-grade">Seu ano escolar</label><select id="quick-grade" required><option value="">Escolha seu ano</option><option value="1">1º ano · Fundamental</option><option value="2">2º ano · Fundamental</option><option value="3">3º ano · Fundamental</option><option value="4">4º ano · Fundamental</option><option value="5">5º ano · Fundamental</option><option value="6">6º ano · Fundamental</option><option value="7">7º ano · Fundamental</option><option value="8">8º ano · Fundamental</option><option value="9">9º ano · Fundamental</option><option value="10">1º ano · Ensino Médio</option><option value="11">2º ano · Ensino Médio</option><option value="12">3º ano · Ensino Médio</option></select><button id="grade-save" class="primary-button">Salvar meu ano</button><p role="status" id="grade-status"></p></form><small>Sem conta, seus estudos ficam neste navegador. Entre em Minha conta para sincronizar entre aparelhos.</small></section><section class="page active" id="page-inicio" aria-label="Início">
+<section class="home-carousel" id="home-welcome" aria-label="Destaques da Missão Escola" aria-roledescription="carrossel">
+<div id="home-slides">
+<div class="home-welcome" role="group" aria-roledescription="slide" aria-label="Estudos, 1 de 5">
  <div class="home-welcome-copy">
   <p id="home-title">Boas-vindas ao Missão Escola.</p>
   <h1 id="home-mission-title">Nenhum aluno deve ficar para trás.</h1>
@@ -175,9 +177,59 @@ html[data-theme="light"] .social-beta-lettering{color:#97491f;opacity:.64}
   <div class="home-study"><button type="button" id="home-study-button" class="primary-button" data-go="aprendizagem"><span>Começar a estudar</span><span aria-hidden="true">→</span></button></div>
  </div>
  <div class="home-welcome-art" aria-hidden="true">
-  <img src="./assets/mascot/mascot.webp" alt="" width="240" height="280" decoding="async">
+  <img src="./assets/mascot/mascot.webp" alt="" width="240" height="280" decoding="async" draggable="false">
  </div>
-</header>
+</div>
+<div class="home-welcome home-welcome-scene" data-scene="support" role="group" aria-roledescription="slide" aria-label="Rede de Apoio, 2 de 5" hidden>
+ <div class="home-welcome-copy">
+  <h2>Peça ajuda para estudar</h2>
+  <p class="home-mission-purpose">Converse com um professor da sua escola sobre suas dificuldades.</p>
+  <div class="home-study"><button type="button" class="primary-button" data-go="apoio">Rede de Apoio <span aria-hidden="true">→</span></button></div>
+ </div>
+ <div class="home-welcome-art"><img src="./assets/mascot/banner-apoio.webp" alt="Uma lâmpada mais velha ajuda o mascote a entender o caderno." width="600" height="400" decoding="async" draggable="false"></div>
+</div>
+<div class="home-welcome home-welcome-scene" data-scene="studio" role="group" aria-roledescription="slide" aria-label="Personalização, 3 de 5" hidden>
+ <div class="home-welcome-copy">
+  <h2>Personalize seu viajante</h2>
+  <p class="home-mission-purpose">Combine roupas e acessórios para montar seu visual.</p>
+  <div class="home-study"><button type="button" class="primary-button" data-home-reward-tab="reward-tab-studio">Abrir Estúdio <span aria-hidden="true">→</span></button></div>
+ </div>
+ <div class="home-welcome-art"><img src="./assets/mascot/banner-estudio.webp" alt="O mascote experimenta uma roupa em frente ao espelho." width="600" height="400" decoding="async" draggable="false"></div>
+</div>
+<div class="home-welcome home-welcome-scene" data-scene="routine" role="group" aria-roledescription="slide" aria-label="Rotina, 4 de 5" hidden>
+ <div class="home-welcome-copy">
+  <h2>Organize sua semana</h2>
+  <p class="home-mission-purpose">Monte blocos de estudo que caibam na sua rotina.</p>
+  <div class="home-study"><button type="button" class="primary-button" data-go="rotina">Ver minha rotina <span aria-hidden="true">→</span></button></div>
+ </div>
+ <div class="home-welcome-art"><img src="./assets/mascot/banner-rotina.webp" alt="O mascote marca um horário no calendário semanal." width="600" height="400" decoding="async" draggable="false"></div>
+</div>
+<div class="home-welcome home-welcome-scene" data-scene="rewards" role="group" aria-roledescription="slide" aria-label="Recompensas, 5 de 5" hidden>
+ <div class="home-welcome-copy">
+  <h2>Explore suas recompensas</h2>
+  <p class="home-mission-purpose">Veja as recompensas disponíveis para resgatar com seus MP.</p>
+  <div class="home-study"><button type="button" class="primary-button" data-home-reward-tab="reward-tab-benefits">Abrir Missão Rewards <span aria-hidden="true">→</span></button></div>
+ </div>
+ <div class="home-welcome-art"><img src="./assets/mascot/banner-recompensas.webp" alt="O mascote abre uma caixa de presente iluminada." width="600" height="400" decoding="async" draggable="false"></div>
+</div>
+</div>
+<div class="home-carousel-controls" hidden>
+ <button type="button" data-carousel-play aria-label="Pausar rotação automática" title="Pausar rotação automática">
+  <svg data-carousel-pause-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg>
+  <svg data-carousel-play-icon viewBox="0 0 24 24" aria-hidden="true" hidden><path d="m9 5 11 7-11 7z"/></svg>
+ </button>
+ <button type="button" data-carousel-step="-1" aria-label="Banner anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
+ <div class="home-carousel-pages" role="group" aria-label="Escolher banner">
+  <button type="button" data-carousel-slide="0" aria-label="Estudos" aria-current="true"></button>
+  <button type="button" data-carousel-slide="1" aria-label="Apoio"></button>
+  <button type="button" data-carousel-slide="2" aria-label="Personalização"></button>
+  <button type="button" data-carousel-slide="3" aria-label="Rotina"></button>
+  <button type="button" data-carousel-slide="4" aria-label="Recompensas"></button>
+ </div>
+ <button type="button" data-carousel-step="1" aria-label="Próximo banner"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>
+</div>
+<p class="home-carousel-status" role="status"></p>
+</section>
 
 <section class="home-overview" aria-labelledby="home-overview-title">
  <h2 id="home-overview-title">Sua escola no dia a dia</h2>
