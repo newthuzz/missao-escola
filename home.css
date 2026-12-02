@@ -47,6 +47,20 @@ html[data-theme] .mobile-nav button.active { background:var(--brand-soft); color
 }
 .home-welcome[hidden], .home-carousel-controls[hidden], .home-carousel-controls svg[hidden] { display:none; }
 .home-welcome[data-outgoing] { position:absolute; inset:0; pointer-events:none; }
+#home-slides[data-slide-motion="forward"] { --slide-enter:100%; --slide-exit:-100%; }
+#home-slides[data-slide-motion="backward"] { --slide-enter:-100%; --slide-exit:100%; }
+#home-slides > [data-incoming] { transform:translateX(var(--slide-enter)); }
+#home-slides[data-sliding] > :is([data-incoming],[data-outgoing]) {
+ transition:transform 460ms cubic-bezier(.22,.61,.36,1);
+}
+#home-slides[data-sliding] > [data-incoming] { transform:translateX(0); }
+#home-slides[data-sliding] > [data-outgoing] { transform:translateX(var(--slide-exit)); }
+@media (prefers-reduced-motion:reduce) {
+ /* This state is reached only when the user explicitly starts rotation. */
+ #home-slides[data-sliding] > :is([data-incoming],[data-outgoing]) {
+  transition:transform 460ms cubic-bezier(.22,.61,.36,1)!important;
+ }
+}
 .home-welcome-copy { min-width:0; overflow-wrap:anywhere; }
 .home-welcome #home-title { margin:0 0 .55rem; color:var(--brand); font-weight:700; font-size:.95rem; }
 .home-welcome :is(h1,h2) {

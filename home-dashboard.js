@@ -13,10 +13,12 @@
  const interval=7000;
  let slideIndex=0, timer, playing=!reducedMotion.matches, hovering=false, gesture=null, swiped=false;
  let finishTransition;
+ let motionEnabled=!reducedMotion.matches;
 
  function scheduleSlide(){
   clearTimeout(timer);
-  if(playing&&!hovering&&!document.hidden&&document.body.dataset.screen==='inicio'&&!carousel.contains(document.activeElement)){
+  const focused=document.activeElement;
+  if(playing&&!hovering&&!document.hidden&&document.body.dataset.screen==='inicio'&&(focused===play||!carousel.contains(focused))){
    timer=setTimeout(()=>showSlide(slideIndex+1),interval);
   }
  }
@@ -32,24 +34,33 @@
    pages[slideIndex].removeAttribute('aria-current');
    slideIndex=next;
    incoming.hidden=false;
-   if(reducedMotion.matches){
+   if(!motionEnabled){
     previous.hidden=true;
    }else{
     previous.inert=true;
     previous.setAttribute('data-outgoing','');
-    const timing={duration:460,easing:'cubic-bezier(.22,.61,.36,1)',fill:'both'};
-    const leave=previous.animate([{transform:'translateX(0)'},{transform:`translateX(${-direction*100}%)`}],timing);
-    const enter=incoming.animate([{transform:`translateX(${direction*100}%)`},{transform:'translateX(0)'}],timing);
+    const opposite=direction<0;
+    track.dataset.slideMotion=opposite?'backward':'forward';
+    incoming.setAttribute('data-incoming','');
+    // Commit both starting positions before moving the panels together.
+    incoming.getBoundingClientRect();
+    track.setAttribute('data-sliding','');
+    const cleanupTimer=setTimeout(()=>finishTransition?.(),650);
     finishTransition=()=>{
+     clearTimeout(cleanupTimer);
+     incoming.removeEventListener('transitionend',endTransition);
      previous.hidden=true;
      previous.inert=false;
      previous.removeAttribute('data-outgoing');
-     leave.onfinish=null;
-     leave.cancel();
-     enter.cancel();
+     incoming.removeAttribute('data-incoming');
+     track.removeAttribute('data-sliding');
+     delete track.dataset.slideMotion;
      finishTransition=undefined;
     };
-    leave.onfinish=finishTransition;
+    function endTransition(event){
+     if(event.target===incoming&&event.propertyName==='transform')finishTransition?.();
+    }
+    incoming.addEventListener('transitionend',endTransition);
    }
    pages[next].setAttribute('aria-current','true');
    if(announce)announcement.textContent=incoming.getAttribute('aria-label');
@@ -69,7 +80,10 @@
 
  controls.hidden=false;
  setPlaying(playing);
- play.addEventListener('click',()=>setPlaying(!playing));
+ play.addEventListener('click',()=>{
+  if(!playing)motionEnabled=true;
+  setPlaying(!playing);
+ });
  controls.querySelectorAll('[data-carousel-step]').forEach(button=>{
   button.addEventListener('click',()=>showSlide(slideIndex+Number(button.dataset.carouselStep),true));
  });
@@ -80,13 +94,14 @@
   showSlide(slideIndex+(event.key==='ArrowLeft'?-1:1),true);
   if(pages.includes(event.target))pages[slideIndex].focus();
  });
- carousel.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse'){hovering=true;scheduleSlide();}});
- carousel.addEventListener('pointerleave',event=>{if(event.pointerType==='mouse'){hovering=false;scheduleSlide();}});
+ track.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse'){hovering=true;scheduleSlide();}});
+ track.addEventListener('pointerleave',event=>{if(event.pointerType==='mouse'){hovering=false;scheduleSlide();}});
  carousel.addEventListener('focusin',scheduleSlide);
  carousel.addEventListener('focusout',()=>queueMicrotask(scheduleSlide));
  document.addEventListener('visibilitychange',scheduleSlide);
- window.addEventListener('missao-navigation',()=>{hovering=carousel.matches(':hover');scheduleSlide();});
+ window.addEventListener('missao-navigation',()=>{hovering=track.matches(':hover');scheduleSlide();});
  reducedMotion.addEventListener('change',event=>{
+  motionEnabled=!event.matches;
   if(event.matches)finishTransition?.();
   setPlaying(!event.matches);
  });
