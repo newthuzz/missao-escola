@@ -19,9 +19,19 @@
   if(retryMessage&&document.body){
    const notice=document.createElement('aside');notice.className='startup-notice';notice.setAttribute('aria-label','Conexão');
    const message=document.createElement('p');message.textContent=retryMessage;message.setAttribute('role','status');
-   const retry=document.createElement('button');retry.type='button';retry.textContent='Tentar novamente';retry.onclick=()=>location.reload();
+   const retry=document.createElement('button');retry.type='button';retry.textContent='Tentar novamente';
    function dismiss(){notice.remove();window.removeEventListener('missao-account-ready',dismiss);}
    const close=document.createElement('button');close.type='button';close.textContent='Fechar';close.onclick=dismiss;
+   retry.onclick=async()=>{
+    const detail={result:null};
+    window.dispatchEvent(new CustomEvent('missao-retry-connection',{detail}));
+    if(!detail.result){location.reload();return;}
+    retry.disabled=true;
+    message.textContent='Tentando conectar à sua conta…';
+    try{if(!(await detail.result).connectionError)dismiss();}
+    catch{/* The notice remains available when the retry fails. */}
+    finally{retry.disabled=false;message.textContent=retryMessage;}
+   };
    window.addEventListener('missao-account-ready',dismiss,{once:true});
    notice.append(message,retry,close);document.body.append(notice);
   }

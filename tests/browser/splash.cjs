@@ -14,14 +14,19 @@ const root=path.resolve(__dirname,'../../dist');
   for(const scenario of ['revoked','public','css-reset','slow-logo','background','stalled-font','opera-agent','authenticated','expired','offline','slow-auth','slow-resources','mobile','landscape','reduced','slow-cpu']){
    const context=await browser.newContext({viewport:{width:scenario==='mobile'?360:scenario==='landscape'?640:1280,height:scenario==='landscape'?360:900},reducedMotion:scenario==='reduced'?'reduce':'no-preference',...(scenario==='opera-agent'?{userAgent:'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 OPR/115.0.0.0'}:{})});
    const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+   let connectionRestored=false,backupReads=0;
    if(['authenticated','expired','revoked','offline','slow-auth'].includes(scenario))await page.addInitScript(()=>localStorage.setItem('missao-escola-supabase-session',JSON.stringify({access_token:'test-token',refresh_token:'test-refresh',expires_at:Date.now()/1000+3600,user:{id:'test-user',email:'test@example.com'}})));
    await page.route('**/*.supabase.co/**',async route=>{
     if(route.request().url().includes('/auth/v1/user')){
-     if(scenario==='offline')return route.abort();
+     if(scenario==='offline'&&!connectionRestored)return route.abort();
      if(scenario==='revoked')return route.fulfill({status:403,json:{error_code:'session_not_found'}});
      if(scenario==='authenticated')await new Promise(r=>setTimeout(r,1400));
      if(scenario==='slow-auth')await new Promise(r=>setTimeout(r,6200));
      return route.fulfill({status:scenario==='expired'?401:200,json:scenario==='expired'?{message:'Expired'}:{id:'test-user',email:'test@example.com'}}).catch(()=>{});
+    }
+    if(route.request().url().includes('/rest/v1/learner_backups'))backupReads++;
+    if(scenario==='offline'&&route.request().url().includes('/rest/v1/rpc/save_learner_backup')){
+     return route.fulfill({json:[{snapshot:route.request().postDataJSON().p_snapshot,revision:1,updated_at:'2026-12-07T12:00:00Z'}]});
     }
     return route.fulfill({json:[]});
    });
@@ -96,8 +101,18 @@ const root=path.resolve(__dirname,'../../dist');
    }
    if(scenario==='offline'){
     assert.ok(await page.evaluate(()=>localStorage.getItem('missao-escola-supabase-session')));
-    await page.locator('.startup-notice button').getByText('Tentar novamente',{exact:true}).waitFor({state:'visible'});
-    await page.getByRole('button',{name:'Fechar',exact:true}).click();
+    assert.equal(backupReads,0);
+    await page.locator('.side-nav [data-page="social"]').click();
+    await page.locator('.account-tools').evaluate(el=>el.open=true);
+    assert.match(await page.locator('#account-sync-status').innerText(),/A sincronização está pausada/);
+    assert.equal(await page.locator('[data-account="restore"]').count(),0);
+    await page.evaluate(()=>window.__connectionRetryMarker=true);
+    connectionRestored=true;
+    await page.locator('.startup-notice').getByRole('button',{name:'Tentar novamente',exact:true}).click();
+    await page.locator('.startup-notice').waitFor({state:'detached'});
+    await page.locator('#account-sync-status[data-state="synced"]').waitFor({state:'attached'});
+    assert.ok(backupReads>0);
+    assert.equal(await page.evaluate(()=>window.__connectionRetryMarker),true);
     assert.equal(await page.locator('.startup-notice').count(),0);
    }
    if(scenario==='slow-auth')assert.ok(Date.now()-started<9000,'A hung authentication request must not block the page.');

@@ -26,7 +26,7 @@ const result=await build({stdin:{contents:"import './rewards-ui.js'; import './m
   text=text.replace("export const getAccountUser=()=>session?.user?.id||null;", "export const getAccountUser=()=>location.protocol==='file:'?null:session?.user?.id||null;");
   text=text.replace("function renderAccount(message=''){", "function renderAccount(message=''){if(location.protocol==='file:'){page.innerHTML="+JSON.stringify(fileAccount)+";return;}");
   text=text.replace("function startSync(){", "function startSync(){if(location.protocol==='file:'){stopSync();session=null;return;}");
-  text=text.replace("async function prepareInitialAccount(){", "async function prepareInitialAccount(){if(location.protocol==='file:'){renderAccount();if(location.hash==='#social')navigate('social',false);return {connectionError:false};}");
+  text=text.replace("async function prepareInitialAccount(redirect=true){", "async function prepareInitialAccount(redirect=true){if(location.protocol==='file:'){renderAccount();if(location.hash==='#social')navigate('social',false);return {connectionError:false};}");
  }
  if(args.path===resolve(root,'tutor-ui.js')){
   text=text.replace("$('tutor-access-title').textContent=user?", "$('tutor-access-title').textContent=location.protocol==='file:'?'Tutor online':user?");

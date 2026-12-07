@@ -2,13 +2,15 @@ import {mountPedagogy} from './pedagogy-ui.js';
 import {passwordRecoveryPage, passwordRecoveryRedirect, readAuthCallback} from './auth-callback.mjs';
 import {setIslandAvatarAccount,islandAvatarReceiver} from './island-avatar.js';
 import {mountCommunityNavigation} from './community-navigation.js';
-import {request, requestPasswordRecovery, passwordRecoverySendError, saveBackup, isInvalidAuthSession, URL as SUPABASE_URL, KEY as SUPABASE_KEY} from './cloud-api.mjs';
+import {request, requestPasswordRecovery, passwordRecoverySendError, saveBackup, isInvalidAuthSession} from './cloud-api.mjs';
 import {createProgressSync} from './progress-sync.mjs';
 const SESSION_KEY='missao-escola-supabase-session', META_KEY='missao-escola-cloud-sync-v1';
 const initialSyncStatus={kind:'checking',message:'Conferindo seus estudos…'};
 const expiredSessionMessage='Sua sessão expirou. Entre novamente; seus estudos locais foram mantidos.';
+const offlineSyncStatus={kind:'error',message:'A sincronização está pausada. Seus estudos continuam neste aparelho. Tente conectar novamente.'};
 let session=null,backup=null,busy=false,sync=null,syncTimer=null,refreshingToken=null,pedagogy=null,callbackMessage='';
 let syncStatus=initialSyncStatus, formDirty=false, sessionExpired=false;
+let connectionPending=false,reconnecting=null;
 try {session=JSON.parse(localStorage.getItem(SESSION_KEY));} catch {}
 // Recovery sessions saved by older versions should not sign the app in.
 if(session?.recoveryPending){session=null;try{localStorage.removeItem(SESSION_KEY);}catch{}}
@@ -33,6 +35,7 @@ function store(value){
 }
 function clearLocalSession(){
  stopSync();
+ connectionPending=false;
  backup=null;
  syncStatus=initialSyncStatus;
  store(null);
@@ -93,10 +96,10 @@ function renderAccount(message=''){
    <p role="status">${esc(message)}</p>
    ${signedIn?`
     <p>Conta: ${esc(session.user?.email||'')}</p>
-    <p role="status" id="account-sync-status">${esc(syncStatus.message)}</p>
+    ${staffAccount?'':`<p role="status" id="account-sync-status">${esc(syncStatus.message)}</p>`}
     <small id="account-copy-date"></small>
     <div class="social-actions">
-     ${staffAccount?'':`<button data-account="refresh" class="primary-button">Sincronizar agora</button><button data-account="save" class="outline-button">Usar progresso deste aparelho</button><button data-account="restore" class="outline-button">Carregar progresso da conta</button>`}
+     ${connectionPending?`<button data-account="refresh" class="primary-button">Tentar conectar novamente</button>`:staffAccount?'':`<button data-account="refresh" class="primary-button">Sincronizar agora</button><button data-account="save" class="outline-button">Usar progresso deste aparelho</button><button data-account="restore" class="outline-button">Carregar progresso da conta</button>`}
      <details class="account-settings" open>
       <summary>Configurações da conta</summary>
       <div class="account-settings-actions">
@@ -227,6 +230,10 @@ page.addEventListener('click',event=>{
  const button=event.target.closest('[data-account]'),action=button?.dataset.account;if(!action||busy)return;
  if(action==='logout')return signOut();
  if(action==='recover')return void recoverAccount(button);
+ if(connectionPending){
+  if(action==='refresh')return void reconnectAccount();
+  return;
+ }
  run(async()=>{
   if(!sync)startSync();
   if(action==='refresh'){await sync?.tick();return syncStatus.message;}
@@ -245,35 +252,43 @@ window.addEventListener('storage',event=>{
   if(changed){
    setIslandAvatarAccount(getAccountUser());
    sessionExpired=false;
-   stopSync();backup=null;syncStatus=initialSyncStatus;
+   stopSync();backup=null;syncStatus=initialSyncStatus;connectionPending=false;
    window.dispatchEvent(new CustomEvent('missao-account-change'));
    prepareInitialAccount();
   }
  }
  if([KEY,PERSONAL_KEY,ROUTINE_KEY].includes(event.key))scheduleSync();
 });
-window.addEventListener('online',()=>sync?.tick());window.addEventListener('focus',()=>sync?.tick());
+window.addEventListener('online',()=>connectionPending?reconnectAccount():sync?.tick());window.addEventListener('focus',()=>sync?.tick());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync?.tick();});
 setInterval(()=>{if(!document.hidden)sync?.tick();},20000);
-async function prepareInitialAccount(){
- let message=callbackMessage,access=null,connectionError=false;
+function reconnectAccount(){
+ if(!connectionPending||!session?.access_token)return Promise.resolve({connectionError:false});
+ if(!reconnecting){
+  showSync({kind:'checking',message:'Tentando conectar à sua conta…'});
+  reconnecting=prepareInitialAccount(false).finally(()=>{reconnecting=null;});
+ }
+ return reconnecting;
+}
+window.addEventListener('missao-retry-connection',event=>{
+ if(connectionPending)event.detail.result=reconnectAccount();
+});
+async function prepareInitialAccount(redirect=true){
+ let message=callbackMessage,access=null;
  if(session?.access_token){
-  const initialAccess=session.access_token,userId=session.user?.id,controller=new AbortController();let timer;
+  const initialAccess=session.access_token,userId=session.user?.id;let timer,timedOut=false;
   try{
    // Use the existing refresh path; never trust only a saved access token.
    await Promise.race([
     (async()=>{
      access=await token();
-     const response=await fetch(SUPABASE_URL+'/auth/v1/user',{
-      headers:{apikey:SUPABASE_KEY,Authorization:`Bearer ${access}`},
-      cache:'no-store',signal:controller.signal
-     });
-     const user=await response.json().catch(()=>null);
-     if(!response.ok)throw Object.assign(Error('Não foi possível verificar a sessão.'),{status:response.status,code:user?.error_code||user?.code});
+     if(timedOut)return;
+     if(session?.user?.id!==userId)throw Error('A conta foi alterada.');
+     const user=await request('/auth/v1/user',{token:access,timeout:4500});
      if(!user?.id)throw Error('Não foi possível verificar a sessão.');
-     if(session?.access_token===access&&session?.user?.id===userId)store({...session,user});
+     if(!timedOut&&session?.access_token===access&&session?.user?.id===userId)store({...session,user});
     })(),
-    new Promise((_,reject)=>{timer=setTimeout(()=>{controller.abort();reject(Error('A verificação da conta demorou.'));},4500);})
+    new Promise((_,reject)=>{timer=setTimeout(()=>{timedOut=true;reject(Error('A verificação da conta demorou.'));},4500);})
    ]);
   }catch(error){
    const checkedAccess=access||initialAccess;
@@ -282,17 +297,36 @@ async function prepareInitialAccount(){
      invalidateSession(checkedAccess);
      return {connectionError:false};
     }
-    connectionError=true;message='Não foi possível verificar a conta agora. Seus estudos locais continuam disponíveis.';
+    connectionPending=true;
+    stopSync();
+    syncStatus=offlineSyncStatus;
+    renderAccount();
+    if(location.hash==='#social')navigate('social',false);
+    return {connectionError:true};
    }
   }finally{clearTimeout(timer);}
   if(session?.access_token!==(access||initialAccess)&&(!session?.access_token||session.user?.id!==userId))return {connectionError:false};
  }
- renderAccount(message);
- const context=await pedagogy?.afterAuthentication();
+ const wasPending=connectionPending;
+ if(!wasPending)renderAccount(message);
+ const checkedUser=getAccountUser();
+ const context=await pedagogy?.afterAuthentication({redirect});
+ if(checkedUser!==getAccountUser())return {connectionError:false};
+ if(!context&&session?.pedagogy_staff){
+  connectionPending=true;
+  stopSync();
+  syncStatus=offlineSyncStatus;
+  renderAccount();
+  return {connectionError:true};
+ }
+ connectionPending=false;
+ if(wasPending)renderAccount(message);
  if(context)store({...session,pedagogy_staff:['teacher','admin'].includes(context.role)});
- if(context?.canSwitchWorkspace&&pedagogy.workspace==='student'||!context&&!session?.pedagogy_staff||context?.role==='student'&&(!context.applications.some(a=>a.status==='pending')||context.memberships.length)){startSync();}else stopSync();
+ if(session?.user?.id&&(context?.canSwitchWorkspace&&pedagogy.workspace==='student'||!context||context.role==='student'&&(!context.applications.some(a=>a.status==='pending')||context.memberships.length))){startSync();}
+ else{stopSync();showSync({kind:'idle',message:'A sincronização do progresso está disponível no espaço de estudante.'});}
  if(location.hash==='#social')navigate('social',false);
- return {connectionError};
+ if(!redirect)window.dispatchEvent(new Event('missao-account-ready'));
+ return {connectionError:false};
 }
 pedagogy=mountPedagogy({getToken:token,getUser:getAccountUser,refreshAccount:()=>renderAccount(),signOut});
 window.addEventListener('missao-workspace-change',()=>{if(!pedagogy?.context)return;if(pedagogy.workspace==='student'){if(!sync)startSync()?.catch(error=>showSync({kind:'error',message:error.message}));}else stopSync();});
