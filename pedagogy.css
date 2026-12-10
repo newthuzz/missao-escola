@@ -17,3 +17,25 @@
 .workspace-label-short{display:none}@media(max-width:560px){.workspace-label-long{display:none}.workspace-label-short{display:inline}}
 
 [data-teacher-activation-fields]{display:grid;gap:.8rem;grid-column:1/-1}[data-teacher-activation-fields] label{display:grid;gap:.4rem}[data-teacher-activation-fields] input{max-width:100%;min-width:0}.peda-view details>label{margin:1rem 0}.peda-row p{overflow-wrap:anywhere}
+
+.continuity-panel {
+ margin-block: 1rem;
+ padding: 1rem;
+ min-width: 0;
+ overflow-wrap: anywhere;
+}
+.continuity-panel summary { cursor: pointer; font-weight: 700; min-height: 2.75rem; padding-block: .5rem; }
+.continuity-panel details { margin-block: .5rem; }
+.continuity-plan, .continuity-months { display: grid; gap: .6rem; padding: 0; margin: .75rem 0; }
+.continuity-plan div, .continuity-months li {
+ min-width: 0;
+ padding: .65rem .8rem;
+ background: var(--panel-2);
+ border-radius: .65rem;
+}
+.continuity-plan dt { font-weight: 700; }
+.continuity-plan dd { margin: .25rem 0 0; white-space: pre-wrap; }
+.continuity-plan a { color: var(--brand); text-decoration: underline; }
+.continuity-months { grid-template-columns: repeat(auto-fit,minmax(min(100%,7rem),1fr)); list-style: none; }
+.continuity-months li { display: flex; justify-content: space-between; gap: .35rem; flex-wrap: wrap; }
+[data-continuity-student] { margin-top: .75rem; }

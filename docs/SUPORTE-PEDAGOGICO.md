@@ -177,3 +177,17 @@ O painel administrativo inclui **Escolas**, com cadastro e vínculo automático 
 ## Cadastro direto de professores
 
 O painel **Professores** permite cadastrar por e-mail, escolher atribuições e compartilhar o link para quem ainda precisa criar e confirmar sua conta. O e-mail real aparece na lista administrativa. A conta proprietária foi vinculada como docente sem perder a administração ou os estudos. Consulte [cadastro de professores](CADASTRO-DE-PROFESSORES.md) para o fluxo e as verificações.
+
+## Central de Permanência Escolar
+
+A aba **Permanência escolar** no painel do professor abre indicadores, filtros e atendimentos paginados. A lista **Estudantes vinculados** consulta somente a turma selecionada. No painel administrativo, **Permanência escolar** mostra totais da instituição selecionada e permite registrar faltas por período com base na frequência oficial. A seção **Auditoria institucional** apresenta data, operação e profissional, com paginação. Cadastros, aprovações, turmas e atribuições continuam nas áreas institucionais existentes.
+
+O estudante pode indicar uma situação adicional ao fazer um pedido na **Rede de Apoio** e consultar o **Plano de acompanhamento** em **Meus pedidos**. A equipe usa os vínculos de turma e disciplina já aprovados. O professor responsável registra o motivo da triagem, o objetivo, as ações, os recursos, o prazo, a revisão, a evolução e o resultado. Cada salvamento cria uma revisão com data e autoria. A conclusão do plano encerra o pedido e uma revisão posterior pode retomar o atendimento. Os motivos e as categorias internas da triagem ficam fora da resposta enviada ao estudante.
+
+A rede de apoio reaproveita as notificações internas de pedidos e respostas. Planos e recursos geram notificações com descrição genérica. Ao consultar a Central, revisões já devidas geram lembretes internos para o responsável, uma vez por revisão. A sinalização de engajamento digital depende de registro humano e serve para verificar o uso da plataforma. A equipe decide e revisa a triagem de cada atendimento.
+
+As migrações `20261210160743_school_continuity.sql` e `20261210161107_school_continuity_audit.sql` preservam os cadastros e pedidos existentes. As revisões usam RLS, sem leitura ou escrita direta pelos perfis da aplicação. O RPC valida a sessão e os vínculos antes de devolver ou alterar os dados. As revisões seguem a retenção do atendimento original e são excluídas em cascata quando a instituição executa a purga autorizada. A instituição deve receber pedidos de acesso, correção e exclusão pelo seu canal habitual, verificar a identidade e registrar a decisão. Conteúdo de planos fica fora do registro técnico de auditoria.
+
+Em **Rede de Apoio → Demonstração**, o roteiro fictício permite enviar um pedido, assumir como professora, criar um plano, conferir a visão da estudante, registrar evolução e concluir. Os dados ficam na memória da página e o botão **Reiniciar demonstração** limpa o roteiro.
+
+Para verificar localmente, execute `npm test` e, após `npm run build`, `node tests/browser/pedagogy.cjs`. O fluxo institucional usa um banco descartável com perfis fictícios. O teste de interface em 320 px cobre a demonstração em tela estreita.
