@@ -40,3 +40,11 @@ node tests/browser/rewards.cjs
 ```
 
 O teste de concorrência inicia um PostgreSQL isolado no Docker. Os testes de navegador usam contas fictícias e não fazem resgates no banco de produção.
+
+## Preços de referência em MP
+
+A migração `20261216161812_rewards_prices.sql` usa a atividade de 20 MP como referência. O primeiro acessório custa meia atividade, o primeiro personagem custa uma e o mais caro custa quatro. Acessórios custam de 10 a 40 MP, auras de 20 a 40 MP e personagens de 20 a 80 MP. O escudo de sequência é um consumível legado fora do Ateliê.
+
+A demonstração tem carteira separada. O emblema custa 20 MP, a oficina 100 MP e o kit 120 MP. A administração recebe essas referências ao cadastrar benefícios e pode definir os preços reais conforme as condições de cada parceria. A assistência essencial segue gratuita.
+
+O servidor valida a cotação antes de debitar. O teste do banco compara os 17 preços com a vitrine. Compras anteriores preservam o custo original e a propriedade. Não há conversão de saldo nem alteração de ganhos.

@@ -59,7 +59,7 @@ export function renderRewardsAdmin(data,rules,mode,offset) {
   check('Disponibilidade confirmada pela instituição','confirmed')+check('Publicar instituição','active'))}
  ${edit('admin_item',data.catalog,code()+field('Nome','title',{maxlength:120})+
   text('Descrição','description')+select('Categoria','category',Object.entries(categories))+select('Ilustração','image',Object.entries(images))+
-  field('Custo em MP','cost',{type:'number',min:1,max:1000000})+field('Total de unidades, incluindo as já reservadas e entregues','stock',{type:'number',min:0,max:1000000})+
+  '<p>Referência de preços · Ateliê de 10 a 80 MP, oficinas a partir de 100 MP e kits a partir de 120 MP.</p>'+field('Custo em MP','cost',{type:'number',min:1,max:1000000})+field('Total de unidades, incluindo as já reservadas e entregues','stock',{type:'number',min:0,max:1000000})+
   select('Instituição responsável','partner_code',partners)+select('Vínculo escolar exigido','school_id',schools)+
   text('Condições de entrega','conditions')+text('Registro privado da confirmação, sem dados pessoais','confirmation',500,false)+
   check('Benefício complementar. A assistência essencial permanece acessível sem pontos.','supplemental')+check('Publicar benefício','active'))}

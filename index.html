@@ -503,23 +503,23 @@ html[data-theme="light"] .social-beta-lettering{color:#97491f;opacity:.64}
   ];
   const rewards = [
     {id:'freeze',name:'Escudo de sequência',desc:'Protege um dia sem meta. Usado automaticamente no retorno. Até dois guardados.',cost:80,icon:'❄',type:'consumable',group:'aurora'},
-    {id:'cometa',name:'Viajante cometa',desc:'Um espírito luminoso com uma cauda de estrelas para explorar suas ilhas.',cost:100,icon:'☄',type:'avatar',group:'stellar'},
-    {id:'astronauta',name:'Explorador lunar',desc:'Traje de expedição com insígnia orbital e equipamento de navegação.',cost:180,icon:'✦',type:'avatar',group:'lunar'},
-    {id:'violeta',name:'Aura de nebulosa',desc:'Uma órbita violeta envolve o seu viajante na trilha.',cost:120,icon:'✺',type:'aura',group:'stellar'},
-    {id:'raposa-aurora',name:'Raposa da primeira luz',desc:'Uma cartógrafa com traje dourado e bússola da Aurora.',cost:45,icon:'✦',type:'avatar',group:'aurora'},
-    {id:'guardiao-bosque',name:'Guardião das raízes',desc:'Um espírito do bosque com galhos floridos e sementes luminosas.',cost:90,icon:'✦',type:'avatar',group:'forest'},
-    {id:'dragao-eclipse',name:'Dragão do eclipse',desc:'Asas de ametista, armadura de cristal e um pequeno sol no peito.',cost:160,icon:'✦',type:'avatar',group:'crystal'},
-    {id:'robo-orbital',name:'Robô dos anéis',desc:'Um inventor com antenas de satélite e núcleo de luz turquesa.',cost:200,icon:'✦',type:'avatar',group:'lunar'},
-    {id:'pinguim-polar',name:'Capitão das neves',desc:'Um explorador polar com medalha de gelo e gorro de expedição.',cost:140,icon:'✦',type:'avatar',group:'peaks'},
-    {id:'fenix-solar',name:'Fênix do amanhecer',desc:'Penas solares e um rastro de luz para celebrar novos começos.',cost:240,icon:'✦',type:'avatar',group:'stellar'},
-    {id:'baleia-celeste',name:'Baleia das constelações',desc:'Uma viajante que carrega um pequeno céu estrelado nas costas.',cost:300,icon:'✦',type:'avatar',group:'stellar'},
-    {id:'lanterna',name:'Lanterna dos vaga-lumes',desc:'Leve uma luz verde para iluminar as pequenas descobertas.',cost:25,icon:'✧',type:'accessory',group:'forest'},
-    {id:'mochila',name:'Mochila de expedição',desc:'Um equipamento de trilha com mapa, cantil e pequenos detalhes.',cost:60,icon:'✧',type:'accessory',group:'aurora'},
-    {id:'luneta',name:'Luneta do horizonte',desc:'Uma luneta dourada para procurar a próxima ilha.',cost:85,icon:'✧',type:'accessory',group:'lunar'},
-    {id:'livro',name:'Livro das descobertas',desc:'Um livro aberto com páginas brilhantes acompanha o viajante.',cost:110,icon:'✧',type:'accessory',group:'crystal'},
-    {id:'asas',name:'Asas de luz',desc:'Um par de asas geométricas em turquesa e ouro para sua jornada.',cost:160,icon:'✧',type:'accessory',group:'stellar'},
-    {id:'folhas',name:'Abraço do bosque',desc:'Um círculo de folhas acompanha o seu personagem.',cost:80,icon:'✺',type:'aura',group:'forest'},
-    {id:'solar',name:'Halo do amanhecer',desc:'Uma moldura de raios dourados ao redor do seu viajante.',cost:150,icon:'✺',type:'aura',group:'aurora'}
+    {id:'cometa',name:'Viajante cometa',desc:'Um espírito luminoso com uma cauda de estrelas para explorar suas ilhas.',legacyCost:100,cost:30,icon:'☄',type:'avatar',group:'stellar'},
+    {id:'astronauta',name:'Explorador lunar',desc:'Traje de expedição com insígnia orbital e equipamento de navegação.',legacyCost:180,cost:60,icon:'✦',type:'avatar',group:'lunar'},
+    {id:'violeta',name:'Aura de nebulosa',desc:'Uma órbita violeta envolve o seu viajante na trilha.',legacyCost:120,cost:30,icon:'✺',type:'aura',group:'stellar'},
+    {id:'raposa-aurora',name:'Raposa da primeira luz',desc:'Uma cartógrafa com traje dourado e bússola da Aurora.',legacyCost:45,cost:20,icon:'✦',type:'avatar',group:'aurora'},
+    {id:'guardiao-bosque',name:'Guardião das raízes',desc:'Um espírito do bosque com galhos floridos e sementes luminosas.',legacyCost:90,cost:30,icon:'✦',type:'avatar',group:'forest'},
+    {id:'dragao-eclipse',name:'Dragão do eclipse',desc:'Asas de ametista, armadura de cristal e um pequeno sol no peito.',legacyCost:160,cost:50,icon:'✦',type:'avatar',group:'crystal'},
+    {id:'robo-orbital',name:'Robô dos anéis',desc:'Um inventor com antenas de satélite e núcleo de luz turquesa.',legacyCost:200,cost:60,icon:'✦',type:'avatar',group:'lunar'},
+    {id:'pinguim-polar',name:'Capitão das neves',desc:'Um explorador polar com medalha de gelo e gorro de expedição.',legacyCost:140,cost:40,icon:'✦',type:'avatar',group:'peaks'},
+    {id:'fenix-solar',name:'Fênix do amanhecer',desc:'Penas solares e um rastro de luz para celebrar novos começos.',legacyCost:240,cost:70,icon:'✦',type:'avatar',group:'stellar'},
+    {id:'baleia-celeste',name:'Baleia das constelações',desc:'Uma viajante que carrega um pequeno céu estrelado nas costas.',legacyCost:300,cost:80,icon:'✦',type:'avatar',group:'stellar'},
+    {id:'lanterna',name:'Lanterna dos vaga-lumes',desc:'Leve uma luz verde para iluminar as pequenas descobertas.',legacyCost:25,cost:10,icon:'✧',type:'accessory',group:'forest'},
+    {id:'mochila',name:'Mochila de expedição',desc:'Um equipamento de trilha com mapa, cantil e pequenos detalhes.',legacyCost:60,cost:15,icon:'✧',type:'accessory',group:'aurora'},
+    {id:'luneta',name:'Luneta do horizonte',desc:'Uma luneta dourada para procurar a próxima ilha.',legacyCost:85,cost:20,icon:'✧',type:'accessory',group:'lunar'},
+    {id:'livro',name:'Livro das descobertas',desc:'Um livro aberto com páginas brilhantes acompanha o viajante.',legacyCost:110,cost:25,icon:'✧',type:'accessory',group:'crystal'},
+    {id:'asas',name:'Asas de luz',desc:'Um par de asas geométricas em turquesa e ouro para sua jornada.',legacyCost:160,cost:40,icon:'✧',type:'accessory',group:'stellar'},
+    {id:'folhas',name:'Abraço do bosque',desc:'Um círculo de folhas acompanha o seu personagem.',legacyCost:80,cost:20,icon:'✺',type:'aura',group:'forest'},
+    {id:'solar',name:'Halo do amanhecer',desc:'Uma moldura de raios dourados ao redor do seu viajante.',legacyCost:150,cost:40,icon:'✺',type:'aura',group:'aurora'}
   ];
   const missions = [
     { id:'organizar', icon:'◷', title:'Organizar minha semana', desc:'Planeje horários para estudar, descansar e fazer atividades.', xp:20 },
@@ -543,7 +543,7 @@ html[data-theme="light"] .social-beta-lettering{color:#97491f;opacity:.64}
     if (raw && raw.version === 3 && Array.isArray(raw.events)) {
       const s=blank(), seen=new Set();
       s.events=raw.events.filter(e=> e && typeof e.id==='string' && e.id.length<180 && !seen.has(e.id) && (seen.add(e.id),true) && validDate(e.date) && Number.isInteger(e.xp) && e.xp>=0 && e.xp<=10000 && Number.isInteger(e.coins) && e.coins>=0 && e.coins<=10000 && typeof e.label==='string' && e.label.length<200 && typeof e.kind==='string').map(e=>({...e}));
-      s.purchases=Array.isArray(raw.purchases)?raw.purchases.filter(p=>p && rewards.some(r=>r.id===p.item && r.cost===p.cost) && validDate(p.date)):[];
+      s.purchases=Array.isArray(raw.purchases)?raw.purchases.filter(p=>p && rewards.some(r=>r.id===p.item && (r.cost===p.cost || (r.legacyCost!=null && r.legacyCost===p.cost))) && validDate(p.date)):[];
       s.frozen=Array.isArray(raw.frozen)?[...new Set(raw.frozen.filter(validDate))]:[];
       s.freezes=Math.min(2,Math.max(0,Number.isInteger(raw.freezes)?raw.freezes:0));
       s.equipped=['padrao',...rewards.filter(r=>r.type==='avatar').map(r=>r.id)].includes(raw.equipped) && (raw.equipped==='padrao'||s.purchases.some(p=>p.item===raw.equipped))?raw.equipped:'padrao';
