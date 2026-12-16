@@ -42,12 +42,20 @@ const root=path.resolve(__dirname,'../../dist');
   const click=selector=>page.locator(selector).first().click();
   const choose=val=>pref.locator('input[value="'+val+'"]').check();
   const shot=async file=>page.screenshot({path:out+'/'+file+'.png'});
+  async function checkIsland(){
+   const island=page.locator('#map-art svg').first();
+   await island.waitFor();
+   const box=await island.boundingBox();
+   assert.ok(box.height>0&&box.y>=0&&box.y<page.viewportSize().height);
+   assert.ok(box.y+box.height<=(await plan.boundingBox()).y);
+  }
   const fits=async()=>assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   try{
    await open();
    await invite.waitFor();await click('#journey-invite [data-journey=skip]');
    await open();await invite.waitFor({state:'hidden'});
-   await go('jornada');await click('#journey-plan [data-journey=grade]');
+   await go('jornada');await checkIsland();
+   await click('#journey-plan [data-journey=grade]');
    await page.selectOption('#quick-grade','7');await page.click('#grade-save');await plan.locator('.jp-topic').first().waitFor();
    await open(ids.student);
    await click('#journey-invite [data-journey=edit]');
@@ -79,7 +87,10 @@ const root=path.resolve(__dirname,'../../dist');
    await go('jornada');await plan.getByText(/1 estudo concluído nesta semana/).waitFor();
    if(!backups.get(ids.student)?.snapshot.learner.plan?.finished)await page.waitForResponse(r=>r.url().includes('save_learner_backup')&&r.request().postDataJSON().p_snapshot.learner.plan?.finished);
    await page.setViewportSize({width:320,height:740});await fits();
-   await page.evaluate(()=>document.documentElement.dataset.theme='dark');await shot('celular');
+   await page.evaluate(()=>document.documentElement.dataset.theme='dark');
+   await go('inicio');await click('#page-inicio [data-go=jornada]');await checkIsland();await shot('celular');
+   await page.setViewportSize({width:1440,height:1050});await checkIsland();await shot('ilha');
+   await page.setViewportSize({width:320,height:740});
    await click('#journey-plan [data-journey=edit]');await choose('10');await fits();await click('[data-journey=next]');
    await pref.locator('[name=needs][value=""]').check();await fits();await pref.locator('[type=submit]').click();
    await plan.getByText(/30 min por semana/).waitFor();

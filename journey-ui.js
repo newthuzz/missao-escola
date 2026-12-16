@@ -12,7 +12,13 @@ const panel=document.createElement('section'),invite=document.createElement('sec
 panel.id='journey-plan';panel.setAttribute('aria-label','Meu plano de estudo');
 invite.id='journey-invite';invite.hidden=true;
 modal.id='journey-preferences';modal.setAttribute('aria-labelledby','journey-form-title');
-$('page-jornada').querySelector('.page-intro').after(panel);
+$('home-journey-details').before(panel);
+panel.tabIndex=-1;
+function showPlan(){
+ navigate('jornada');
+ panel.focus({preventScroll:true});
+ panel.scrollIntoView({block:'start'});
+}
 $('home-welcome').after(invite);
 $('page-perfil').querySelector('.profile-intro').insertAdjacentHTML('afterend',`<div class="journey-settings">${button('edit',icon('journey')+' Preferências de estudo')}</div>`);
 document.body.append(modal);
@@ -87,7 +93,7 @@ async function saveChoices(value,action){
   if(modal.open)modal.close();
   modal.replaceChildren();
   update();
-  if(action==='save')navigate('jornada');
+  if(action==='save')showPlan();
   if(action!=='save')toast(action==='skip'?'Você pode personalizar depois em Minha jornada.':'Preferências apagadas. Seus estudos foram mantidos.');
  }catch(e){
   if(run!==epoch)return;
@@ -248,7 +254,7 @@ document.addEventListener('click',e=>{
 });
 let returnToJourney=false;
 $('quick-grade-form').addEventListener('submit',()=>{
- if(returnToJourney&&A.schoolYear(learner))navigate('jornada');
+ if(returnToJourney&&A.schoolYear(learner))showPlan();
 });
 window.addEventListener('missao-navigation',()=>{if(state.page!=='aprendizagem')returnToJourney=false;});
 // The first home action uses the same plan as Minha jornada.

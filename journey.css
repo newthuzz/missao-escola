@@ -15,7 +15,7 @@
 #journey-invite h2, #journey-plan .jp-side h2 {font-size:1.1rem;margin:0;color:var(--ink)}
 #journey-invite p,#journey-preferences p,#journey-plan p {color:var(--muted);font-size:.96rem;line-height:1.55;margin:.35rem 0}
 #journey-plan small,#journey-preferences small {display:block;color:var(--muted);font-size:.89rem;line-height:1.5;margin-top:.45rem}
-#journey-plan {margin:0 0 1.5rem}
+#journey-plan {margin:1.5rem 0;scroll-margin-top:6rem}
 .jp-grid {display:grid;grid-template-columns:minmax(0,1.55fr) minmax(17rem,1fr);gap:var(--jp-gap);align-items:start}
 .jp-side {display:grid;min-width:0;gap:var(--jp-gap)}
 #journey-plan .surface-card {min-width:0;padding:clamp(1.1rem,2vw,1.65rem);border:1px solid var(--line);border-radius:1.25rem;background:var(--panel)}
