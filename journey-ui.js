@@ -17,7 +17,7 @@ panel.tabIndex=-1;
 function showPlan(){
  navigate('jornada');
  panel.focus({preventScroll:true});
- panel.scrollIntoView({block:'start'});
+ requestAnimationFrame(()=>{if(state.page==='jornada')panel.scrollIntoView({block:'start',behavior:'instant'});});
 }
 $('home-welcome').after(invite);
 $('page-perfil').querySelector('.profile-intro').insertAdjacentHTML('afterend',`<div class="journey-settings">${button('edit',icon('journey')+' Preferências de estudo')}</div>`);
@@ -156,7 +156,7 @@ function track(target,index){
  const budget=rhythm(prefs).minutes??A.minutes(learner);
  const step=progressOf(plan),base=(u.prerequisites||[]).map(A.unit).filter(Boolean);
  const stages=['Exemplo', 'Prática', 'Conclusão'];
- const light=prefs.needs.includes('internet');
+
  const example=A.question(preview.exampleId);
  const showExample=prefs.styles.includes('example')&&example?.question&&example.explanation&&!example.sourceNumber;
  const next=['Ver exemplo','Continuar prática','Concluir estudo'][step];
@@ -166,22 +166,29 @@ function track(target,index){
   <small>${plan?preview.estimatedMinutes+' min estimados':budget+' min · '+preview.estimatedMinutes+' min de atividade'+(budget>preview.estimatedMinutes?' + '+(budget-preview.estimatedMinutes)+' min para revisar':'')} · ${preview.questionIds.length} ${preview.questionIds.length===1?'questão':'questões'}</small>
   <ol class="jp-path" aria-label="Etapas do estudo">${stages.map((label,i)=>`<li ${step===i?'aria-current="step"':''} class="${i<step?'jp-done':''}"><b>${i<step?'✓':i+1}</b>${label}</li>`).join('')}</ol>
   <div class="jp-actions">${button('start',next+' →',true,index)}${available('apoio')?button('help','Pedir ajuda'):''}</div>
-  <details ${light||prefs.styles.includes('simple')?'open':''}><summary>Resumo e pré-requisitos</summary>
+  <section class="jp-reading">
+   <h3>${icon('study')}Resumo</h3>
    <p>${esc(u.summary)}</p>
-   <p>${base.length?'Antes, vale rever '+esc(base.map(v=>v.title).join(', '))+'.':'Você pode começar por aqui, sem revisão anterior.'}</p>
-   ${base.map(v=>`<details><summary>${esc(v.title)}</summary><p>${esc(v.summary)}</p></details>`).join('')}
+   ${base.length?'<h4>Antes, vale rever</h4>':'<small>Você pode começar sem revisão anterior.</small>'}
+   ${base.map(v=>`<p><strong>${esc(v.title)}</strong> · ${esc(v.summary)}</p>`).join('')}
    ${goal.id!==u.id?`<p>Depois desta base, avance para <strong>${esc(goal.title)}</strong>.</p>`:''}
+   ${showExample?`<h4>Exemplo resolvido</h4><p>${esc(example.question)}</p><p>${esc(example.explanation)}</p>`:''}
    ${download(u,base)}
-  </details>
-  ${showExample?`<details open><summary>Exemplo resolvido</summary><p>${esc(example.question)}</p><p>${esc(example.explanation)}</p></details>`:''}
+  </section>
   <small>${esc(reason)}</small>
  </div>`;
- return index?`<details class="jp-other"><summary>${esc(subjectName(u.subject))} · ${esc(u.title)}</summary>${content}</details>`:content;
+ if(!index)return content;
+ return `<article class="jp-other">
+  <div><span class="section-kicker">${esc(subjectName(u.subject))} · ${budget} min</span>
+  <h3>${esc(u.title)}</h3><p>${esc(u.objective)}</p>
+  ${base.length?`<small>Base sugerida · ${esc(base.map(v=>v.title).join(', '))}</small>`:''}
+  ${download(u,base)}</div>${button('start','Estudar →',false,index)}
+ </article>`;
 }
 function download(u,base){
  if(!u.summary||!('download' in document.createElement('a')))return '';
  const text=[...base,u].map(v=>[v.title,v.objective,v.summary].join('\n')).join('\n\n');
- return `<a class="jp-download" download="resumo-${esc(u.id)}.txt" href="data:text/plain;charset=utf-8,${encodeURIComponent(text)}">Baixar resumo para ler offline ↓</a>`;
+ return `<a class="jp-download" download="resumo-${esc(u.id)}.txt" href="data:text/plain;charset=utf-8,${encodeURIComponent(text)}">Baixar resumo ↓</a>`;
 }
 
 function drawPlan(){
@@ -195,7 +202,8 @@ function drawPlan(){
  const reason=prefs.sessions&&prefs.minutes?'Seu ritmo escolhido':minutes?'Sugestão para estudar em blocos curtos':'Ritmo sugerido';
  const recent=result.recent.filter(plan=>A.unit(plan.unitId));
  const chosen=prefs.subjects.filter(id=>A.subject(id).minGrade>(A.schoolYear(learner)||12));
- const content=available('aprendizagem')?targets.map(track).join(''):'';
+ const [first,...others]=available('aprendizagem')?targets.map(track).filter(Boolean):[];
+ const content=first&&first+(others.length?'<h3 class="jp-upcoming">Outros estudos sugeridos</h3>'+others.join(''):'');
  panel.innerHTML=`
  <div class="jp-grid">
   <div class="jp-main surface-card">
@@ -209,7 +217,7 @@ function drawPlan(){
     <p>${reason}</p><strong>${cadence}</strong>
     <p>${result.weekly} ${result.weekly===1?'estudo concluído':'estudos concluídos'} nesta semana.</p>
     ${sessions?`<progress max="${sessions}" value="${Math.min(sessions,result.weekly)}" aria-label="Meta semanal"></progress>`:''}
-    ${recent.length?`<details><summary>Últimas conclusões</summary>${recent.map(item=>`<small>✓ ${esc(A.unit(item.unitId).title)} · ${item.questionIds.length} de ${item.questionIds.length} questões</small>`).join('')}</details>`:''}
+    ${recent.length?`<div class="jp-recent"><strong>Últimas conclusões</strong>${recent.map(item=>`<small>✓ ${esc(A.unit(item.unitId).title)} · ${item.questionIds.length} de ${item.questionIds.length} questões</small>`).join('')}</div>`:''}
     <small>Meta flexível, sem perder pontos.</small>
     ${status==='error'?'<p>Preferências indisponíveis. Você ainda pode estudar.</p>'+button('retry','Tentar novamente'):button('edit',personalized()?'Ajustar preferências':'Personalizar jornada')}
    </section>

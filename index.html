@@ -258,19 +258,17 @@ html[data-theme="light"] .social-beta-lettering{color:#97491f;opacity:.64}
 </div><aside class="dashboard-aside" aria-label="Seu progresso"><article class="surface-card streak-card"><div class="card-heading"><h2>Sua constância</h2><span class="soft-pill">DIÁRIA</span></div><div class="streak-total"><div class="flame-art"><svg viewBox="0 0 48 64" fill="none" aria-hidden="true"><path d="M26 2C30 22 46 24 44 42 42 56 32 62 23 61 7 60 1 50 4 38 6 29 13 25 14 17 17 22 18 28 17 33 29 26 29 16 26 2Z" fill="#F0AB70"/><path d="M26 32C30 41 35 44 32 51 28 60 15 57 15 48 16 42 23 41 26 32Z" fill="#FFD99C"/></svg></div><div><strong id="streak-count">0</strong><span id="streak-caption">dias de sequência</span></div></div><div class="week-row" id="week-row"></div><p id="streak-message">Um pequeno estudo hoje já faz diferença.</p><div class="daily-goal"><div><span>Meta de estudo</span><strong id="daily-xp">0 / 20 XP</strong></div><div class="meter"><i id="daily-progress"></i></div></div><div class="freeze-row"><span>❄ <b id="freeze-count">0</b> escudos</span><button class="text-button" data-go="recompensas">Ver recompensas →</button></div></article>
 <article class="surface-card level-card"><div class="card-heading"><h2>Seu próximo nível</h2><span>✦</span></div><div class="level-value"><div class="level-emblem" id="level-number">1</div><div><strong id="rank-name">Aprendiz</strong><small id="level-caption">Nível 1</small></div></div><div class="level-meter"><div class="meter"><i id="level-progress"></i></div><div><span id="level-xp">0 / 100 XP</span><span id="next-level">Nível 2</span></div></div><div class="level-footer"><span>XP total</span><strong id="total-xp">0 XP</strong></div></article>
 </aside></div>
- <details class="home-disclosure" id="home-journey-details">
-  <summary><svg class="home-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#nav-icon-journey"/></svg>Detalhes da jornada</summary>
-  <div class="home-disclosure-content">
+ <section id="home-journey-details" class="surface-card">
+  <h2>Detalhes da jornada</h2>
    <dl class="home-metrics">
-    <div><dt>Blocos da rotina semanal</dt><dd id="home-weekly-value">Sem meta</dd><dd id="home-weekly-progress">Monte sua rotina de estudos.</dd></div>
-    <div><dt>Unidades concluídas</dt><dd id="home-completed-value">0</dd></div>
-    <div><dt>Atividades educacionais</dt><dd id="home-study-progress">Nenhuma atividade registrada ainda.</dd></div>
-    <div><dt>Atividades de recuperação</dt><dd id="home-recovery-progress">Suas revisões aparecem após as primeiras tentativas.</dd></div>
-    <div><dt>Solicitações de ajuda</dt><dd id="home-help-progress" role="status">Entre na sua conta para consultar seus pedidos.</dd></div>
-    <div><dt>Frequência escolar oficial</dt><dd>Sem dados da escola nesta plataforma. Consulte a secretaria para ver seu registro.</dd></div>
+    <div><dt><svg class="home-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#nav-icon-routine"/></svg>Rotina semanal</dt><dd id="home-weekly-value">Sem meta</dd><dd id="home-weekly-progress">Monte sua rotina de estudos.</dd></div>
+    <div><dt><svg class="home-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#nav-icon-ranks"/></svg>Unidades concluídas</dt><dd id="home-completed-value">0</dd></div>
+    <div><dt><svg class="home-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#nav-icon-study"/></svg>Plano de estudo</dt><dd id="home-study-progress">Nenhuma atividade registrada ainda.</dd></div>
+    <div><dt><svg class="home-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#nav-icon-journey"/></svg>Revisão sugerida</dt><dd id="home-recovery-progress">Suas revisões aparecem após as primeiras tentativas.</dd></div>
+    <div><dt><svg class="home-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#nav-icon-support"/></svg>Pedidos de ajuda</dt><dd id="home-help-progress" role="status">Entre na sua conta para consultar seus pedidos.</dd></div>
+    <div><dt><svg class="home-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#nav-icon-missions"/></svg>Frequência oficial</dt><dd>Dados indisponíveis. Consulte a secretaria da escola.</dd></div>
    </dl>
-  </div>
- </details>
+ </section>
 </section>
 <section class="page" id="page-missoes" aria-labelledby="missions-title"><div class="page-intro"><span class="section-kicker">CADA AÇÃO CONTA</span><h1 id="missions-title">Missões do dia <span>◎</span></h1><p>Ganhe XP e avance na sua ilha. Novas missões a cada dia.</p></div><div class="mission-progress surface-card"><div><strong id="missions-count">0 de 8 concluídas</strong><p>As missões da Central são registradas quando você estuda.</p></div><span id="missions-total">0 XP hoje</span></div><div class="mission-grid full" id="all-missions"></div><div class="tip-banner"><span>♡</span><div><strong>O progresso começa com honestidade</strong><p>Nas missões de rotina, registre algo que você realmente fez. Pedir ajuda é uma opção quando precisar. Não é preciso concluir tudo para ter um bom dia.</p></div></div></section>
 <section class="page" id="page-rotina" aria-labelledby="routine-title"><div class="page-intro routine-intro"><div><span class="section-kicker">ROTINA DE ESTUDOS</span><h1 id="routine-title">Sua semana. Seu tempo. Seu jeito.</h1><p>Organize os estudos em torno da sua rotina, com espaço para seus outros compromissos.</p></div><span class="routine-orbit" aria-hidden="true">◷</span></div>
