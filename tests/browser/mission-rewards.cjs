@@ -10,7 +10,7 @@ const assets={'.js':'text/javascript','.mjs':'text/javascript','.css':'text/css'
  const {createPedagogyDB,seedPedagogy,asUser,action}=await import('../pedagogy-db.test.mjs');
  const db=await createPedagogyDB();
  const ids=await seedPedagogy(db);
- for(const name of ['social.sql','migrations/20261126161316_mission_rewards.sql','migrations/20261130150129_mission_rewards_studio.sql','migrations/20261216161812_rewards_prices.sql']){
+ for(const name of ['social.sql','migrations/20261126161316_mission_rewards.sql','migrations/20261130150129_mission_rewards_studio.sql','migrations/20261216161812_rewards_prices.sql','migrations/20261216162327_daily_chest.sql']){
   await db.exec(fs.readFileSync(path.resolve(__dirname,'../../supabase',name),'utf8'));
  }
  await db.query('insert into public.edu_workspace_owners(user_id) values($1)',[ids.admin]);
@@ -189,6 +189,10 @@ const assets={'.js':'text/javascript','.mjs':'text/javascript','.css':'text/css'
   assert.ok(await guest.getByRole('heading',{name:'Kit de materiais'}).isVisible());
   assert.equal(await guest.getByRole('button',{name:/Simular resgate|Solicitar resgate/}).count(),0);
   assert.deepEqual(errors,[]);
+  await student.evaluate(()=>navigate('recompensas'));
+  await student.locator('#mp-open-chest').click();
+  await student.locator('#mp-chest-note').getByText(/5 MP creditados/).waitFor();
+  assert.ok(await student.locator('#mp-open-chest').isDisabled());
   console.log('PASS browser Mission Rewards: section navigation, partner guide, redemption routing, wallet, demo isolation, owner rules, responsiveness and keyboard.');
  }finally{
   await browser?.close();

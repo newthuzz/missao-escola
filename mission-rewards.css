@@ -145,3 +145,11 @@
 .mp-benefit-card button,.mp-catalog-empty button { min-height:44px; white-space:normal; }
 .mp-dialog .mp-benefit-photo { margin:.75rem 0; border-radius:.6rem; overflow:hidden; }
 .mp-dialog .mp-benefit-photo img { max-height:12rem; }
+#page-recompensas .mp-balance {grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr))}
+#mp-chest {display:flex;align-items:center;gap:.85rem;flex-wrap:wrap}
+#mp-chest[hidden] {display:none}
+#mp-chest div {flex:1 1 10rem}
+#mp-chest strong {display:block;font-size:1.12rem}
+#mp-chest small {display:block;margin-top:.3rem}
+#mp-open-chest {flex:1 0 auto;justify-content:center;min-height:44px}
+#mp-open-chest:disabled {box-shadow:none;background:var(--brand-soft);color:var(--brand);border-color:var(--line)}

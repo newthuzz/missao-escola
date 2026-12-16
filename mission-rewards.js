@@ -228,6 +228,7 @@ function resetStatus(message='') {
 }
 
 async function load() {
+ updateChest();
  const ticket=++version;
  stateData=null;
  adminData=null;
@@ -455,6 +456,41 @@ window.addEventListener('missao-account-change',()=>{
  if(state.page==='recompensas')void load();
  refreshStudio();
 });
+const chestButton=document.querySelector('#mp-open-chest');
+const chestNote=document.querySelector('#mp-chest-note');
+let chestVersion=0,chestTimer;
+async function updateChest(claim=false){
+ const id=++chestVersion,user=getAccountUser();
+ clearTimeout(chestTimer);
+ chestButton.closest('article').hidden=mode!=='real';
+ if(mode!=='real')return;
+ chestButton.disabled=Boolean(user);
+ chestButton.textContent=user?(claim?'Abrindo…':'Conferindo…'):'Entrar';
+ chestNote.textContent=user?'Renova à meia-noite de Brasília.':'Entre para receber o bônus na sua conta.';
+ if(!user)return;
+ try{
+  const result=await call(claim?'chest_claim':'chest_state',{},'real');
+  if(id!==chestVersion||user!==getAccountUser())return;
+  chestButton.disabled=result.opened;
+  chestButton.textContent=result.opened?'Aberto hoje':'Abrir baú';
+  if(result.opened){
+   chestNote.textContent=(result.earned?'5 MP creditados! ':'')+'Volte após a meia-noite de Brasília.';
+   const delay=Date.parse(result.reset)-Date.now();
+   chestTimer=setTimeout(()=>{if(state.page==='recompensas')updateChest();},Math.max(60000,Math.min(delay+1000,86401000)));
+  }
+  if(claim){
+   studioRequest++;
+   showProgramBalance(result.balance);
+   void refresh().catch(report);
+  }
+ }catch{
+  if(id!==chestVersion)return;
+  chestNote.textContent='Não foi possível verificar o baú.';
+  chestButton.textContent='Tentar novamente';
+  chestButton.disabled=false;
+ }
+}
+chestButton.addEventListener('click',()=>getAccountUser()?updateChest(true):navigate('social'));
 J.setStudioOwner(getAccountUser());
 refreshStudio();
 if(state.page==='recompensas')void load();

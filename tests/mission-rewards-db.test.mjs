@@ -10,6 +10,7 @@ try {
  await db.exec(sql('migrations/20261126161316_mission_rewards.sql'));
  await db.exec(sql('migrations/20261130150129_mission_rewards_studio.sql'));
  await db.exec(sql('migrations/20261216161812_rewards_prices.sql'));
+ await db.exec(sql('migrations/20261216162327_daily_chest.sql'));
  const prices=(await db.query('select code,cost from mission_rewards.studio_items()')).rows;
  const site=readFileSync(new URL('../index.html',import.meta.url),'utf8');
  assert.equal(prices.length,17);
@@ -150,10 +151,20 @@ try {
  assert.equal((await student('state')).history.filter(row=>row.description==='Ateliê · Lanterna dos vaga-lumes').length,1);
  assert.equal((await owner('admin_state')).walletInconsistencies,0);
 
+ assert.equal((await student('chest_state')).opened,false);
+ await assert.rejects(()=>demo('chest_claim'));
+ await assert.rejects(()=>call(null,'real','chest_claim'));
+ const bonus=await student('chest_claim',{amount:999});
+ assert.equal(bonus.earned,5);
+ assert.equal(bonus.balance,135);
+ assert.equal((await student('chest_claim')).earned,0);
+ assert.equal((await student('chest_state')).opened,true);
+ assert.equal((await call(ids.other,'real','chest_state')).opened,false);
+ assert.equal((await owner('admin_state')).walletInconsistencies,0);
  const session=uuid(102);
  await db.query('insert into auth.sessions(id,user_id) values($1,$2)',[session,ids.student]);
  await db.query("select set_config('request.jwt.claims',$1,false)",[JSON.stringify({session_id:session})]);
- assert.equal((await student('balance')).balance,130);
+ assert.equal((await student('balance')).balance,135);
  await db.query('delete from auth.sessions where id=$1',[session]);
  await assert.rejects(()=>student('balance'),error=>error.code==='42501');
  console.log('PASS Mission Rewards SQL: verified activity and personalized goal, duplicates, rules and school projects, reserve/stock/status/refund/delivery, ownership, admin audit, demo isolation, revoked session.');
