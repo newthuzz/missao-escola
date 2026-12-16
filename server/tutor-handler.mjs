@@ -15,6 +15,19 @@ function deadline(promise,ms,signal) {
     promise.then(v=>{stop();resolve(v);},e=>{stop();reject(e);});
   });
 }
+// Read only the explicitly authorized explanation formats, with the student's JWT.
+async function tutorStyles(base,publicKey,auth){
+  try{
+    const result=await fetch(base+'/rest/v1/student_preferences?select=styles&tutor=eq.true&limit=1',{
+      headers:{apikey:publicKey,Authorization:auth},signal:AbortSignal.timeout(2000)
+    });
+    if(result.ok){
+      const formats=(await result.json())[0]?.styles;
+      if(Array.isArray(formats))return formats;
+    }
+  }catch{} // Preferences are optional. Without confirmation, use the default.
+  return [];
+}
 export async function onRequest({request,env,waitUntil}) {
   if(request.method!=='POST')return reply({error:'Método não permitido.'},405);
   const auth=request.headers.get('Authorization')||'';
@@ -74,7 +87,8 @@ export async function onRequest({request,env,waitUntil}) {
               summary=result.response.slice(0,3000);summarySeq=memory.older.at(-1).seq;
             }
             emit('start',{conversationId:reserved.conversation.id,context,requestId:body.requestId});
-            const result=await deadline(provider.run({messages:modelMessages(context,{summary,recent:memory.recent},message,answer,checks),maxOutputTokens:3000,stream:true,signal:abort.signal}),15000,abort.signal);
+            const formats=await tutorStyles(base,publicKey,auth);
+            const result=await deadline(provider.run({messages:modelMessages(context,{summary,recent:memory.recent},message,answer,checks,formats),maxOutputTokens:3000,stream:true,signal:abort.signal}),15000,abort.signal);
             let text='';
             const append=chunk=>{if(!chunk)return;if(text.length+chunk.length>12000)throw Error('Output limit');text+=chunk;emit('delta',{text:chunk});};
             if(result instanceof ReadableStream){

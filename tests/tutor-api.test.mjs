@@ -9,6 +9,10 @@ async function harness(run,options={}) {
  const original=globalThis.fetch,calls=[],inputs=[],tasks=[];
  globalThis.fetch=async(url,init)=>{
   if(url.includes('/auth/v1/user'))return Response.json(options.badAuth?{}:{id:USER,email:'private@example.test'},{status:options.badAuth?401:200});
+  if(url.includes('/student_preferences')){
+   assert.match(url,/select=styles&tutor=eq.true/);assert.equal(init.headers.Authorization,'Bearer test-token');
+   return Response.json(options.formats?[{styles:options.formats}]:[]);
+  }
   if(url.includes('/learner_backups'))return Response.json([{snapshot:{learner:{profile:{grade:7,name:'PRIVATE NAME'},...(options.diagnostic?{diagnostic:{questionIds:[q.id],finished:false}}:{})},progress:{events:[]}}}]);
   if(url==='https://api.groq.com/openai/v1/chat/completions'){
    const body=JSON.parse(init.body);inputs.push({model:body.model,input:{stream:body.stream,messages:body.messages},body});
@@ -112,3 +116,12 @@ for(const options of [{groqFinish:'length'},{groqNoDone:true}])test('Groq incomp
 test('unknown provider fails closed without using either key',()=>harness(async({env,handle,inputs})=>{
  env.TUTOR_PROVIDER='unknown';assert.equal((await handle(payload)).status,503);assert.equal(inputs.length,0);
 }));
+
+for(const authorized of [false,true])test('Only authorized style choices reach tutor, consent '+authorized,()=>harness(async({handle,inputs,calls})=>{
+ const response=await handle({...payload,styles:['simple'],needs:['attendance']});
+ assert.match(await response.text(),/event: done/);
+ const sent=JSON.stringify(inputs[0].input);
+ assert.equal(sent.includes('uma ideia por passo'),authorized);
+ assert.doesNotMatch(sent,/attendance|injected-format/);
+ assert.doesNotMatch(JSON.stringify(calls),/injected-format|uma ideia por passo/);
+},{formats:authorized?['simple','injected-format']:null}));

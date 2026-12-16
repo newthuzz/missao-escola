@@ -9,13 +9,15 @@
 
   function update() {
     if (!card) return;
-    const compact = mobile.matches || navigator.hardwareConcurrency <= 4 ||
+    const light = document.body.classList.contains('journey-light');
+    const compact = light || mobile.matches || navigator.hardwareConcurrency <= 4 ||
       navigator.deviceMemory <= 4 || Boolean(connection?.saveData);
     card.dataset.lifeDetail = compact ? 'compact' : 'full';
-    card.dataset.lifeState = reduced.matches ? 'reduced' :
+    card.dataset.lifeState = light || reduced.matches ? 'reduced' :
       document.hidden || !inView ? 'hidden' : 'running';
   }
 
+  window.addEventListener('missao-light-mode',update);
   function initialize() {
     card = document.querySelector('.journey-map');
     if ('IntersectionObserver' in window) {

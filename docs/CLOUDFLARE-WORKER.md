@@ -8,7 +8,7 @@ No painel do Worker:
 2. **Build command:** `npm run build`.
 3. **Deploy command:** `npx wrangler deploy`.
 4. Em **Settings → Variables and Secrets** do Worker de produção, mantenha `SUPABASE_SERVICE_ROLE_KEY` como **Secret de execução**. Uma variável disponível apenas durante a build não é suficiente. Não coloque a chave no repositório.
-5. O SQL `supabase/social.sql` continua necessário para amigos e ligas. Não há SQL adicional para as melhorias do estudo personalizado.
+5. O SQL `supabase/social.sql` continua necessário para amigos e ligas. A jornada usa a migração `supabase/migrations/20261216145358_student_preferences.sql`. Consulte [Personalização e inclusão](PERSONALIZACAO.md).
 6. Refaça o deploy depois de salvar as configurações. O arquivo Wrangler também executa o build antes de publicar, permitindo publicação pela CLI a partir da raiz.
 
 A publicação direta pela CLI exige autenticação autorizada na conta Cloudflare. Um push na branch integrada pode iniciar o pipeline, mas não comprova que a publicação terminou. Confira a implantação correspondente ao commit e use **Visit** para obter o endereço público do site.

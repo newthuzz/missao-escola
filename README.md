@@ -22,3 +22,5 @@ Para desenvolvimento, use o checkout existente. `npm ci` instala as dependência
 O backend social só funciona quando as Pages Functions estão sendo executadas. Um servidor estático simples permite visualizar a interface, mas não executa `/api/social`.
 
 Para o Worker existente `missao-escola`, use a configuração `wrangler.jsonc` e as instruções em [Publicar no Worker](docs/CLOUDFLARE-WORKER.md). O backend social é compartilhado entre Pages e Workers.
+
+Consulte [Personalização e inclusão](docs/PERSONALIZACAO.md) para conhecer as regras da jornada, a privacidade das preferências e os testes.

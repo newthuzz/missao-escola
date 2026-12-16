@@ -38,7 +38,7 @@ export function mountTutor(launcher) {
   panel.setAttribute('aria-labelledby','tutor-heading');panel.tabIndex=-1;
   panel.innerHTML=`<header class="tutor-header"><div class="tutor-identity"><img class="tutor-mascot" src="./assets/mascot/mascot-thinking.webp" alt="" aria-hidden="true" width="30" height="36" decoding="async"><h2 id="tutor-heading">Tutor IA</h2></div><div class="tutor-header-actions"><button type="button" id="tutor-options" aria-expanded="false" aria-controls="tutor-tools">Conversas</button><button type="button" id="tutor-minimize" aria-label="Minimizar tutor">−</button></div></header>
   <div id="tutor-tools" class="tutor-tools" hidden>
-   <div class="tutor-history"><label><span>Histórico</span><select id="tutor-history" aria-label="Histórico do tutor"><option value="">Conversa atual</option></select></label><button type="button" id="tutor-delete" disabled>Apagar</button></div>
+   <button type="button" class="text-button" id="tutor-human">Pedir ajuda na Rede de Apoio</button><div class="tutor-history"><label><span>Histórico</span><select id="tutor-history" aria-label="Histórico do tutor"><option value="">Conversa atual</option></select></label><button type="button" id="tutor-delete" disabled>Apagar</button></div>
    <details class="tutor-privacy-details"><summary>Sobre suas mensagens</summary><p class="tutor-privacy">Mensagens são enviadas ao provedor de IA e salvas na sua conta no Supabase. Evite dados pessoais. A IA pode errar.</p></details>
   </div>
   <section id="tutor-access" class="tutor-access" aria-labelledby="tutor-access-title"><h3 id="tutor-access-title">Entre para conversar com o Tutor</h3><p id="tutor-access-note">Sua conta permite conversar e guardar o histórico. O perfil escolar escolhe os conteúdos; ele não substitui o login.</p><button class="primary-button" type="button" id="tutor-login">Entrar ou criar conta</button><button class="outline-button" type="button" id="tutor-load-retry" hidden>Carregar novamente</button></section>
@@ -173,6 +173,7 @@ export function mountTutor(launcher) {
   panel.addEventListener('click',event=>{
     const suggestion=event.target.closest('[data-tutor-suggestion]');if(suggestion){field.value=suggestion.dataset.tutorSuggestion;$('tutor-extra').hidden=true;$('tutor-extra-toggle').setAttribute('aria-expanded','false');field.focus();fitMessage();}
     for(const [button,target] of [['tutor-options','tutor-tools'],['tutor-extra-toggle','tutor-extra']]){if(event.target.closest('#'+button)){const region=$(target);region.hidden=!region.hidden;$(button).setAttribute('aria-expanded',String(!region.hidden));}}
+    if(event.target.closest('#tutor-human')){toggle(false);navigate('apoio');return;}
     if(event.target.closest('#tutor-minimize'))toggle(false);
     if(event.target.closest('#tutor-login')){const context=window.TutorStudy.snapshot();try{sessionStorage.setItem('missao-tutor-return',JSON.stringify({page:window.TutorStudy.returnContext?.().page||'aprendizagem',questionId:context.question?.id||null}));}catch{}toggle(false);window.navigate('social');}
     if(event.target.closest('#tutor-load-retry'))load();

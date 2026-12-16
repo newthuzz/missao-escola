@@ -103,7 +103,7 @@ function renderAccount(message=''){
      <details class="account-settings" open>
       <summary>Configurações da conta</summary>
       <div class="account-settings-actions">
-       ${staffAccount?'':'<button type="button" class="outline-button account-label-mobile" data-go="perfil">Editar meu perfil</button>'}
+       ${staffAccount?'':'<button type="button" class="outline-button account-label-mobile" data-go="perfil">Editar meu perfil</button><button type="button" class="outline-button" data-journey="edit">Preferências de estudo</button>'}
        <button data-account="logout" class="outline-button">Sair</button>
       </div>
      </details>
@@ -338,5 +338,5 @@ window.addEventListener('hashchange',()=>{
  else{callbackMessage=incoming.error;renderAccount(callbackMessage);navigate('social',false);}
 });
 renderAccount();
-const initialAccountReady=redirectingToRecovery?Promise.resolve({connectionError:false}):prepareInitialAccount();
+export const initialAccountReady=redirectingToRecovery?Promise.resolve({connectionError:false}):prepareInitialAccount();
 window.MissaoStartup?.waitForAuthentication(initialAccountReady);

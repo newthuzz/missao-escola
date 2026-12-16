@@ -13,12 +13,12 @@
  const interval=7000;
  let slideIndex=0, timer, playing=!reducedMotion.matches, hovering=false, gesture=null, swiped=false;
  let finishTransition;
- let motionEnabled=!reducedMotion.matches;
+ let motionEnabled=!reducedMotion.matches, economy=false;
 
  function scheduleSlide(){
   clearTimeout(timer);
   const focused=document.activeElement;
-  if(playing&&!hovering&&!document.hidden&&document.body.dataset.screen==='inicio'&&(focused===play||!carousel.contains(focused))){
+  if(!economy&&playing&&!hovering&&!document.hidden&&document.body.dataset.screen==='inicio'&&(focused===play||!carousel.contains(focused))){
    timer=setTimeout(()=>showSlide(slideIndex+1),interval);
   }
  }
@@ -34,7 +34,7 @@
    pages[slideIndex].removeAttribute('aria-current');
    slideIndex=next;
    incoming.hidden=false;
-   if(!motionEnabled){
+   if(economy||!motionEnabled){
     previous.hidden=true;
    }else{
     previous.inert=true;
@@ -78,6 +78,11 @@
   scheduleSlide();
  }
 
+ window.addEventListener('missao-light-mode',event=>{
+  economy=event.detail;play.hidden=economy;
+  if(economy)finishTransition?.();
+  scheduleSlide();
+ });
  controls.hidden=false;
  setPlaying(playing);
  play.addEventListener('click',()=>{

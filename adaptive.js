@@ -54,7 +54,8 @@
    s.diagnostic={date:d.date,grade:d.grade,questionIds:[...d.questionIds],answers,finished:answers.length===d.questionIds.length};
   }
   const p=raw.plan;
-  if(p&&validDate(p.date)&&subjectMap.has(p.subject)&&questionMap.get(p.exampleId)?.subject===p.subject&&Array.isArray(p.questionIds)&&p.questionIds.length>0&&p.questionIds.length<=3&&p.questionIds.every(id=>questionMap.get(id)?.subject===p.subject)&&levels.includes(p.level))s.plan={date:p.date,subject:p.subject,level:p.level,exampleId:p.exampleId,questionIds:[...new Set(p.questionIds)],started:!!p.started,reviewed:!!p.reviewed,answeredIds:Array.isArray(p.answeredIds)?[...new Set(p.answeredIds.filter(id=>p.questionIds.includes(id)))]:[],finished:!!p.finished,unitId:questionMap.get(p.exampleId)?.unitId||null,estimatedMinutes:planMinutes(s,p.questionIds.length),limited:!!p.limited,notice:typeof p.notice==='string'?p.notice.slice(0,300):'',...(p.explicitFoundation?{explicitFoundation:true}:{})};
+  if(p&&validDate(p.date)&&subjectMap.has(p.subject)&&questionMap.get(p.exampleId)?.subject===p.subject&&Array.isArray(p.questionIds)&&p.questionIds.length>0&&p.questionIds.length<=3&&p.questionIds.every(id=>questionMap.get(id)?.subject===p.subject)&&levels.includes(p.level))s.plan={date:p.date,subject:p.subject,level:p.level,exampleId:p.exampleId,questionIds:[...new Set(p.questionIds)],started:!!p.started,reviewed:!!p.reviewed,answeredIds:Array.isArray(p.answeredIds)?[...new Set(p.answeredIds.filter(id=>p.questionIds.includes(id)))]:[],finished:!!p.finished,unitId:questionMap.get(p.exampleId)?.unitId||null,estimatedMinutes:[4,5,6,8].includes(p.estimatedMinutes)?p.estimatedMinutes:planMinutes(s,p.questionIds.length),limited:!!p.limited,notice:typeof p.notice==='string'?p.notice.slice(0,300):'',...(p.explicitFoundation?{explicitFoundation:true}:{})};
+  if(s.plan&&p.finished&&validDate(p.finishedOn))s.plan.finishedOn=p.finishedOn;
   if(s.plan){s.plan.grade=validYear(p.grade)?p.grade:schoolYear(s);s.plan.currentQuestionId=s.plan.questionIds.includes(p.currentQuestionId)?p.currentQuestionId:null;s.plan.attempts={};s.plan.hintedIds=Array.isArray(p.hintedIds)?p.hintedIds.filter(id=>s.plan.questionIds.includes(id)):[];s.plan.legacyXP=!!p.legacyXP||!Number.isFinite(p.earnedXP);s.plan.earnedXP=Number.isFinite(p.earnedXP)?Math.max(0,p.earnedXP):0;for(const id of s.plan.questionIds){const a=p.attempts?.[id],q=questionMap.get(id);if(a&&Number.isInteger(a.firstAnswer)&&a.firstAnswer>=0&&a.firstAnswer<q.answers.length)s.plan.attempts[id]={firstAnswer:a.firstAnswer,helped:!!a.helped,wrongChoices:Array.isArray(a.wrongChoices)?[...new Set(a.wrongChoices.filter(n=>Number.isInteger(n)&&n>=0&&n<q.answers.length&&n!==q.correct))]:[],confidence:['guess','unsure','sure'].includes(a.confidence)?a.confidence:null};} }
   if(s.plan&&!s.plan.explicitFoundation&&s.profile&&questionMap.get(s.plan.exampleId)?.band!==band(s.profile.grade))s.plan=null;
   if(s.plan&&schoolYear(s)){const ids=[s.plan.exampleId,...s.plan.questionIds];const grade=schoolYear(s);if(new Set(ids.map(canonical)).size!==ids.length||ids.some(id=>questionMap.get(id).minGrade>grade||(!s.plan.explicitFoundation&&questionMap.get(id).band!==band(grade))))s.plan=null;}
@@ -121,7 +122,7 @@
   const scored=pool.map(q=>({q,score:(seenToday.has(canonical(q.id))?-12:0)+(seen.has(canonical(q.id))?0:1)+(q.legacy?0:3)+(q.unitId===targetUnit?2:0)+(q.maxGrade>=grade?1:0)+(reviewInfo(s,q,today).overdue?2.5:0)-Math.abs(levels.indexOf(q.level)-levels.indexOf(targetLevel))*1.3-Math.abs(predict(m,q,grade)-.7)*2+(seen.get(canonical(q.id))?.correct===false?.4:0)})).sort((a,b)=>b.score-a.score||a.q.id.localeCompare(b.q.id));
   return scored[0]?.q||null;
  }
- function makePlan(s,subject,today,level='auto',unitId=null){
+ function makePlan(s,subject,today,level='auto',unitId=null,{gradual=false,capacity:limit}={}){
   const chosen=unitId||learningPath(s,subject,today)[0]?.unit.id;
   let pool=eligible(s,subject,level==='auto'?null:level,{unitId:chosen});
   const unique=new Set();pool=pool.filter(q=>!unique.has(canonical(q.id))&&(unique.add(canonical(q.id)),true));
@@ -133,10 +134,13 @@
   pool.sort((a,b)=>score(b)-score(a)||a.id.localeCompare(b.id));
   // Use a different example on explicit regeneration; this leaves the old
   // example available as practice even in a two-question bank.
-  const first=pool.find(q=>q.id!==previous?.exampleId)||pool[0];
+  const byLevel=(a,b)=>levels.indexOf(a.level)-levels.indexOf(b.level);
+  if(gradual)pool.sort(byLevel);
+  const first=pool.find(q=>q.id!==previous?.exampleId&&(!gradual||q.level===pool[0].level))||pool[0];
   let practice=pool.filter(q=>q.id!==first.id);
   practice.sort((a,b)=>Number(previous?.questionIds.includes(a.id))-Number(previous?.questionIds.includes(b.id))||score(b)-score(a)||a.id.localeCompare(b.id));
-  const capacity=Math.min(3,Math.max(1,Math.floor((minutes(s)-2)/2)));
+  if(gradual)practice.sort(byLevel);
+  const capacity=Math.min(3,Math.max(1,limit??Math.floor((minutes(s)-2)/2)));
   practice=practice.slice(0,capacity);
   const limited=practice.length<capacity;
   const notice=limited?'O acervo adequado permite uma sessão menor. Você pode revisitar conteúdos depois.':level==='auto'&&practice.some(q=>q.level!==first.level)?'As etapas variam de dificuldade para consolidar o conteúdo.':'';
