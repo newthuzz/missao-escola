@@ -159,21 +159,21 @@ function track(target,index){
  const showExample=prefs.styles.includes('example')&&example?.question&&example.explanation&&!example.sourceNumber;
  const next=['Ver exemplo','Continuar prática','Concluir estudo'][step];
  const content=`<div class="jp-topic">
-  <span class="section-kicker">${review||prefs.needs.includes('recover')?'TRILHA DE RECUPERAÇÃO':'PRÓXIMO ESTUDO'} · ${esc(subjectName(u.subject))}</span>
+  <span class="section-kicker">${review||prefs.needs.includes('recover')?'RECUPERAÇÃO':plan?'EM ANDAMENTO':'PRÓXIMO ESTUDO'} · ${esc(subjectName(u.subject))}</span>
   <h2>${esc(u.title)}</h2><p>${esc(u.objective)}</p>
-  <small>${plan?preview.estimatedMinutes+' min estimados':budget+' min · '+preview.estimatedMinutes+' min de atividade'+(budget>preview.estimatedMinutes?' + '+(budget-preview.estimatedMinutes)+' min para revisar':'')} · ${preview.questionIds.length} ${preview.questionIds.length===1?'questão':'questões'}</small>
+  <small>${plan?preview.estimatedMinutes:budget} min · ${plan?.answeredIds.length?plan.answeredIds.length+' de ':''}${preview.questionIds.length} ${preview.questionIds.length===1?'questão':'questões'}</small>
   <ol class="jp-path" aria-label="Etapas do estudo">${stages.map((label,i)=>`<li ${step===i?'aria-current="step"':''} class="${i<step?'jp-done':''}"><b>${i<step?'✓':i+1}</b>${label}</li>`).join('')}</ol>
   <div class="jp-actions">${button('start',next+' →',true,index)}${available('apoio')?button('help','Pedir ajuda'):''}</div>
   <section class="jp-reading">
    <h3>${icon('study')}Resumo</h3>
    <p>${esc(u.summary)}</p>
-   ${base.length?'<h4>Antes, vale rever</h4>':'<small>Você pode começar sem revisão anterior.</small>'}
+   ${base.length?'<h4>Antes, vale rever</h4>':''}
    ${base.map(v=>`<p><strong>${esc(v.title)}</strong> · ${esc(v.summary)}</p>`).join('')}
    ${goal.id!==u.id?`<p>Depois desta base, avance para <strong>${esc(goal.title)}</strong>.</p>`:''}
    ${showExample?`<h4>Exemplo resolvido</h4><p>${esc(example.question)}</p><p>${esc(example.explanation)}</p>`:''}
    ${download(u,base)}
   </section>
-  <small>${esc(reason)}</small>
+  ${!plan&&(review||u.id!==goal.id)?`<small>${esc(reason)}</small>`:''}
  </div>`;
  if(!index)return content;
  return `<article class="surface-card jp-other">
@@ -194,39 +194,34 @@ function drawPlan(){
  const week=R.weekStart(today),{minutes,sessions}=rhythm(prefs);
  const result=itinerary(A,learner,prefs,today,week);
  targets=result.targets;
- drawMap(panel,targets,start,restore);
- const links=recommendations(prefs,available);
+ const links=recommendations(prefs,available).filter(item=>item.page!=='apoio');
  const time=minutes||A.minutes(learner);
  const cadence=sessions?`${sessions} × ${time} min · ${sessions*time} min por semana`:`Até ${time} min por estudo`;
- const reason=prefs.sessions&&prefs.minutes?'Seu ritmo escolhido':minutes?'Sugestão para estudar em blocos curtos':'Ritmo sugerido';
- const recent=result.recent.filter(plan=>A.unit(plan.unitId));
  const chosen=prefs.subjects.filter(id=>A.subject(id).minGrade>(A.schoolYear(learner)||12));
  const [first,...others]=available('aprendizagem')?targets.map(track).filter(Boolean):[];
  const suggestions=others.length?`<h2 class="jp-upcoming">Outros estudos sugeridos</h2><div class="jp-options-grid">${others.join('')}</div>`:'';
  panel.innerHTML=`
- <div class="jp-grid">
+ <div class="jp-grid" data-route="resume">
   <div class="jp-main surface-card">
    ${first||`<h2>${A.schoolYear(learner)?'Escolha um conteúdo':'Qual é seu ano escolar?'}</h2><p>Use seu ano para encontrar atividades do acervo.</p>${available('aprendizagem')?button('grade','Escolher em Estudos',true):''}`}
    ${chosen.length?'<p>Algumas matérias escolhidas ainda não têm atividades para este ano.</p>':''}
-   <small>Esta trilha é para praticar. A aprovação escolar depende da escola.</small>
   </div>
   <div class="jp-side">
    <section class="surface-card jp-week">
     <div class="jp-row">${icon('missions')}<h2>Minha semana</h2></div>
-    <p>${reason}</p><strong>${cadence}</strong>
+    <strong>${cadence}</strong>
     <p>${result.weekly} ${result.weekly===1?'estudo concluído':'estudos concluídos'} nesta semana.</p>
     ${sessions?`<progress max="${sessions}" value="${Math.min(sessions,result.weekly)}" aria-label="Meta semanal"></progress>`:''}
-    ${recent.length?`<div class="jp-recent"><strong>Últimas conclusões</strong>${recent.map(item=>`<small>✓ ${esc(A.unit(item.unitId).title)} · ${item.questionIds.length} de ${item.questionIds.length} questões</small>`).join('')}</div>`:''}
-    <small>Meta flexível, sem perder pontos.</small>
     ${status==='error'?'<p>Preferências indisponíveis. Você ainda pode estudar.</p>'+button('retry','Tentar novamente'):button('edit',personalized()?'Ajustar preferências':'Personalizar jornada')}
-   </section>
-   <section class="surface-card jp-links"><h2>Para você</h2>
-   ${prefs.needs.includes('internet')?'<p>Baixe os resumos para estudar sem internet.</p>':''}
-   ${links.map(({page,title,reason})=>`<button type="button" data-go="${page}">${icon(({apoio:'support',rotina:'routine',oportunidades:'opportunities'})[page])}<span><strong>${title}</strong><small>${reason}</small></span></button>`).join('')}
+    <div class="jp-links">
+    ${links.map(({page,title,reason})=>`<button type="button" data-go="${page}" title="${esc(reason)}">${icon(page==='rotina'?'routine':'opportunities')}<strong>${esc(title)}</strong></button>`).join('')}
+    </div>
+    ${prefs.needs.includes('internet')?'<small>Baixe os resumos para estudar sem internet.</small>':''}
    </section>
   </div>
  </div>
- ${suggestions}`;
+ ${suggestions?`<section data-route="goals">${suggestions}</section>`:''}`;
+ drawMap(panel,targets,start,restore);
 }
 function restore(plan){
  const index=learner.planHistory.indexOf(plan);

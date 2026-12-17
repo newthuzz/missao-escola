@@ -27,13 +27,20 @@ const root=path.resolve(__dirname,'../../dist');
   await journey();await ready.waitFor();
   const open=i=>page.locator('[data-star="'+i+'"]').press('Enter');
   const fly=()=>page.locator('[data-fly="0"]').press('Enter');
-  await page.locator('[data-voyage-resume]').press('Enter');
+  assert.equal(await page.locator('.jp-topic:visible').count(),1);
+  assert.ok(await page.locator('#home-journey-details').isHidden());
+  assert.ok(await page.locator('.jp-other').first().isHidden());
+  await open(2);
+  assert.ok(await page.locator('.jp-other').first().isVisible());
+  assert.ok(await page.locator('.jp-topic').isHidden());
+  await open(0);
   assert.deepEqual(await page.evaluate(()=>[J.xp(progress),J.progress(progress).level,progress.equipped]),[730,8,'astronauta']);
   await ready.screenshot({path:'work/stellar.png'});
   await open(4);await fly();assert.equal(await page.evaluate(()=>state.page),'apoio');
   await journey();await open(5);await fly();assert.equal(await page.evaluate(()=>state.page),'conquistas');
   assert.ok(await page.locator('#all-badges').isVisible());
-  await journey();await open(0);await fly();
+  await journey();await open(0);
+  await page.locator('[data-voyage-resume]').press('Enter');
   assert.equal(await page.evaluate(()=>state.currentQuestion.id),original);
   await page.locator('[data-answer-index="'+await page.evaluate(()=>state.currentQuestion.correct)+'"]').click();
   await page.waitForFunction(()=>learner.plan.finished);
@@ -58,6 +65,10 @@ const root=path.resolve(__dirname,'../../dist');
      assert.equal(await page.locator('.journey-map').getAttribute('data-life-state'),'reduced');
      await page.locator('[data-layout]').press('Enter');
      assert.ok(await page.locator('.star-orb').first().isVisible());
+    }
+    for(let i=0;i<6;i++){
+     await open(i);
+     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),width+' '+q+' route '+i);
     }
     const result=await page.evaluate(()=>{
      const samples=[];

@@ -6,13 +6,13 @@ Nenhum aluno deve ficar para trás.
 
 A jornada existente avança um nível a cada 100 XP e uma ilha a cada 300 XP. A meta diária é de 20 pontos. Os eventos de estudo, as missões diárias, os ranks, as oito conquistas anteriores e o recorde de constância foram mantidos. A sequência atual continua contando dias consecutivos. Pausas não retiram XP, níveis ou itens. A carteira de MP continua no Missão Rewards. O mapa não concede créditos nem altera os preços.
 
-A ilha continua no topo de Minha jornada. O mapa lê o mesmo plano adaptativo e o histórico de até 30 planos. A nave representa o nível do aluno. A barra de progresso conta o exemplo e as questões respondidas, sem limitar o acesso. Os planetas funcionam também como lista, padrão no modo econômico e disponível em qualquer tela. A visualização ilustrada ajusta os seis planetas à largura do painel e identifica a rota ativa com um anel e um rótulo destacado.
+A ilha continua no topo de Minha jornada. O mapa lê o mesmo plano adaptativo e o histórico de até 30 planos. A sequência de etapas indica se o aluno está no exemplo, na prática ou na conclusão. O cabeçalho do estudo mostra as questões já respondidas. Os planetas funcionam também como lista, padrão no modo econômico e disponível em qualquer tela. O botão da ilha abre diretamente a atividade recomendada ou em andamento. Se o aluno ainda não escolheu o ano, o botão inicia essa escolha. A visualização ilustrada ajusta os seis planetas à largura do painel e identifica a rota ativa com um anel e um rótulo destacado.
 
 - **Retomada** permite continuar o estudo pendente, rever o planejamento ou pedir ajuda. Também recupera planos iniciados do mesmo ano escolar que continuam no histórico. Antes de trocar um estudo em andamento, o aluno pode confirmar que deseja guardá-lo.
-- **Descobertas** abre os resumos das unidades concluídas.
-- **Objetivos** usa a próxima recomendação da jornada e as missões existentes.
+- **Descobertas** mostra o total de unidades concluídas e abre os resumos disponíveis, começando pelas conclusões mais recentes.
+- **Objetivos** reúne outros estudos sugeridos, rotina semanal, progresso do plano e missões.
 - **Recuperação** oferece uma prática gradual. Se não houver recomendação específica, oferece revisão de uma unidade disponível.
-- **Estação de apoio** leva à rede de apoio, ao diretório de educadores e às oportunidades.
+- **Apoio** mostra o andamento dos pedidos, a orientação sobre frequência e os acessos a educadores e oportunidades.
 - **Conquistas** abre a coleção pessoal ou o Missão Rewards.
 
 ## Critérios privados
@@ -32,14 +32,18 @@ O build e npm test passaram, com 105 testes contabilizados pelo executor Node. O
 - reward-motion.cjs verificou 25 personagens, seis acessórios e três poses dentro do quadro, respiração, gestos, pausa, movimento reduzido, três larguras, dois temas e interação com CPU simulada quatro vezes mais lenta.
 - mission-rewards.cjs usa banco local para a carteira e uma resposta simulada para distinguir projeto confirmado de projeto pendente.
 
+### Espaço ocupado no celular
+
+Com a mesma atividade de matemática em andamento, a página inteira de Minha jornada em 390 px de largura passou de 4.968 para 2.320 px de altura entre a versão 8bb28fc e esta revisão. A redução de 53% inclui cabeçalho e rodapé. A altura varia conforme o estudo e o tamanho da fonte.
+
 ### Tempo de seleção de uma rota
 
 Mediana de 12 trocas por configuração em Chromium sem interface, em milissegundos. A medição vai do clique programático à leitura do layout atualizado. Não mede pintura completa, rede, FPS ou desempenho de celulares físicos.
 
 | Largura em px | Econômico | Padrão | Elevado |
 | --- | ---: | ---: | ---: |
-| 320 | 0,80 | 1,05 | 0,90 |
-| 390 | 1,00 | 0,95 | 0,95 |
-| 768 | 0,70 | 0,70 | 0,70 |
-| 1051 | 0,70 | 0,70 | 1,15 |
-| 1440 | 1,05 | 0,90 | 0,85 |
+| 320 | 1,00 | 1,15 | 1,20 |
+| 390 | 1,50 | 1,10 | 2,65 |
+| 768 | 1,50 | 1,25 | 3,05 |
+| 1051 | 1,20 | 1,70 | 1,50 |
+| 1440 | 0,90 | 2,30 | 1,65 |

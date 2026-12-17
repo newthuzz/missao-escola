@@ -48,22 +48,36 @@ const illustrations=worlds.map((_,i)=>planet(i));
 const symbol=(d)=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const rocket=symbol('M6 13Q11 2 22 2Q22 13 11 18ZM8 10H3L1 15L6 13M14 16V21L9 23L11 18M7 17L3 21M17 9a2 2 0 1 0-4 0 2 2 0 1 0 4 0');
 const icons=[rocket,symbol('M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20'),symbol('M5 22V3Q8 1 12 3T20 3V14Q17 16 12 14T5 14'),symbol('M3 11a9 9 0 1 1 2 7M3 4v7h7M12 7v5l3 2'),symbol('M12 21L3 12C-2 5 8 0 12 7C16 0 26 5 21 12Z'),symbol('M6 3H18V9a6 6 0 0 1-12 0ZM6 5H2Q2 12 7 12M18 5H22Q22 12 17 12M12 15V21M7 21H17')];
-function details(route){
- const meter=route.total?`<div class="star-fuel"><progress value="${route.fuel}" max="${route.total}" aria-label="Etapas concluídas"></progress> ${route.fuel} de ${route.total} etapas</div>`:'';
- return `<div class="star-info"><span>${icons[selected]}${esc(route.title)}</span><h3>${esc(route.name)}</h3>${meter}<p>${esc(route.description)}</p></div>
- <div class="star-actions">${route.actions.map((a,i)=>`<button type="button" data-fly="${i}" class="${i?'outline':'primary'}-button">${esc(a.label)}${!i?symbol('M4 12h16M14 6l6 6-6 6'):''}</button>`).join('')}</div>`;
+// Keep the study controls and account status mounted when changing destinations.
+const details=document.createElement('section');
+details.id='star-detail';
+const overview=document.createElement('section');
+overview.setAttribute('aria-live','polite');
+overview.id='star-overview';
+const metrics=document.getElementById('home-journey-details');
+const resumeButton=document.querySelector('[data-voyage-resume]');
+function showRoute(){
+ const route=routes[selected];
+ details.setAttribute('aria-label',route.title);
+ if(route.key==='resume')metrics.before(overview);
+ else details.prepend(overview);
+ const actions=route.actions.map((a,i)=>`<button type="button" data-fly="${i}" class="${i?'outline':'primary'}-button">${esc(a.label)}${!i?symbol('M4 12h16M14 6l6 6-6 6'):''}</button>`).join('');
+ overview.hidden=!actions;
+ overview.innerHTML=actions?`<div class="star-info"><span>${icons[selected]}${esc(route.title)}</span><h3>${esc(route.name)}</h3>${route.description?`<p>${esc(route.description)}</p>`:''}</div><div class="star-actions">${actions}</div>`:'';
+ for(const el of details.querySelectorAll('[data-route]'))el.hidden=el.dataset.route!==route.key;
+ metrics.hidden=!metrics.querySelector('[data-route]:not([hidden])');
 }
 function paint(){
- const route=routes[selected];
- if(!route)return;
- map.innerHTML=`<div class="star-sky"><header><div><span class="star-level">${rocket} Minha nave · Nível ${J.progress(progress).level}</span>
- <h2 tabindex="-1">Mapa estelar</h2></div>
+ if(!routes[selected])return;
+ map.innerHTML=`<div class="star-sky"><header><div>
+ <h2 tabindex="-1">${rocket} Mapa estelar</h2></div>
  <button type="button" data-layout>${list?symbol('M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2ZM9 3v16M15 5v16'):symbol('M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5')}${list?'Ver mapa':'Ver lista'}</button></header>
  <div class="star-routes ${list?'star-list':''}">
  ${routes.map((r,i)=>`<button type="button" data-star="${i}" aria-pressed="${i===selected}" aria-controls="star-detail" style="--planet:${worlds[i][1]}">${list?icons[i]:illustrations[i]}<span>${esc(r.title)}</span></button>`).join('')}</div></div>
- <section id="star-detail" aria-live="polite">${details(route)}</section>
  <footer><span>Nenhum aluno deve ficar para trás.</span>
  <label>Qualidade visual<select id="star-quality">${Object.entries(qualities).map(([key,text])=>`<option value="${key}" ${quality===key?'selected':''}>${text}</option>`).join('')}</select></label></footer>`;
+ map.querySelector('footer').before(details);
+ showRoute();
 }
 map.addEventListener('click',e=>{
  const b=e.target.closest('button');
@@ -76,44 +90,48 @@ map.addEventListener('click',e=>{
  map.querySelector('[aria-pressed=true]').setAttribute('aria-pressed','false');
  selected=Number(b.dataset.star);
  b.setAttribute('aria-pressed','true');
- map.querySelector('#star-detail').innerHTML=details(routes[selected]);
+ showRoute();
 });
 map.addEventListener('change',e=>{
  if(e.target.id!=='star-quality')return;
  quality=e.target.value;store('missao-quality',quality);manualView=false;
  graphics(limited);paint();$('star-quality').focus({preventScroll:true});
 });
-document.querySelector('[data-voyage-resume]').addEventListener('click',()=>{
- selected=0;paint();
- map.scrollIntoView({block:'start',behavior:'instant'});map.querySelector('h2')?.focus({preventScroll:true});
-});
-export function clearMap(){routes=[];selected=0;map.replaceChildren();map.remove();}
+export function clearMap(){
+ routes=[];selected=0;resumeButton.disabled=true;metrics.hidden=true;
+ if(map.isConnected)map.before(details.querySelector('#journey-plan'),metrics);
+ map.replaceChildren();map.remove();
+}
 export function drawMap(panel,targets,start,restore){
- if(!map.isConnected)panel.before(map);
+ if(!map.isConnected){
+  panel.before(map);
+  details.append(panel,metrics);
+ }
+ const primary=panel.querySelector('[data-journey="start"],[data-journey="grade"]');
+ resumeButton.disabled=!primary;
+ if(primary){
+  resumeButton.dataset.journey=primary.dataset.journey;
+  resumeButton.dataset.index=primary.dataset.index||'';
+ }
  const plans=[learner.plan,...learner.planHistory.slice().reverse()].filter(p=>p&&A.unit(p.unitId));
  const pending=plans.filter(p=>p.started&&!p.finished&&p.grade===A.schoolYear(learner));
  const done=plans.filter(p=>p.finished);
- const active=pending[0],next=targets.find(t=>!t.plan),unit=active&&A.unit(active.unitId);
+ const next=targets.find(t=>!t.plan),unit=pending[0]&&A.unit(pending[0].unitId);
  const learned=[...new Set(done.map(p=>p.unitId))].map(A.unit);
  const review=next?.review?next.unit:learned.find(u=>A.unitsFor(learner,u.subject).includes(u))||next?.unit||unit;
  const study=page('aprendizagem','Escolher estudo');
  const support=page('apoio','Pedir ajuda');
- const routine=page('rotina','Rever planejamento');
- const again=u=>action('Revisar '+u.title,()=>start({unit:u,review:true}));
- const open=p=>p===learner.plan?start({plan:p,unit:A.unit(p.unitId)}):restore(p);
- const resume=active?action('Continuar estudo',()=>open(active)):next?action('Começar estudo',()=>start(next)):study;
- const fuel=active?active.answeredIds.length+Number(active.reviewed):0;
+ const again=u=>action('Começar revisão',()=>start({unit:u,review:true}));
+ const archived=pending.filter(p=>p!==learner.plan);
  routes=[
-  {title:'Retomada',name:unit?topic(unit):'Escolha seu próximo passo',
-   fuel,total:active?active.questionIds.length+1:0,
-   description:active?'Seu progresso continua aqui. '+(active.reviewed?'Continue a prática.':'Comece pelo exemplo.'):'Você pode começar com um estudo curto ou ajustar sua semana.',
-   actions:[resume,routine,support,...pending.slice(1).map(p=>action('Retomar '+topic(A.unit(p.unitId)),()=>open(p)))]},
-  {title:'Descobertas',name:'Conteúdos estudados',description:learned.length?'Relembre o que você concluiu.':'Suas unidades concluídas vão aparecer aqui.',
+  {key:'resume',title:'Retomada',name:'Outros estudos em andamento',
+   actions:archived.map(p=>action(topic(A.unit(p.unitId)),()=>restore(p)))},
+  {key:'discoveries',title:'Descobertas',name:'Conteúdos estudados',description:learned.length?'Escolha uma unidade para reler o resumo.':'Conclua um estudo para revê-lo aqui.',
    actions:[...learned.map(u=>action(topic(u),()=>window.showUnitReading(u))),study]},
-  {title:'Objetivos',name:next?topic(next.unit):'Sua próxima missão',description:next?.unit.objective||'Escolha um conteúdo ou um objetivo do dia.',actions:[next?action('Estudar agora',()=>start(next)):study,page('missoes','Missões do dia')]},
-  {title:'Recuperação',name:review?topic(review):'Missão de recuperação',description:'Reveja a base e pratique por etapas. O estudo atual pode ser guardado para depois.',actions:[review?again(review):study,support]},
-  {title:'Estação de apoio',name:'Sua tripulação',description:'Busque orientação com educadores da sua escola ou conheça outras formas de apoio.',actions:[support,action('Encontrar professor',()=>navigate('apoio',true,{supportView:'directory'})),page('oportunidades','Oportunidades')]},
-  {title:'Conquistas',name:$('badge-wall-count').textContent,description:'Veja os objetivos que você alcançou e os benefícios disponíveis com Mission Points.',actions:[action('Ver conquistas',()=>{navigate('conquistas');$('rank-personal-tab')?.click();}),page('recompensas','Missão Rewards')]}
+  {key:'goals',title:'Objetivos',name:'Planeje sua semana',actions:[page('rotina','Ver rotina'),page('missoes','Missões do dia')]},
+  {key:'recovery',title:'Recuperação',name:review?topic(review):'Missão de recuperação',description:'Reveja a base e pratique no seu ritmo.',actions:[review?again(review):study,support]},
+  {key:'support',title:'Apoio',name:'Rede de apoio',actions:[support,action('Encontrar professor',()=>navigate('apoio',true,{supportView:'directory'})),page('oportunidades','Oportunidades')]},
+  {key:'badges',title:'Conquistas',name:$('badge-wall-count').textContent,description:'Veja os objetivos que você alcançou e os benefícios disponíveis com Mission Points.',actions:[action('Ver conquistas',()=>{navigate('conquistas');$('rank-personal-tab')?.click();}),page('recompensas','Missão Rewards')]}
  ];
  paint();
 }
