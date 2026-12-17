@@ -4,7 +4,7 @@ const http = require('node:http'), fs = require('node:fs'), path = require('node
 const {execFileSync} = require('node:child_process');
 const repo = path.resolve(__dirname, '../..'), root = path.join(repo, 'dist');
 // Original geometry is the preservation contract, not a copy of the new implementation.
-const baseline = execFileSync('git', ['show', 'c725abc:index.html'], {cwd:repo});
+const baseline = execFileSync('git', ['show', 'a6d4bec:index.html'], {cwd:repo});
 
 (async () => {
   const server = http.createServer((req, res) => {
@@ -40,6 +40,7 @@ const baseline = execFileSync('git', ['show', 'c725abc:index.html'], {cwd:repo})
     page.setDefaultNavigationTimeout(12000);
     page.on('pageerror', e => errors.push(e.message));
     await original.goto(origin + '/baseline/');
+    await original.evaluate(()=>navigate('jornada'));
     await page.goto(origin + '/');
     await page.locator('#page-inicio [data-go="jornada"]').click();
     await page.locator('#map-art').scrollIntoViewIfNeeded();
@@ -54,7 +55,7 @@ const baseline = execFileSync('git', ['show', 'c725abc:index.html'], {cwd:repo})
       await page.locator(`[data-island="${i}"]`).click();
       await page.locator('#map-art').scrollIntoViewIfNeeded();
       assert.deepEqual(await geometry(page), await geometry(original));
-      assert.equal(await page.locator('#map-art svg').getAttribute('data-life-kind'), kinds[i]);
+      assert.equal(await page.locator('#map-art > svg').getAttribute('data-life-kind'), kinds[i]);
       const info = await page.evaluate(() => {
         const svg = document.querySelector('#map-art svg'), island = svg.querySelector('.world-island');
         const moving = [...svg.querySelectorAll('*')].filter(n => getComputedStyle(n).animationName !== 'none');
@@ -70,12 +71,30 @@ const baseline = execFileSync('git', ['show', 'c725abc:index.html'], {cwd:repo})
         };
       });
       assert.equal(info.checkpoints, 7);
-      assert.ok(info.animals <= 2 && info.animated <= 16, JSON.stringify(info));
+      assert.equal(info.animals,2);
+      assert.ok(info.animated<=16, JSON.stringify(info));
+      const species=await page.locator('.life-animal').evaluateAll(animals=>animals.map(n=>n.dataset.species));
+      assert.ok(species.every(Boolean));
+      observations.push({...info,species});
+      const motion=await page.locator('.life-animal').evaluateAll(animals=>animals.map(n=>{
+        const part=n.querySelector('.life-rest,.life-flight');
+        const animation=part.getAnimations()[0];
+        animation.pause();
+        const frame=t=>{
+          animation.currentTime=t*animation.effect.getTiming().duration;
+          return getComputedStyle(part).transform;
+        };
+        const moves=frame(0)!==frame(.33);
+        animation.play();
+        return moves;
+      }));
+      assert.deepEqual(motion,[true,true]);
       assert.ok(info.decorative && info.grouped);
       assert.ok(parseFloat(info.duration) >= 5 && parseFloat(info.duration) <= 9);
-      observations.push(info);
+
       await page.locator('.journey-map').screenshot({path:`/tmp/missao-islands/${kinds[i]}-light.png`,animations:'disabled'});
     }
+    assert.equal(new Set(observations.flatMap(x=>x.species)).size,12);
     assert.equal(new Set(observations.map(x => x.delay)).size, 6);
     assert.equal(new Set(observations.map(x => x.duration)).size, 6);
     console.log('PASS all six island names, silhouettes, scenery, paths, checkpoints and educational state preserved');
@@ -157,6 +176,31 @@ const baseline = execFileSync('git', ['show', 'c725abc:index.html'], {cwd:repo})
     assert.equal(await page.locator('.journey-map').getAttribute('data-life-detail'), 'compact');
     assert.ok(await page.evaluate(() => [...document.querySelectorAll('.life-secondary')].every(n => getComputedStyle(n).display === 'none')));
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    for (let i=kinds.length-1;i>=0;i--){
+      await page.locator(`[data-island="${i}"]`).click();
+      const fits=await page.evaluate(()=>{
+        const svg=document.querySelector('#map-art > svg');
+        const bounds=svg.getBoundingClientRect();
+        const animals=[...svg.querySelectorAll('.life-animal')];
+        const checkpoints=[...svg.querySelectorAll('.map-checkpoint')];
+        const animations=svg.getAnimations({subtree:true});
+        animations.forEach(a=>a.pause());
+        for(let ms=0;ms<9000;ms+=300){
+          animations.forEach(a=>a.currentTime=ms);
+          const boxes=checkpoints.map(n=>n.getBoundingClientRect());
+          for(const animal of animals){
+            const b=animal.getBoundingClientRect();
+            if(b.width<8 || b.height<8 || b.left<bounds.left || b.right>bounds.right ||
+               b.top<bounds.top || b.bottom>bounds.bottom)return false;
+            if(boxes.some(c=>b.left<c.right && b.right>c.left && b.top<c.bottom && b.bottom>c.top))return false;
+          }
+        }
+        animations.forEach(a=>a.play());
+        return animals.length===2;
+      });
+      assert.ok(fits,`Animal outside the frame or overlapping a checkpoint on ${kinds[i]}`);
+    }
+    console.log('PASS both animals remain visible and clear of checkpoints across all six mobile islands');
     await page.locator('.journey-map').screenshot({path:'/tmp/missao-islands/garden-mobile.png'});
     await page.locator('#theme-toggle').click();
     await page.locator('#map-art').scrollIntoViewIfNeeded();
@@ -169,10 +213,10 @@ const baseline = execFileSync('git', ['show', 'c725abc:index.html'], {cwd:repo})
       Object.defineProperty(window, 'localStorage', {get(){throw new DOMException('Blocked', 'SecurityError');}});
     });
     const basic = await low.newPage(); await basic.goto(origin);await basic.locator('#page-inicio [data-go="jornada"]').click();
-    assert.equal(await basic.locator('.journey-map').getAttribute('data-life-detail'), 'compact');
+    assert.equal(await basic.locator('.journey-map').getAttribute('data-life-detail'), 'full');
     await basic.locator('#map-art').scrollIntoViewIfNeeded();
     await basic.waitForFunction(() => document.querySelector('.journey-map').dataset.lifeState === 'running');
-    console.log('PASS low CPU hint reduces effects; animation remains usable when storage is blocked');
+    console.log('PASS low CPU hint alone does not reduce effects; animation remains usable when storage is blocked');
     const fallback = await browser.newContext();
     await fallback.addInitScript(() => { delete window.IntersectionObserver; });
     const legacy = await fallback.newPage(); await legacy.goto(origin);await legacy.locator('#page-inicio [data-go="jornada"]').click();
