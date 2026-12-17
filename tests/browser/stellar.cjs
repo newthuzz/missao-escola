@@ -40,11 +40,19 @@ const root=path.resolve(__dirname,'../../dist');
   await journey();await open(1);await fly();await page.locator('#info-dialog[open]').waitFor();await page.keyboard.press('Escape');
   for(const id of ['review','goal','return','recovery'])assert.ok(await page.evaluate(id=>A.milestones(learner).includes(id),id));
   await page.emulateMedia({reducedMotion:'no-preference'});
-  for(const width of [1440,768,320]){
+  for(const width of [1440,1051,768,390,320]){
    await page.setViewportSize({width,height:900});
    for(const q of ['high','standard','low']){
     await page.selectOption('#star-quality',q);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),width+' '+q);
+    assert.ok(await page.evaluate(()=>{
+     const box=selector=>document.querySelector(selector).getBoundingClientRect();
+     const week=box('#week-row');
+     return (innerWidth<=760 || box('#tutor-launcher').left>=box('#stellar-map').right) &&
+       box('#previous-island').top===box('#next-island').top &&
+       [...document.querySelectorAll('#week-row b')].every(el=>el.getBoundingClientRect().right<=week.right+1) &&
+       [...document.querySelectorAll('[data-star]')].every(el=>el.scrollWidth<=el.clientWidth+1);
+    }), 'Island controls, week and destinations at '+width+' '+q);
     if(q==='low'){
      assert.ok(await page.locator('.star-list').isVisible());
      assert.equal(await page.locator('.journey-map').getAttribute('data-life-state'),'reduced');

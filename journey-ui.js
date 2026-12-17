@@ -176,7 +176,7 @@ function track(target,index){
   <small>${esc(reason)}</small>
  </div>`;
  if(!index)return content;
- return `<article class="jp-other">
+ return `<article class="surface-card jp-other">
   <div><span class="section-kicker">${esc(subjectName(u.subject))} · ${budget} min</span>
   <h3>${esc(u.title)}</h3><p>${esc(u.objective)}</p>
   ${base.length?`<small>Base sugerida · ${esc(base.map(v=>v.title).join(', '))}</small>`:''}
@@ -202,11 +202,11 @@ function drawPlan(){
  const recent=result.recent.filter(plan=>A.unit(plan.unitId));
  const chosen=prefs.subjects.filter(id=>A.subject(id).minGrade>(A.schoolYear(learner)||12));
  const [first,...others]=available('aprendizagem')?targets.map(track).filter(Boolean):[];
- const content=first&&first+(others.length?'<h3 class="jp-upcoming">Outros estudos sugeridos</h3>'+others.join(''):'');
+ const suggestions=others.length?`<h2 class="jp-upcoming">Outros estudos sugeridos</h2><div class="jp-options-grid">${others.join('')}</div>`:'';
  panel.innerHTML=`
  <div class="jp-grid">
   <div class="jp-main surface-card">
-   ${content||`<h2>${A.schoolYear(learner)?'Escolha um conteúdo':'Qual é seu ano escolar?'}</h2><p>Use seu ano para encontrar atividades do acervo.</p>${available('aprendizagem')?button('grade','Escolher em Estudos',true):''}`}
+   ${first||`<h2>${A.schoolYear(learner)?'Escolha um conteúdo':'Qual é seu ano escolar?'}</h2><p>Use seu ano para encontrar atividades do acervo.</p>${available('aprendizagem')?button('grade','Escolher em Estudos',true):''}`}
    ${chosen.length?'<p>Algumas matérias escolhidas ainda não têm atividades para este ano.</p>':''}
    <small>Esta trilha é para praticar. A aprovação escolar depende da escola.</small>
   </div>
@@ -225,7 +225,8 @@ function drawPlan(){
    ${links.map(({page,title,reason})=>`<button type="button" data-go="${page}">${icon(({apoio:'support',rotina:'routine',oportunidades:'opportunities'})[page])}<span><strong>${title}</strong><small>${reason}</small></span></button>`).join('')}
    </section>
   </div>
- </div>`;
+ </div>
+ ${suggestions}`;
 }
 function restore(plan){
  const index=learner.planHistory.indexOf(plan);
