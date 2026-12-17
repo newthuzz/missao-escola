@@ -102,3 +102,36 @@ body.journey-light #map-art {background-image:none}
 .jp-recent {margin:1rem 0;padding-top:.8rem;border-top:1px solid var(--line)}
 @media(max-width:1050px){#home-journey-details .home-metrics {grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){#home-journey-details .home-metrics {grid-template-columns:1fr}}
+#stellar-map {scroll-margin-top:6rem;margin-top:1.4rem;padding:clamp(1rem,2.5vw,2rem);border:1px solid var(--line);border-radius:1.35rem;color:var(--ink);background:var(--panel);overflow-wrap:anywhere}
+#stellar-map header,.star-tools,.star-actions {display:flex;gap:.8rem;flex-wrap:wrap;align-items:center}
+#stellar-map header {justify-content:space-between}
+#stellar-map h2,#stellar-map h3 {color:var(--ink);margin:.3rem 0;line-height:1.3}
+#stellar-map p,#stellar-map footer {margin:.5rem 0;color:var(--muted);line-height:1.5}
+#stellar-map footer {font-size:.88rem;margin:1rem 0 0}
+.star-tools label {display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;color:var(--muted)}
+.star-tools select {width:auto;max-width:100%;font-size:1rem}
+#stellar-map button {min-height:44px;white-space:normal;justify-content:center}
+.star-routes {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.5rem;margin:1rem 0;padding:1rem;border-radius:1rem;background:radial-gradient(ellipse at 70% 0,#274877,transparent 70%),#10223c}
+.star-routes button {position:relative;display:flex;flex-direction:column;align-items:center;gap:.9rem;background:none;color:#e2ebff;border:1px solid transparent;border-radius:.9rem;padding:1rem .3rem;font-size:.93rem;font-weight:600;min-width:0}
+.star-routes button:hover,.star-routes button[aria-pressed=true] {background:#ffffff13;border-color:#78dbc1;color:#aff8df}
+.star-routes button:focus-visible {outline:3px solid #ffdc8a}
+.star-orb {position:relative;display:block;width:3rem;height:3rem;flex:none;border-radius:50%;background:radial-gradient(circle at 29% 22%,#ffffff91,transparent 34%),linear-gradient(155deg,transparent 40%,#ffffff33 41% 48%,transparent 49% 60%,#11284424 61%),var(--planet,#53d6b5);box-shadow:inset -7px -6px 0 #10265047,0 0 24px #8fffee30}
+.star-routes button:nth-child(2){--planet:#eab16b}
+.star-routes button:nth-child(3){--planet:#7bb5fc}
+.star-routes button:nth-child(4){--planet:#ac9bf2}
+.star-routes button:nth-child(5){--planet:#fd9189}
+.star-routes button:nth-child(6){--planet:#ffd570}
+.star-routes button:nth-child(odd) .star-orb:after {content:'';position:absolute;inset:35% -24%;border:2px solid #fcf5de;border-top-color:transparent;border-radius:50%;transform:rotate(-24deg)}
+.star-list {grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));padding:0;background:none}
+.star-list button,.star-list button:is(:hover,[aria-pressed=true]) {background:var(--panel-2);color:var(--ink);border-color:var(--line);padding:.7rem}
+.star-list button[aria-pressed=true] {color:var(--brand);border-color:var(--brand);background:var(--brand-soft)}
+.star-list .star-orb {display:none}
+.star-actions {margin-top:1rem}
+#star-detail {padding:.3rem 0 1rem;border-bottom:1px solid var(--line)}
+@media(max-width:1150px){.star-routes:not(.star-list){grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:540px){.star-routes:not(.star-list){grid-template-columns:repeat(2,minmax(0,1fr));padding:.5rem}.star-actions button{width:100%}.star-tools label{justify-content:space-between;width:100%}}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.journey-light) #star-detail,body:not(.journey-light) #page-conquistas.active .badge-item.earned {animation:star-arrive .28s ease-out}
+ body[data-quality=high] [aria-pressed=true] .star-orb {animation:star-arrive .48s ease-out;box-shadow:inset -7px -6px 0 #10265047,0 0 30px var(--planet,#53d6b5)}
+}
+@keyframes star-arrive {from{opacity:.6;transform:translateY(5px)}to{opacity:1;transform:none}}

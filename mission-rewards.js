@@ -427,7 +427,28 @@ window.addEventListener('missao-rewards-tab',event=>{
   void refresh().catch(report);
  }
 });
+let projectVersion=0;
+async function showSchoolProject(){
+ const ticket=++projectVersion,user=getAccountUser();
+ const note=document.getElementById('stellar-project');
+ note.textContent='';
+ if(state.page!=='conquistas')return;
+ const criteria='Conclua um projeto do Missão Rewards com confirmação da escola.';
+ if(!user){note.textContent=criteria+' Entre para consultar seus projetos.';return;}
+ note.textContent='Consultando projetos…';
+ const current=()=>ticket===projectVersion&&user===getAccountUser();
+ try{
+  const data=await call('state',{},'real');
+  if(!current())return;
+  const projects=data.campaigns.filter(item=>item.kind==='project'&&item.completed_at);
+  note.textContent=projects.length?'✓ Conclusão confirmada pela escola · '+projects.map(item=>item.title).join(', '):criteria;
+ }catch{
+  if(current())note.textContent=criteria+' A consulta está indisponível no momento.';
+ }
+}
+void showSchoolProject();
 window.addEventListener('missao-navigation',event=>{
+ void showSchoolProject();
  const next=event.detail;
  if(next==='recompensas'){
   void load();
@@ -442,6 +463,7 @@ window.addEventListener('missao-account-change',()=>{
  const next=getAccountUser();
  if(next===owner)return;
  owner=next;
+ void showSchoolProject();
  studioRequest++;
  studioReady=false;
  studioChanged=false;

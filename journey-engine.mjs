@@ -97,5 +97,6 @@ export function prepare(A,s,p,date,target){
  const capacity=time/5+(p.styles.includes('practice')?1:0);
  const plan=A.makePlan(working,u.subject,date,'auto',u.id,{gradual:target.review||p.styles.includes('simple'),capacity});
  if(!plan)return null;
+ if(target.review)plan.recovery=true;
  return {plan,presentations:working.presentations};
 }

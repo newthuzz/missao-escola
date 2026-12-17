@@ -43,6 +43,7 @@
  function load(raw){
   const s=blank();if(!raw||![1,2].includes(raw.version))return s;
   s.preferences=preferences(raw.preferences);
+  if(Array.isArray(raw.milestones))s.milestones=['goal','review','return','recovery','growth'].filter(k=>raw.milestones.includes(k));
   s.presentations=Array.isArray(raw.presentations)?raw.presentations.filter(p=>p&&validDate(p.date)&&Array.isArray(p.ids)).slice(-100).map(p=>({date:p.date,ids:p.ids.filter(id=>questionMap.has(id))})):[];
   s.profile=profileInput(raw.profile);s.selectedGrade=s.profile?.grade||(validYear(raw.selectedGrade)?raw.selectedGrade:null);s.selectedSubject=subjectMap.has(raw.selectedSubject)&&(!schoolYear(s)||subjectMap.get(raw.selectedSubject).minGrade<=schoolYear(s))?raw.selectedSubject:'';s.planHistory=Array.isArray(raw.planHistory)?raw.planHistory.slice(-30).map(p=>load({version:2,selectedGrade:p?.grade,plan:p}).plan).filter(Boolean):[];s.introDismissed=Boolean(raw.introDismissed);
   const seen=new Set();
@@ -55,6 +56,7 @@
   }
   const p=raw.plan;
   if(p&&validDate(p.date)&&subjectMap.has(p.subject)&&questionMap.get(p.exampleId)?.subject===p.subject&&Array.isArray(p.questionIds)&&p.questionIds.length>0&&p.questionIds.length<=3&&p.questionIds.every(id=>questionMap.get(id)?.subject===p.subject)&&levels.includes(p.level))s.plan={date:p.date,subject:p.subject,level:p.level,exampleId:p.exampleId,questionIds:[...new Set(p.questionIds)],started:!!p.started,reviewed:!!p.reviewed,answeredIds:Array.isArray(p.answeredIds)?[...new Set(p.answeredIds.filter(id=>p.questionIds.includes(id)))]:[],finished:!!p.finished,unitId:questionMap.get(p.exampleId)?.unitId||null,estimatedMinutes:[4,5,6,8].includes(p.estimatedMinutes)?p.estimatedMinutes:planMinutes(s,p.questionIds.length),limited:!!p.limited,notice:typeof p.notice==='string'?p.notice.slice(0,300):'',...(p.explicitFoundation?{explicitFoundation:true}:{})};
+  if(s.plan&&p.recovery===true)s.plan.recovery=true;
   if(s.plan&&p.finished&&validDate(p.finishedOn))s.plan.finishedOn=p.finishedOn;
   if(s.plan){s.plan.grade=validYear(p.grade)?p.grade:schoolYear(s);s.plan.currentQuestionId=s.plan.questionIds.includes(p.currentQuestionId)?p.currentQuestionId:null;s.plan.attempts={};s.plan.hintedIds=Array.isArray(p.hintedIds)?p.hintedIds.filter(id=>s.plan.questionIds.includes(id)):[];s.plan.legacyXP=!!p.legacyXP||!Number.isFinite(p.earnedXP);s.plan.earnedXP=Number.isFinite(p.earnedXP)?Math.max(0,p.earnedXP):0;for(const id of s.plan.questionIds){const a=p.attempts?.[id],q=questionMap.get(id);if(a&&Number.isInteger(a.firstAnswer)&&a.firstAnswer>=0&&a.firstAnswer<q.answers.length)s.plan.attempts[id]={firstAnswer:a.firstAnswer,helped:!!a.helped,wrongChoices:Array.isArray(a.wrongChoices)?[...new Set(a.wrongChoices.filter(n=>Number.isInteger(n)&&n>=0&&n<q.answers.length&&n!==q.correct))]:[],confidence:['guess','unsure','sure'].includes(a.confidence)?a.confidence:null};} }
   if(s.plan&&!s.plan.explicitFoundation&&s.profile&&questionMap.get(s.plan.exampleId)?.band!==band(s.profile.grade))s.plan=null;
@@ -147,8 +149,26 @@
   const plan={currentQuestionId:null,grade:schoolYear(s),attempts:{},hintedIds:[],earnedXP:0,date:today,subject,unitId:chosen,level:first.level,exampleId:first.id,questionIds:practice.map(q=>q.id),started:false,reviewed:false,answeredIds:[],finished:false,limited,notice,estimatedMinutes:planMinutes(s,practice.length)};
   s.presentations=[...(s.presentations||[]),{date:today,ids:[first.id,...plan.questionIds]}].slice(-100);return plan;
  }
+ // Private learning evidence only. No impact on scores or public rankings.
+ function milestones(s){
+  const earned=new Set(s.milestones||[]);
+  for(const p of [...s.planHistory,s.plan]){
+   if(!p?.finished||!p.questionIds.every(id=>p.answeredIds.includes(id)))continue;
+   earned.add('goal');
+   if(p.reviewed)earned.add('review');
+   if(p.recovery)earned.add('recovery');
+   if(p.finishedOn>p.date)earned.add('return');
+  }
+  const missed=new Map();
+  for(const o of s.observations){
+   const key=canonical(o.questionId);
+   if(!o.correct)missed.set(key,o.date);
+   else if(!o.helped&&missed.get(key)<o.date){earned.add('growth');break;}
+  }
+  return [...earned];
+ }
  function repeatPlan(s){if(!s.plan)return null;return {...s.plan,legacyXP:false,currentQuestionId:null,attempts:{},hintedIds:[],earnedXP:0,started:false,reviewed:false,answeredIds:[],finished:false};}
- function archivePlan(s){if(s.plan){s.planHistory=[...(s.planHistory||[]),JSON.parse(JSON.stringify(s.plan))].slice(-30);s.plan=null;}}
+ function archivePlan(s){if(s.plan){if(s.plan.finished)s.milestones=milestones(s);s.planHistory=[...(s.planHistory||[]),JSON.parse(JSON.stringify(s.plan))].slice(-30);s.plan=null;}}
  function setGrade(s,value){const grade=Number(value);if(!validYear(grade))return false;const before=schoolYear(s);if(before!==grade){const compatibleLegacy=before===null&&s.plan&&[s.plan.exampleId,...s.plan.questionIds].every(id=>questionMap.get(id)?.minGrade<=grade&&(s.plan.explicitFoundation||questionMap.get(id).band===band(grade)));if(compatibleLegacy)s.plan.grade=grade;else archivePlan(s);s.diagnostic=null;}s.selectedGrade=grade;if(s.profile)s.profile={...s.profile,grade,difficulties:s.profile.difficulties.filter(id=>subjectMap.get(id).minGrade<=grade)};if(!subjects(s).some(v=>v.id===s.selectedSubject))s.selectedSubject='';invalidate(s);return true;}
  function studyState(s,today){const grade=schoolYear(s),p=s.plan;const subject=p?.subject||s.selectedSubject||recommend(s,today)[0]?.id||'';const pending=p?.currentQuestionId&&!p.answeredIds.includes(p.currentQuestionId)?p.currentQuestionId:p?.questionIds.find(id=>!p.answeredIds.includes(id))||null;return {grade,subject,plan:p,status:!grade?'needs-grade':!p?'not-started':p.finished?'completed':p.started?'in-progress':'not-started',nextQuestionId:pending,step:p?.finished?'completed':!p?.reviewed?'example':pending?'practice':'completed'};}
  function sessionSummary(s,plan,today){const ids=plan.questionIds;const obs=Object.keys(plan.attempts||{}).length?Object.entries(plan.attempts).map(([id,a])=>({correct:a.firstAnswer===questionMap.get(id)?.correct,helped:a.helped})): (index(s).bySubject.get(plan.subject)||[]).filter(o=>o.date===plan.date&&ids.some(id=>canonical(id)===canonical(o.questionId)));const dates=ids.map(id=>reviewInfo(s,questionMap.get(id),today).due).filter(Boolean).sort();return {independent:obs.filter(o=>o.correct&&!o.helped).length,support:obs.filter(o=>o.helped||!o.correct).length,nextReview:dates[0]||null};}
@@ -164,5 +184,5 @@
  function diagnosticAnswer(s,index,date){const d=s.diagnostic;if(!d||d.finished||!validDate(date))return false;const q=questionMap.get(d.questionIds[d.answers.length]);if(!q)return false;if(index!==null&&(!Number.isInteger(index)||index<0||index>=q.answers.length))return false;d.answers.push(index);if(index!==null)observe(s,q,index===q.correct,date,{source:'diagnostic'});d.finished=d.answers.length===d.questionIds.length;return true;}
  function diagnosticResult(s){const d=s.diagnostic;if(!d?.finished)return [];return d.questionIds.map((id,i)=>{const q=questionMap.get(id),answer=d.answers[i];return {subject:q.subject,questionId:id,skipped:answer===null,correct:answer===q.correct};});}
  function minutes(s){if(s.preferences?.minutes)return s.preferences.minutes;const age=s.profile?.age||13;return age<=10?5:age<=14?10:15;}
- return {schoolYear,setGrade,archivePlan,studyState,validDate,canonical,invalidate,preferences,setPreferences,repeatPlan,sessionSummary,blank,load,profileInput,subjects,eligible,model,predict,recommend,select,makePlan,observe,startDiagnostic,diagnosticAnswer,diagnosticResult,minutes,band,levels,unit,unitsFor,unitStats,learningPath,reviewInfo,question:id=>questionMap.get(id),subject:id=>subjectMap.get(id)};
+ return {milestones,schoolYear,setGrade,archivePlan,studyState,validDate,canonical,invalidate,preferences,setPreferences,repeatPlan,sessionSummary,blank,load,profileInput,subjects,eligible,model,predict,recommend,select,makePlan,observe,startDiagnostic,diagnosticAnswer,diagnosticResult,minutes,band,levels,unit,unitsFor,unitStats,learningPath,reviewInfo,question:id=>questionMap.get(id),subject:id=>subjectMap.get(id)};
 });

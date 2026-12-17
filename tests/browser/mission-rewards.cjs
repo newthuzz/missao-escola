@@ -193,6 +193,18 @@ const assets={'.js':'text/javascript','.mjs':'text/javascript','.css':'text/css'
   await student.locator('#mp-open-chest').click();
   await student.locator('#mp-chest-note').getByText(/5 MP creditados/).waitFor();
   assert.ok(await student.locator('#mp-open-chest').isDisabled());
+  await student.getByRole('button',{name:'Atualizar',exact:true}).waitFor();
+  await student.setViewportSize({width:1280,height:900});
+  await student.route('**/rpc/mission_rewards_action',route=>route.fulfill({json:{campaigns:[
+   {kind:'project',completed_at:'2026-10-01',title:'Feira de ciências'},
+   {kind:'project',completed_at:null,title:'Não confirmado'}
+  ]}}));
+  await student.evaluate(()=>navigate('conquistas'));
+  await student.locator('#rank-personal-tab').click();
+  const project=student.locator('#stellar-project');
+  await student.waitForFunction(()=>document.getElementById('stellar-project').textContent.includes('Feira de ciências'));
+  assert.ok(await project.isVisible(),await student.evaluate(()=>state.page));
+  assert.doesNotMatch(await project.innerText(),/Não confirmado/);
   console.log('PASS browser Mission Rewards: section navigation, partner guide, redemption routing, wallet, demo isolation, owner rules, responsiveness and keyboard.');
  }finally{
   await browser?.close();

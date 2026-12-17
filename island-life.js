@@ -10,8 +10,8 @@
   function update() {
     if (!card) return;
     const light = document.body.classList.contains('journey-light');
-    const compact = light || mobile.matches || navigator.hardwareConcurrency <= 4 ||
-      navigator.deviceMemory <= 4 || Boolean(connection?.saveData);
+    const quality=document.body.dataset.quality;
+    const compact=light||quality==='standard'||(quality!=='high'&&(mobile.matches||connection?.saveData));
     card.dataset.lifeDetail = compact ? 'compact' : 'full';
     card.dataset.lifeState = light || reduced.matches ? 'reduced' :
       document.hidden || !inView ? 'hidden' : 'running';

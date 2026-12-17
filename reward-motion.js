@@ -49,7 +49,7 @@ export function startRewardMotion(){
   for(const [node,entry]of scenes){
    if(!node.isConnected){const group=anchors.get(entry.anchor);group?.nodes.delete(node);if(group&&!group.nodes.size){intersection?.unobserve(entry.anchor);anchors.delete(entry.anchor);}scenes.delete(node);continue;}
    node.dataset.motionOverride=String(preference==='enabled');
-   const state=!motionAllowed(preference,reduced.matches)?preference==='paused'?'paused':'reduced':pageActive&&!document.hidden&&entry.visible&&(!modal||modal.contains(node))?'running':'paused';
+   const state=document.body.classList.contains("journey-light")?"reduced":!motionAllowed(preference,reduced.matches)?preference==='paused'?'paused':'reduced':pageActive&&!document.hidden&&entry.visible&&(!modal||modal.contains(node))?'running':'paused';
    if(node.dataset.motionState!==state)node.dataset.motionState=state;
    entry.running=state==='running'&&node.dataset.fullBody==='true';
    if(state==='reduced'){entry.machine.reset();entry.pending=null;paint(node,entry);}
@@ -105,6 +105,7 @@ export function startRewardMotion(){
  });
  document.addEventListener('focusin',event=>{if(event.target.matches?.('[data-avatar-interact]'))react(event.target,'LOOK_AROUND');});
  document.addEventListener('visibilitychange',schedule);
+ window.addEventListener('missao-light-mode',schedule);
  if(reduced.addEventListener)reduced.addEventListener('change',schedule);else reduced.addListener?.(schedule);
  window.addEventListener('storage',event=>{if(event.key==='missao-escola-avatar-motion'){readPreference();schedule();}});
  window.addEventListener('pagehide',()=>{advance();pageActive=false;sync();});

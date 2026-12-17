@@ -1,3 +1,4 @@
+import {drawMap,clearMap,graphics} from './stellar-map.js';
 import {getAccountUser,getAccountToken,initialAccountReady} from './account.js';
 import {request} from './cloud-api.mjs';
 import {preferences,needs,styles,rhythm,recommendations,itinerary,progressOf,prepare} from './journey-engine.mjs';
@@ -32,11 +33,7 @@ changes?.addEventListener('message',()=>{
 });
 const personalized=()=>prefs.minutes||prefs.sessions||prefs.subjects.length||prefs.needs.length||prefs.styles.length;
 function update(){
- const light=current()&&prefs.needs.includes('internet');
- if(document.body.classList.contains('journey-light')!==light){
-  document.body.classList.toggle('journey-light',light);
-  window.dispatchEvent(new CustomEvent('missao-light-mode',{detail:light}));
- }
+ graphics(current()&&prefs.needs.includes('internet'));
  invite.hidden=!current()||status!=='ready'||!!revision;
  invite.innerHTML=invite.hidden?'':`<div>${icon('journey')}<div><h2>Vamos conhecer sua jornada</h2><p>Escolha seu ritmo e receba sugestões de estudo e apoio. É opcional.</p></div></div>
   <div>${button('edit','Personalizar',true)}${button('skip','Agora não')}</div>`;
@@ -44,6 +41,7 @@ function update(){
  else panel.replaceChildren();
 }
 function clear(){
+ clearMap();
  ++epoch;owner=undefined;revision=0;prefs=clean();status='loading';saving=false;targets=[];
  if(modal.open)modal.close();
  modal.replaceChildren();update();
@@ -196,6 +194,7 @@ function drawPlan(){
  const week=R.weekStart(today),{minutes,sessions}=rhythm(prefs);
  const result=itinerary(A,learner,prefs,today,week);
  targets=result.targets;
+ drawMap(panel,targets,start,restore);
  const links=recommendations(prefs,available);
  const time=minutes||A.minutes(learner);
  const cadence=sessions?`${sessions} × ${time} min · ${sessions*time} min por semana`:`Até ${time} min por estudo`;
@@ -222,11 +221,20 @@ function drawPlan(){
     ${status==='error'?'<p>Preferências indisponíveis. Você ainda pode estudar.</p>'+button('retry','Tentar novamente'):button('edit',personalized()?'Ajustar preferências':'Personalizar jornada')}
    </section>
    <section class="surface-card jp-links"><h2>Para você</h2>
-   ${prefs.needs.includes('internet')?'<p>Modo econômico ativo. Menos movimento e resumos para baixar.</p>':''}
+   ${prefs.needs.includes('internet')?'<p>Baixe os resumos para estudar sem internet.</p>':''}
    ${links.map(({page,title,reason})=>`<button type="button" data-go="${page}">${icon(({apoio:'support',rotina:'routine',oportunidades:'opportunities'})[page])}<span><strong>${title}</strong><small>${reason}</small></span></button>`).join('')}
    </section>
   </div>
  </div>`;
+}
+function restore(plan){
+ const index=learner.planHistory.indexOf(plan);
+ if(!current()||index<0||plan.grade!==A.schoolYear(learner))return;
+ if(learner.plan?.started&&!learner.plan.finished&&!confirm('Guardar a atividade atual e retomar este estudo?'))return;
+ learner.planHistory.splice(index,1);
+ A.archivePlan(learner);
+ learner.plan=plan;
+ startPersonalized(plan.subject);
 }
 function start(target){
  if(!target||!current())return;
@@ -280,6 +288,6 @@ window.addEventListener('missao-account-change',()=>{
 });
 window.addEventListener('missao-workspace-change',load);
 window.addEventListener('missao-account-ready',load);
-window.addEventListener('missao-navigation',()=>{if(state.page!=='jornada')panel.replaceChildren();});
+window.addEventListener('missao-navigation',()=>{if(state.page!=='jornada'){panel.replaceChildren();clearMap();}});
 window.addEventListener('online',()=>{if(status==='error')load();});
 initialAccountReady.then(load);
