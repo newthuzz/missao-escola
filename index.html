@@ -455,12 +455,47 @@ html[data-theme="light"] .social-beta-lettering{color:#97491f;opacity:.64}
         </section>
 
 <section class="page home-public-page" id="page-oportunidades" aria-labelledby="opportunities-title">
- <header class="page-intro"><span class="section-kicker">Missão Escola</span><h1 id="opportunities-title">Central de Oportunidades</h1><p>Encontre recursos gratuitos para aprender e caminhos de apoio para seguir na escola.</p></header>
- <div class="home-resource-grid">
-  <article class="surface-card home-resource"><h2>Pé-de-Meia</h2><p>Consulte o programa federal de incentivo à permanência de estudantes do ensino médio público. O MEC informa os critérios e a situação do benefício.</p><a class="outline-button" href="https://www.gov.br/mec/pt-br/assuntos/pe-de-meia" target="_blank" rel="noopener noreferrer">Consultar no portal do MEC</a></article>
-  <article class="surface-card home-resource"><h2>Portal da OBMEP</h2><p>Estude com videoaulas, exercícios resolvidos e materiais gratuitos de matemática, do Ensino Fundamental ao Médio.</p><a class="outline-button" href="https://portaldaobmep.impa.br/" target="_blank" rel="noopener noreferrer">Explorar materiais do IMPA</a></article>
-  <article class="surface-card home-resource"><h2>Busca Ativa Escolar</h2><p>Conheça a iniciativa que apoia redes de ensino na busca de estudantes que estão fora da escola. A secretaria de educação pode orientar você sobre a retomada.</p><a class="outline-button" href="https://selounicef.org.br/busca-ativa-escolar" target="_blank" rel="noopener noreferrer">Conhecer a iniciativa do UNICEF</a></article>
-  <article class="surface-card home-resource"><h2>Apoio da sua escola</h2><p>Converse com sua escola sobre reforço, transporte, alimentação ou outros apoios disponíveis na sua rede.</p><button type="button" class="outline-button" data-go="apoio">Abrir Rede de Apoio</button></article>
+ <header class="op-hero">
+  <div>
+   <h1 id="opportunities-title">Central de Oportunidades</h1>
+   <p>Materiais gratuitos e apoio para seguir estudando.</p>
+  </div>
+  <div class="op-art" aria-hidden="true">
+   <svg viewBox="0 0 340 160" fill="none">
+    <path d="M0 122C78 126 105 67 65 70S78 148 151 86S226 56 283 32" stroke="currentColor" stroke-width="2.4" stroke-dasharray="5 8" stroke-linecap="round"/>
+    <path d="M265 30L319 11 302 57 287 39 273 49 277 35Z" fill="#8aebbd" stroke="#157558" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M273 49L277 35 318 12 287 39Z" fill="#fff" stroke="#157558" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M93 16Q94 29 106 30Q94 31 93 44Q92 31 80 30Q92 29 93 16M276 95Q277 109 289 110Q277 111 276 125Q275 111 263 110Q275 109 276 95" fill="#ffc654"/>
+    <circle cx="53" cy="46" r="5" fill="#46c498"/><circle cx="310" cy="86" r="4" fill="#48d6a7"/>
+   </svg>
+   <img src="./assets/mascot/mascot-celebrating.webp" alt="" width="384" height="408" decoding="async" loading="lazy">
+  </div>
+ </header>
+ <div class="op-grid">
+  <article class="op-card op-money">
+   <img src="./assets/opportunities/incentivo.svg" width="120" height="110" alt="" loading="lazy">
+   <div class="op-heading"><span>Incentivo financeiro</span><h2>Pé-de-Meia</h2></div>
+   <p>Faz o ensino médio público? Veja os critérios e consulte seu benefício.</p>
+   <a class="op-action" href="https://www.gov.br/mec/pt-br/assuntos/pe-de-meia" target="_blank" rel="noopener noreferrer" aria-label="Consultar no MEC sobre o Pé-de-Meia (abre em nova aba)">Consultar no MEC<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6H18V18"/></svg></a>
+  </article>
+  <article class="op-card op-study">
+   <img src="./assets/opportunities/matematica.svg" width="120" height="110" alt="" loading="lazy">
+   <div class="op-heading"><span>Matemática gratuita</span><h2>Portal da OBMEP</h2></div>
+   <p>Estude com videoaulas e exercícios resolvidos do ensino fundamental ao médio.</p>
+   <a class="op-action" href="https://portaldaobmep.impa.br/" target="_blank" rel="noopener noreferrer" aria-label="Ver materiais do IMPA no Portal da OBMEP (abre em nova aba)">Ver materiais do IMPA<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6H18V18"/></svg></a>
+  </article>
+  <article class="op-card op-school">
+   <img src="./assets/opportunities/escola.svg" width="120" height="110" alt="" loading="lazy">
+   <div class="op-heading"><span>Volta à escola</span><h2>Busca Ativa Escolar</h2></div>
+   <p>Está fora da escola? A Secretaria de Educação pode orientar sua volta.</p>
+   <a class="op-action" href="https://selounicef.org.br/busca-ativa-escolar" target="_blank" rel="noopener noreferrer" aria-label="Ver projeto do UNICEF, Busca Ativa Escolar (abre em nova aba)">Ver projeto do UNICEF<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6H18V18"/></svg></a>
+  </article>
+  <article class="op-card op-help">
+   <img src="./assets/opportunities/apoio.svg" width="120" height="110" alt="" loading="lazy">
+   <div class="op-heading"><span>Dia a dia</span><h2>Apoio da sua escola</h2></div>
+   <p>Peça orientação sobre reforço, transporte ou alimentação escolar.</p>
+   <button type="button" class="op-action" data-go="apoio">Abrir Rede de Apoio<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5l7 7-7 7"/></svg></button>
+  </article>
  </div>
 </section>
 

@@ -47,6 +47,23 @@ const root=path.resolve(__dirname,'../../dist');
   assert.equal(await page.evaluate(()=>JSON.stringify({local:{...localStorage},session:{...sessionStorage}})),before);
   await checkin.getByRole('button',{name:'Abrir Central de Oportunidades'}).click();
   assert.equal(await page.locator('#page-oportunidades a[href^="https://"]').count(),3);
+  const cards=page.locator('#page-oportunidades article');
+  assert.equal(await cards.count(),4);
+  for(const width of [1440,1051,320,390]){
+   await page.setViewportSize({width,height:844});
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+   for(const card of await cards.all()){
+    const clickable=await card.evaluate(el=>{
+     el.scrollIntoView({block:'center',behavior:'instant'});
+     const rect=el.querySelector('img').getBoundingClientRect();
+     return document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2)?.closest('a,button')===el.querySelector('a,button');
+    });
+    assert.ok(clickable,'Illustration should activate the card at '+width+'px');
+   }
+  }
+  await cards.last().click({position:{x:32,y:32}});
+  await checkin.waitFor();
+  await page.setViewportSize({width:1440,height:1000});
   await openHome();
   assert.equal(await checkin.locator('[aria-pressed="true"]').count(),0);
   await openSupport();

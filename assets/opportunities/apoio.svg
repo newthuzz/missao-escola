@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 110">
+ <defs>
+  <linearGradient id="chat" x2=".6" y2="1"><stop stop-color="#b6a2ff"/><stop offset="1" stop-color="#8661df"/></linearGradient>
+ </defs>
+ <ellipse cx="60" cy="96" rx="43" ry="5" fill="#5c4392" opacity=".14"/>
+ <g stroke="#493879" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M38 13H59Q86 13 86 40Q86 67 59 67H42L21 79 24 63Q10 55 10 40Q10 13 38 13Z" fill="url(#chat)"/>
+  <path d="M20 33Q23 23 34 21" fill="none" stroke="#e9dfff"/>
+  <path d="M29 41h1m11 0h1m11 0h1" stroke="#fff" stroke-width="6"/>
+  <path d="M74 41H81Q109 41 109 65Q109 79 97 85L101 96 82 89H74Q49 89 49 65Q49 41 74 41Z" fill="#fffaff"/>
+  <path d="M79 79L65 66C56 55 71 46 79 57C87 46 102 55 93 66Z" stroke="#a73e63" fill="#ff7d9b"/>
+ </g>
+ <path fill="#8d6fe4" d="M99 9Q100 18 108 19Q100 20 99 29Q98 20 90 19Q98 18 99 9M21 80L23 86 29 88 23 90 21 96 19 90 13 88 19 86Z"/>
+</svg>
