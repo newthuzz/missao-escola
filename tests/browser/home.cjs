@@ -36,8 +36,9 @@ const root=path.resolve(__dirname,'../../dist');
   assert.ok(await page.locator('#map-art').isVisible());
   await openHome();
   await openSupport();
-  assert.equal(await checkin.locator('[data-home-checkin]:visible').count(),4);
-  await checkin.locator('summary').click();
+  assert.equal(await checkin.locator('[data-home-checkin]:visible').count(),6);
+  assert.equal(await checkin.locator('summary').count(),0);
+  assert.equal(await page.locator('#pedagogy-support [data-peda-action="new-request"]').count(),0);
   const before=await page.evaluate(()=>JSON.stringify({local:{...localStorage},session:{...sessionStorage}}));
   for(const choice of await checkin.locator('[data-home-checkin]').all()){
    await choice.click();
@@ -143,7 +144,7 @@ const root=path.resolve(__dirname,'../../dist');
   await page.evaluate(()=>document.documentElement.style.fontSize='200%');
   for(const route of ['inicio','apoio']){
    await page.evaluate(route=>navigate(route),route);
-   if(route==='apoio')await checkin.locator('summary').click();
+   if(route==='apoio')await checkin.locator('[data-home-checkin=frequencia]').click();
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),route+' overflow at 200%');
   }
   await page.setViewportSize({width:390,height:844});

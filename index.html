@@ -430,30 +430,37 @@ html[data-theme="light"] .social-beta-lettering{color:#97491f;opacity:.64}
   <div id="reward-studio-content"><div class="reward-grid" id="reward-grid"></div><div class="surface-card collection"><div><h2>Seu viajante</h2><p>Escolha um avatar da sua coleção.</p></div><div id="avatar-choices"></div></div><div class="tip-banner"></div></div></div>
 </section>
         <section class="page" id="page-apoio" aria-labelledby="support-title">
-          <div class="page-intro"><span class="section-kicker">ACOLHIMENTO</span><h1 id="support-title">Rede de Apoio</h1><p>Pedir ajuda também é um passo importante. Você decide o que quer compartilhar.</p></div>
-          <section id="home-checkin" aria-labelledby="home-checkin-title">
- <h2 id="home-checkin-title">Como está sua jornada escolar?</h2>
- <p class="home-checkin-note">Opcional. Sua escolha não é salva.</p>
- <div class="home-checkin-options" role="group" aria-labelledby="home-checkin-title">
-  <button type="button" class="outline-button" data-home-checkin="acompanho" aria-pressed="false"><svg class="home-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#home-icon-smile"/></svg><span>Estou bem</span></button>
-  <button type="button" class="outline-button" data-home-checkin="materias" aria-pressed="false"><svg class="home-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#nav-icon-study"/></svg><span>Tenho dificuldades</span></button>
-  <button type="button" class="outline-button" data-home-checkin="tempo" aria-pressed="false"><svg class="home-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#home-icon-time"/></svg><span>Estou sem tempo</span></button>
-  <button type="button" class="outline-button" data-home-checkin="professor" aria-pressed="false"><svg class="home-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#nav-icon-support"/></svg><span>Preciso de ajuda</span></button>
- </div>
- <details id="home-checkin-more">
-  <summary>Mais opções</summary>
-  <div class="home-checkin-options">
-   <button type="button" class="outline-button" data-home-checkin="frequencia" aria-pressed="false"><svg class="home-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#nav-icon-school"/></svg><span>Ir à escola está difícil</span></button>
-   <button type="button" class="outline-button" data-home-checkin="oportunidades" aria-pressed="false"><svg class="home-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#nav-icon-opportunities"/></svg><span>Busco oportunidades</span></button>
-  </div>
- </details>
- <div class="home-checkin-result" id="home-checkin-result" hidden>
-  <p id="home-checkin-guidance" role="status"></p><div id="home-checkin-links" class="home-actions"></div>
- </div>
-</section>
-          <div class="support-quick"><article><span>♡</span><strong>Estou com dificuldade em um conteúdo</strong><p>Vamos dividir o estudo em passos menores.</p><button class="outline-button" data-start-personalized>Encontrar um próximo passo →</button></article><article><span>◷</span><strong>Preciso organizar meu ritmo</strong><p>Um plano curto já pode ajudar a retomar.</p><button class="outline-button" data-go="perfil">Ajustar meu perfil →</button></article></div><div class="support-grid"><div class="support-form surface-card"><h2>Como buscar ajuda</h2><p>O atendimento pela plataforma depende da participação da sua escola. Confira a disponibilidade na seção de apoio pedagógico.</p><p>Converse diretamente com um professor, a coordenação ou um adulto de confiança. Conte qual dificuldade está enfrentando e combine um próximo passo.</p><button class="primary-button" data-go="aprendizagem">Voltar ao meu estudo →</button></div><div class="support-steps surface-card"><div class="support-quote">“Você não precisa resolver tudo sozinho.”</div><div class="support-step"><span>01</span><div><strong>Converse com alguém da escola</strong><small>Professor, coordenação ou orientação.</small></div></div><div class="support-step"><span>02</span><div><strong>Combine um próximo passo</strong><small>Uma ação pequena para esta semana.</small></div></div><div class="support-step"><span>03</span><div><strong>Retome no seu ritmo</strong><small>Uma dificuldade não define sua capacidade.</small></div></div><div class="support-warning">Se precisar de ajuda imediata, procure diretamente um adulto de confiança ou a equipe da escola. Este protótipo não é um serviço de emergência.</div></div></div>
+          <header class="support-welcome">
+            <div>
+              <span class="section-kicker"><svg class="home-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#nav-icon-support"/></svg> ACOLHIMENTO</span>
+              <h1 id="support-title">Rede de Apoio</h1>
+              <p>Encontre uma orientação ou converse com a sua escola. Você decide o que compartilhar.</p>
+            </div>
+            <img src="assets/mascot/banner-apoio.webp" alt="" width="640" height="427" decoding="async" loading="lazy">
+          </header>
+          <div class="support-layout">
+            <section id="home-checkin" aria-labelledby="home-checkin-title">
+              <h2 id="home-checkin-title">Como você está hoje?</h2>
+              <p class="home-checkin-note"><svg class="home-icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg>Opcional. Sua escolha não é salva nem enviada à escola.</p>
+              <div class="home-checkin-options" role="group" aria-labelledby="home-checkin-title">
+                <button type="button" class="outline-button" data-home-checkin="acompanho" aria-pressed="false"><svg class="home-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#home-icon-smile"/></svg><span>Estou bem</span></button>
+                <button type="button" class="outline-button" data-home-checkin="materias" aria-pressed="false"><svg class="home-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#nav-icon-study"/></svg><span>Tenho dificuldades</span></button>
+                <button type="button" class="outline-button" data-home-checkin="tempo" aria-pressed="false"><svg class="home-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#home-icon-time"/></svg><span>Estou sem tempo</span></button>
+                <button type="button" class="outline-button" data-home-checkin="professor" aria-pressed="false"><svg class="home-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#nav-icon-support"/></svg><span>Preciso de ajuda</span></button>
+                <button type="button" class="outline-button" data-home-checkin="frequencia" aria-pressed="false"><svg class="home-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#nav-icon-school"/></svg><span>Ir à escola está difícil</span></button>
+                <button type="button" class="outline-button" data-home-checkin="oportunidades" aria-pressed="false"><svg class="home-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#nav-icon-opportunities"/></svg><span>Busco oportunidades</span></button>
+              </div>
+              <div class="home-checkin-result" id="home-checkin-result" hidden>
+                <p id="home-checkin-guidance" role="status"></p>
+                <div id="home-checkin-links" class="home-actions"></div>
+              </div>
+            </section>
+          </div>
+          <aside class="support-urgent">
+            <svg class="home-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 3 6v6c0 5 6 9 9 10 3-1 9-5 9-10V6Z"/><path d="M12 8v5m0 3v.1"/></svg>
+            <p><strong>Precisa de ajuda agora?</strong> Procure um adulto de confiança ou a equipe da escola. Este canal não atende emergências.</p>
+          </aside>
         </section>
-
 <section class="page home-public-page" id="page-oportunidades" aria-labelledby="opportunities-title">
  <header class="op-hero">
   <div>

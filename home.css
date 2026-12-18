@@ -129,26 +129,6 @@ html[data-theme] .mobile-nav button.active { background:var(--brand-soft); color
 .home-impact-evidence {
  padding:clamp(1rem,2.2vw,1.6rem); border:1px solid var(--line); border-radius:1.15rem; background:var(--panel);
 }
-#home-checkin {
- margin:.8rem 0; padding:.85rem .9rem; border:1px solid var(--line); border-radius:.85rem; background:var(--panel);
-}
-#home-checkin h2 { margin:0; color:var(--ink); font-size:1.1rem; line-height:1.3; }
-.home-checkin-note { margin:.2rem 0 .65rem; color:var(--muted); font-size:.8rem; }
-.home-checkin-options {
- display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,max(7rem,40%)),1fr)); gap:.4rem;
-}
-.home-checkin-options .outline-button { justify-content:flex-start; text-align:left; gap:.4rem; padding:.45rem .6rem; }
-.home-checkin-options .outline-button span { min-width:0; }
-.home-checkin-options [aria-pressed="true"] {
- background:var(--brand-soft); border-color:var(--brand); color:var(--ink); box-shadow:inset 0 -2px var(--brand);
-}
-.home-checkin-result {
- margin-top:.85rem; padding:.85rem; border:1px solid var(--line); border-radius:.8rem; background:var(--panel-2);
-}
-#home-checkin-more summary { display:list-item; width:fit-content; min-height:44px; padding:.6rem .25rem; cursor:pointer; color:var(--brand); font-size:.85rem; }
-#home-checkin-more:not([open]) { margin-bottom:-.35rem; }
-.home-checkin-result[hidden] { display:none; }
-.home-checkin-result p { margin:0 0 .65rem; color:var(--ink); }
 .home-actions { display:flex; flex-wrap:wrap; align-items:stretch; gap:.55rem; }
 
 .home-public-page { max-width:1120px; margin-inline:auto; }
@@ -273,10 +253,157 @@ html[data-theme="dark"] .op-card {--label:color-mix(in srgb,var(--tone) 57%,whit
  .op-card {grid-template-columns:minmax(0,1fr)}
 }
 @media(min-width:761px) {
- body[data-screen="oportunidades"] .sidebar {max-width:44vw}
- body[data-screen="oportunidades"] .profile-dock {max-width:calc(44vw - 2rem)}
- body[data-screen="oportunidades"] #tutor-launcher {right:6px;width:46px;height:46px;min-height:0;padding:4px;border-radius:50%;justify-content:center}
- body[data-screen="oportunidades"] #tutor-launcher>span:first-child {width:32px;height:36px}
- body[data-screen="oportunidades"] #tutor-launcher>span:nth-child(2) {display:none}
- #page-oportunidades,body[data-screen="oportunidades"] .app-footer {padding-right:clamp(0px,calc(760px - 50vw),40px)}
+ body:is([data-screen="oportunidades"],[data-screen="apoio"]) .sidebar {max-width:44vw}
+ body:is([data-screen="oportunidades"],[data-screen="apoio"]) .profile-dock {max-width:calc(44vw - 2rem)}
+ body:is([data-screen="oportunidades"],[data-screen="apoio"]) #tutor-launcher {right:6px;width:46px;height:46px;min-height:0;padding:4px;border-radius:50%;justify-content:center}
+ body:is([data-screen="oportunidades"],[data-screen="apoio"]) #tutor-launcher>span:first-child {width:32px;height:36px}
+ body:is([data-screen="oportunidades"],[data-screen="apoio"]) #tutor-launcher>span:nth-child(2) {display:none}
+ #page-oportunidades,#page-apoio,body:is([data-screen="oportunidades"],[data-screen="apoio"]) .app-footer {padding-right:clamp(0px,calc(760px - 50vw),40px)}
+}
+
+/* Rede de Apoio */
+#page-apoio {
+ container: apoio / inline-size; overflow-wrap:anywhere;
+ --support-gap:clamp(.8rem,1.7vw,1.3rem);
+ --support-pad:clamp(1rem,2vw,1.65rem);
+}
+.support-welcome {
+ display:flex; position:relative; isolation:isolate; overflow:hidden; align-items:center; justify-content:space-between;
+ padding:1rem clamp(1.1rem,3vw,2.25rem); gap:.75rem; border-radius:1.4rem; border:1px solid var(--line);
+ background:linear-gradient(108deg,var(--panel),var(--brand-soft));
+}
+.support-welcome::before {
+ content:""; position:absolute; z-index:-1; right:0; inset-block:0; width:40%;
+ background:radial-gradient(circle,var(--brand) 1px,transparent 1.35px) center/17px 17px;
+ mask-image:linear-gradient(90deg,transparent,black); opacity:.22;
+}
+.support-welcome::after {
+ content:""; position:absolute; z-index:-1; width:29%; aspect-ratio:1; right:3%; top:12%;
+ border-radius:50%; background:color-mix(in srgb,var(--brand) 11%,transparent);
+ box-shadow:0 0 0 1rem color-mix(in srgb,var(--brand) 5%,transparent);
+}
+.support-welcome .section-kicker {display:flex;align-items:center;gap:.45rem;margin:0;color:var(--brand)}
+.support-welcome h1 {font-size:clamp(1.85rem,4cqi,2.5rem);line-height:1.13;letter-spacing:-.035em;margin:.45rem 0;color:var(--ink)}
+.support-welcome p {max-width:49ch;margin:0;line-height:1.5;color:var(--muted);text-wrap:pretty}
+.support-welcome img {width:31%;max-width:15rem;height:auto;object-fit:contain;flex:none;margin-right:2%}
+.support-layout {display:grid;grid-template-columns:minmax(0,1fr);gap:var(--support-gap);align-items:start;margin-block:var(--support-gap)}
+#home-checkin,#pedagogy-support {
+ margin:0; padding:var(--support-pad); border:1px solid var(--line); border-radius:1.15rem;
+ background:var(--panel); min-width:0; box-shadow:0 6px 24px #123a2c06;
+}
+#home-checkin h2,#pedagogy-support-title {margin:0;font-size:1.25rem;line-height:1.3;letter-spacing:-.02em;color:var(--ink)}
+.home-checkin-note {display:flex;gap:.4rem;align-items:baseline;margin:.35rem 0 1rem;color:var(--muted);font-size:.875rem;line-height:1.45}
+.home-checkin-note svg {color:inherit;width:1rem;height:1rem;align-self:flex-start;margin-top:.1rem}
+.home-checkin-options {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem}
+#home-checkin .home-checkin-options button {
+ --tone:var(--brand);display:flex;justify-content:flex-start;align-items:center;gap:.8rem;padding:.8rem;
+ background:var(--panel);border:1px solid var(--line);border-radius:.9rem;box-shadow:none;
+ min-width:0;color:var(--ink);line-height:1.3;text-align:left;font-size:.94rem;font-weight:650;
+}
+#home-checkin button[data-home-checkin=materias] {--tone:#5575da}
+#home-checkin button[data-home-checkin=tempo] {--tone:#bd7217}
+#home-checkin button[data-home-checkin=professor] {--tone:#d25979}
+#home-checkin button[data-home-checkin=frequencia] {--tone:#895ac4}
+#home-checkin button[data-home-checkin=oportunidades] {--tone:#13858f}
+.home-checkin-options svg {
+ box-sizing:content-box; width:1.38rem;height:1.38rem;padding:.54rem;border-radius:.75rem;
+ color:var(--tone); background:color-mix(in srgb,var(--tone) 12%,var(--panel));
+}
+html[data-theme=dark] .home-checkin-options svg {color:color-mix(in srgb,var(--tone) 56%,white);background:color-mix(in srgb,var(--tone) 22%,var(--panel))}
+#home-checkin .home-checkin-options button:is(:hover,[aria-pressed=true]) {
+ border-color:var(--brand);background:var(--brand-soft);color:var(--ink);
+}
+#home-checkin .home-checkin-options [aria-pressed=true] svg {background:var(--brand);color:var(--panel)}
+.home-checkin-result {margin-top:1rem;padding:1rem;border-radius:1rem;background:var(--brand-soft);scroll-margin-block:6rem}
+.home-checkin-result[hidden] {display:none}
+.home-checkin-result p {margin:0 0 .75rem;color:var(--ink);line-height:1.5}
+#home-checkin-links button {white-space:normal;min-width:0;line-height:1.3;font-size:.9rem}
+#pedagogy-support {container: school / inline-size}
+#pedagogy-support-title {display:flex;align-items:center;gap:.55rem;scroll-margin-top:8rem}
+#pedagogy-support-title svg {width:1.4rem;height:1.4rem}
+#pedagogy-support[data-mode=entry]:has(.support-form) {display:flex;align-items:center;flex-wrap:wrap;gap:1rem}
+#pedagogy-support .support-form {padding:0;flex:1 1 22rem}
+#pedagogy-support .support-form p {margin:.45rem 0 0;color:var(--muted);font-size:.94rem;line-height:1.5;max-width:60ch}
+.support-actions {display:flex;align-items:center;flex-wrap:wrap;gap:.6rem}
+#pedagogy-support .support-actions button {min-width:0;flex:auto;font-size:.88rem;white-space:normal;padding:.65rem .9rem}
+#pedagogy-support .peda-notice {flex-basis:100%}
+#pedagogy-support .peda-notice:empty {display:none}
+#pedagogy-support .peda-view + .support-actions {margin-top:1rem;padding-top:1rem;border-top:1px solid var(--line)}
+#pedagogy-support .peda-connection {flex:1 1 14rem;margin:0}
+#pedagogy-support .peda-student-tabs {
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.25rem;background:var(--panel-2);padding:.3rem;
+ border-radius:.9rem;margin:1rem 0;border:1px solid var(--line);
+}
+#pedagogy-support .peda-student-tabs button {
+ display:flex;align-items:center;justify-content:center;gap:.35rem;padding:.55rem .25rem;min-width:0;
+ font-size:.86rem;line-height:1.3;white-space:normal;background:transparent;border:1px solid transparent;
+ color:var(--muted);box-shadow:none;border-radius:.65rem;
+}
+#pedagogy-support .peda-student-tabs button:hover {color:var(--ink);background:var(--panel)}
+#pedagogy-support .peda-student-tabs button[aria-pressed=true] {color:var(--ink);background:var(--panel);border-color:var(--brand)}
+#pedagogy-support .peda-student-tabs svg {width:1.2rem;height:1.2rem;flex:none;color:currentColor}
+#pedagogy-support .peda-student-tabs [aria-pressed=true] svg {color:var(--brand)}
+#pedagogy-support .peda-student-tabs b {position:absolute;top:-.48rem;left:75%;background:var(--brand);color:var(--panel);border-radius:.7rem;padding:.07rem .27rem;font-size:.72rem}
+#pedagogy-support .support-bell {position:relative;display:inline-flex}
+#pedagogy-support .peda-request-form,#pedagogy-support .peda-filters {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:1rem;margin:0}
+#pedagogy-support .peda-request-form .request-wide {grid-column:1/-1}
+#pedagogy-support .peda-view label {min-width:0;font-weight:600;line-height:1.4}
+#pedagogy-support .peda-view :is(input,select,textarea) {box-sizing:border-box;width:100%;font-weight:400;min-height:46px;font-size:1rem;padding:.65rem;background:var(--panel-2);text-overflow:ellipsis}
+#pedagogy-support .peda-request-form p {margin:0;line-height:1.5;font-size:.86rem;color:var(--muted)}
+#pedagogy-support .peda-request-form [data-directory-state] {border-radius:.7rem;padding:.7rem .9rem;color:var(--ink);background:var(--brand-soft)}
+#pedagogy-support .peda-request-form [data-directory-state]:empty {display:none}
+#pedagogy-support .peda-view h2 {font-size:1.18rem;margin:1.25rem 0 .85rem;scroll-margin-top:8rem}
+#pedagogy-support .peda-filters {margin-bottom:1rem;padding:.9rem}
+#pedagogy-support .peda-pagination:not(:has(button:enabled)) {display:none}
+#pedagogy-support .peda-filters button {grid-column:1/-1;justify-self:stretch}
+#pedagogy-support .peda-row {padding:1rem;gap:1rem;border-radius:1rem;background:var(--panel-2)}
+#pedagogy-support .peda-row>div {min-width:0}
+.support-urgent {display:flex;align-items:flex-start;gap:.65rem;color:var(--muted);padding:.25rem .5rem}
+.support-urgent p {margin:0;font-size:.9rem;line-height:1.5}
+.support-urgent strong {color:var(--ink)}
+.support-urgent svg {margin-top:.1rem}
+@container apoio (min-width:56rem) {
+ .support-layout:has([data-mode=student]) {grid-template-columns:minmax(0,1fr) minmax(18rem,32%)}
+ .support-layout:has([data-mode=student]) #home-checkin {grid-column:2;grid-row:1}
+ #pedagogy-support[data-mode=student] {grid-column:1;grid-row:1}
+ .support-layout:has([data-mode=student]) .home-checkin-options {grid-template-columns:1fr}
+ .support-layout:has([data-mode=student]) #home-checkin-links button {width:100%}
+}
+@container apoio (max-width:48rem) {
+ .home-checkin-options {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .support-actions {width:100%}
+ .support-welcome img {margin:0}
+}
+@container apoio (max-width:35rem) {
+ .support-welcome {display:grid;grid-template-columns:1fr 30%;padding:1rem;gap:.6rem .25rem}
+ .support-welcome>div {display:contents}
+ .support-welcome img {grid-column:2;grid-row:1/3;width:100%}
+ .support-welcome p {grid-column:1/-1;font-size:.9rem}
+ .support-welcome h1 {margin:0;font-size:clamp(1.38rem,6.6cqi,1.8rem)}
+ .support-welcome::after {top:0;width:38%;right:0}
+ .support-welcome .section-kicker {font-size:.7rem;letter-spacing:.06em}
+ #home-checkin,#pedagogy-support {padding:.85rem}
+ #home-checkin h2,#pedagogy-support-title {font-size:1.1rem}
+ .home-checkin-note {font-size:.82rem;margin-bottom:.75rem}
+ .home-checkin-options {gap:.5rem}
+ #home-checkin .home-checkin-options button {flex-direction:column;justify-content:center;text-align:center;gap:.4rem;padding:.65rem .25rem;font-size:.86rem}
+ .home-checkin-options svg {padding:.42rem;width:1.22rem;height:1.22rem}
+ #home-checkin-links button {width:100%}
+ .support-urgent {padding:0 .2rem}
+}
+@container apoio (max-width:17rem) {
+ .home-checkin-options,.support-welcome {grid-template-columns:minmax(0,1fr)}
+ .support-welcome img {display:none}
+}
+@container school (max-width:34rem) {
+ #pedagogy-support .peda-student-tabs button {flex-direction:column;font-size:.8rem}
+ #pedagogy-support .peda-request-form {grid-template-columns:minmax(0,1fr)}
+ #pedagogy-support .peda-request-form button {justify-self:stretch}
+ #pedagogy-support .peda-filters {grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+ #pedagogy-support .peda-row {flex-direction:column}
+}
+@container school (max-width:20rem) {
+ #pedagogy-support .peda-student-tabs {grid-template-columns:minmax(0,1fr)}
+ #pedagogy-support .peda-student-tabs button {flex-direction:row}
+ #pedagogy-support .peda-filters {grid-template-columns:minmax(0,1fr)}
 }

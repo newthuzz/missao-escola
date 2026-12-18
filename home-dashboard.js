@@ -131,9 +131,9 @@
 
  const guides = {
   acompanho: ['Que bom que você encontrou um ritmo. Veja o que está previsto para a semana ou retome seu plano.',
-   [['Abrir meu plano', {go:'aprendizagem'}], ['Ver rotina da semana', {go:'rotina'}]]],
+   [['Abrir meu plano', {go:'aprendizagem'}], ['Ver rotina da semana', {go:'rotina'}], ['Ajustar meu perfil', {go:'perfil'}]]],
   materias: ['Escolha um tema para revisar ou peça ajuda para entender o que ficou difícil.',
-   [['Ver conteúdos de recuperação', {homeStudy:'topics'}], ['Pedir ajuda pedagógica', {homeSupport:'overview'}]]],
+   [['Ver conteúdos de recuperação', {homeStudy:'topics'}], ['Retomar meu estudo', {startPersonalized:''}], ['Pedir ajuda pedagógica', {homeSupport:'overview'}]]],
   tempo: ['Planeje um bloco curto na rotina ou escolha um tempo disponível para estudar hoje.',
    [['Organizar minha rotina', {go:'rotina'}], ['Escolher tempo de estudo', {homeStudy:'time'}]]],
   frequencia: ['Se está difícil ir à escola, converse com a coordenação ou com um adulto de confiança. Eles podem ajudar a encontrar um próximo passo.',
@@ -144,7 +144,6 @@
    [['Abrir Central de Oportunidades', {go:'oportunidades'}]]]
  };
  const options = [...document.querySelectorAll('[data-home-checkin]')];
- const moreOptions = document.querySelector('#home-checkin-more');
  const result = document.querySelector('#home-checkin-result');
  const guidance = document.querySelector('#home-checkin-guidance');
  const links = document.querySelector('#home-checkin-links');
@@ -160,15 +159,6 @@
   result.hidden=true;
  }
 
- function reset() {
-  moreOptions.open=false;
-  resetCheckin();
- }
-
- moreOptions.addEventListener('toggle',()=>{
-  if(!moreOptions.open&&moreOptions.querySelector('[aria-pressed="true"]'))resetCheckin();
- });
-
  function showGuide(option) {
   if(option.getAttribute('aria-pressed')==='true'){resetCheckin();return;}
   const [message,actions]=guides[option.dataset.homeCheckin];
@@ -183,6 +173,7 @@
   }));
   result.hidden=false;
   guidance.textContent=message;
+  result.scrollIntoView({block:'nearest'});
  }
 
  function render() {
@@ -223,11 +214,18 @@
    return;
   }
   if(homeCheckin){showGuide(button);return;}
-  if(homeSupport){navigate('apoio',true,{supportView:homeSupport});return;}
+  if(homeSupport){
+   const support=document.querySelector('#pedagogy-support');
+   const target=homeSupport==='directory' && support?.querySelector('[data-student-teacher]:enabled')
+    || support?.querySelector('[data-peda-form="request"] [name="title"],[data-peda-action="login"]');
+   if(target){target.focus({preventScroll:true});target.scrollIntoView({block:'center'});}
+   else navigate('apoio',true,{supportView:homeSupport});
+   return;
+  }
   if(homeStudy){
    navigate('aprendizagem');
    if(state.page==='aprendizagem'&&A.schoolYear(learner))window.showStudyEntry?.(homeStudy);
   }
  });
- window.MissaoHome=Object.freeze({render,reset});
+ window.MissaoHome=Object.freeze({render,reset:resetCheckin});
 })();

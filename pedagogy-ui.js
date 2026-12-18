@@ -2,7 +2,7 @@ import {showContinuityDashboard,showContinuityDemo,showContinuityPlan,studentSig
 import {pedagogyCall,subscribePedagogy,teacherSignupBody,teacherActivationBody} from './pedagogy-api.mjs';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const statuses={pending:'Aguardando análise',approved:'Aprovado',rejected:'Não aprovado',cancelled:'Cancelado',open:'Aguardando atendimento',in_progress:'Em andamento',answered:'Respondido',closed:'Concluído'};
-const difficulties={content:'Não estou entendendo a matéria',activity:'Preciso de ajuda com uma atividade',pace:'Estou com dificuldade para acompanhar as aulas',organization:'Preciso organizar meus estudos',other:'Outro assunto',sensitive:'Atendimento reservado à coordenação'};
+const difficulties={content:'Entender a matéria',activity:'Resolver uma atividade',pace:'Acompanhar as aulas',organization:'Organizar os estudos',other:'Outro assunto',sensitive:'Coordenação (reservado)'};
 const bell='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 16h14l-2-3V9a5 5 0 0 0-10 0v4Z"/><path d="M10 20h4m-2-18v2"/></svg>';
 const date=v=>new Date(v).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short',timeZone:'America/Sao_Paulo'});
 const button=(action,label,attrs='')=>`<button type="button" class="outline-button" data-peda-action="${action}" ${attrs}>${label}</button>`;
@@ -12,7 +12,7 @@ const options=(rows,selected='')=>rows.map(r=>`<option value="${esc(r.id)}" ${r.
 export function mountPedagogy({getToken,getUser,refreshAccount,signOut}){
  let connectionState='polling',activeOwner=getUser(),ctx=null,unavailable='',generation=0,busy=false,loginMode='student',teacherForm=false,catalog=null,catalogPromise=null,view='overview',offset=0,school='',threadId=null,thread=null,older=[],poll=null,disposeRealtime=null,refreshTimer=null,lastRequest=null,lastMessage=null,lastSchool=null,lastTeacher=null,directory=null,listedTeachers=[],workspace='student',switchingWorkspace=false,teacherActivation=new URLSearchParams(location.search).get('professor')==='ativar';if(teacherActivation)loginMode='teacher';
  const pages={};for(const [id,title]of [['professor','Painel do professor'],['administracao','Administração institucional'],['professor-pendente','Solicitação de professor']]){const page=document.createElement('section');page.id='page-'+id;page.className='page pedagogy-page';page.setAttribute('aria-label',title);page.innerHTML='<p role="status">Verificando seu acesso…</p>';document.querySelector('.app-footer').before(page);labels[id]=title;pages[id]=page;}
- const support=document.createElement('section');support.id='pedagogy-support';support.className='peda-student-support';support.setAttribute('aria-labelledby','pedagogy-support-title');document.querySelector('#page-apoio .page-intro').after(support);
+ const support=document.createElement('section');support.id='pedagogy-support';support.className='peda-student-support';support.setAttribute('aria-labelledby','pedagogy-support-title');document.querySelector('#page-apoio .support-layout').append(support);
  const notices=document.createElement('p');notices.className='peda-notice';notices.setAttribute('role','status');notices.setAttribute('aria-live','polite');
  const workspaceBar=document.createElement('nav');workspaceBar.className='workspace-switcher';workspaceBar.hidden=true;workspaceBar.setAttribute('aria-label','Trocar ambiente');workspaceBar.innerHTML='<span>Seu ambiente</span><div role="group" aria-label="Ambientes disponíveis"><button type="button" data-workspace="admin" aria-label="Administrador"><span class="workspace-label-long">Administrador</span><span class="workspace-label-short" aria-hidden="true">Admin</span></button><button type="button" data-workspace="teacher">Professor</button><button type="button" data-workspace="student">Aluno</button></div><p role="status" data-workspace-status></p>';document.querySelector('.content-wrap').prepend(workspaceBar);
  function canSwitchWorkspace(){return ctx?.canSwitchWorkspace===true&&ctx?.role==='admin';}
@@ -92,8 +92,12 @@ export function mountPedagogy({getToken,getUser,refreshAccount,signOut}){
  function schoolChoice(){return `<label>Instituição<select data-peda-school>${options(ctx.schools,school)}</select></label>`;}
  function navigation(admin){const items=admin?[['overview','Visão geral'],['continuity','Permanência escolar'],['schools','Escolas'],['applications','Solicitações de professores'],['requests','Atendimentos'],['teachers','Professores'],['settings','Turmas e vínculos'],['notifications','Notificações'],['profile','Meu perfil']]:[['overview','Visão geral'],['continuity','Permanência escolar'],['requests','Pedidos de ajuda'],['mine','Meus atendimentos'],['history','Histórico'],['notifications','Notificações'],['profile','Meu perfil']];return `<nav class="peda-navigation" aria-label="${admin?'Administração':'Professor'}">${items.map(([id,label])=>`<button type="button" data-peda-view="${id}" aria-current="${view===id?'page':'false'}">${label}</button>`).join('')}</nav>`;}
  function pager(hasMore){return `<div class="peda-pagination">${button('previous','Anterior',offset?'':'disabled')}<span>Página ${offset/25+1}</span>${button('next','Próxima',hasMore?'':'disabled')}</div>`;}
- function shell(root,admin){root.innerHTML=`<header class="peda-heading"><div><span class="section-kicker">${admin?'ADMINISTRAÇÃO INSTITUCIONAL':'APOIO QUE APROXIMA'}</span><h1>${admin?'Sua instituição, em acompanhamento':'Painel do professor'}</h1><p>Atendimentos autorizados, com continuidade e cuidado.</p></div><div class="peda-toolbar">${admin&&canSwitchWorkspace()?'<button type="button" class="outline-button" data-go="recompensas">Missão Rewards</button>':''}${button('notifications',bell+'<span>Notificações <b data-peda-unread>'+ctx.unread+'</b></span>','aria-label="Abrir notificações"')}${button('refresh-view','Atualizar')}${button('logout','Sair')}</div></header><div class="peda-layout">${navigation(admin)}<div class="peda-main">${admin&&ctx.schools.length?schoolChoice():''}<p class="peda-connection" data-peda-connection role="status"></p><div class="peda-view" aria-live="polite"><p role="status">Carregando…</p></div></div></div>`;root.prepend(notices);}
+ function shell(root,admin){root.innerHTML=`<header class="peda-heading"><div><span class="section-kicker">${admin?'ADMINISTRAÇÃO INSTITUCIONAL':'APOIO QUE APROXIMA'}</span><h1>${admin?'Sua instituição, em acompanhamento':'Painel do professor'}</h1><p>Atendimentos autorizados, com continuidade e cuidado.</p></div><div class="peda-toolbar">${admin&&canSwitchWorkspace()?'<button type="button" class="outline-button" data-go="recompensas">Missão Rewards</button>':''}${button('notifications','<span class="support-bell">'+bell+'<b data-peda-unread>'+ctx.unread+'</b></span><span>Notificações</span>','aria-label="Abrir notificações"')}${button('refresh-view','Atualizar')}${button('logout','Sair')}</div></header><div class="peda-layout">${navigation(admin)}<div class="peda-main">${admin&&ctx.schools.length?schoolChoice():''}<p class="peda-connection" data-peda-connection role="status"></p><div class="peda-view" aria-live="polite"><p role="status">Carregando…</p></div></div></div>`;root.prepend(notices);}
  async function render(){try{return await renderContent();}catch(error){notice(error.message,true);}}
+ function markStudentTab(){
+  const selected=threadId||view==='requests'?'my-requests':view==='notifications'?'notifications':'new-request';
+  for(const tab of support.querySelectorAll('.peda-student-tabs button'))tab.setAttribute('aria-pressed',String(tab.dataset.pedaAction===selected));
+ }
  async function renderContent(){
   if(!activePage())return;
   const version=generation,root=currentRoot();notices.textContent='';
@@ -103,8 +107,42 @@ export function mountPedagogy({getToken,getUser,refreshAccount,signOut}){
    if(admin&&!school&&view!=='schools'){root.querySelector('.peda-view').innerHTML=empty('Nenhuma escola vinculada','Cadastre sua primeira escola ou solicite ao responsável o vínculo a uma escola existente.')+'<button type="button" class="primary-button" data-peda-view="schools">Cadastrar primeira escola</button>';return;}
    try{await paintView(root,admin);}catch(error){if(version===generation)notice(error.message,true);}return;
   }
-  support.innerHTML=`<header class="peda-heading"><div><span class="section-kicker">APOIO PEDAGÓGICO</span><h2 id="pedagogy-support-title">Solicitar ajuda a um professor</h2><p>Converse sobre seus estudos com a equipe autorizada da sua escola.</p></div>${ctx?button('notifications',bell+'<span>Notificações <b data-peda-unread>'+ctx.unread+'</b></span>'):''}</header><div class="peda-student-tabs">${button('new-request','Novo pedido')}${button('my-requests','Meus pedidos')}${button('continuity-demo','Demonstração')}${ctx&&!canSwitchWorkspace()?button('show-application','Sou professor'):''}</div><p class="peda-connection" data-peda-connection role="status"></p><div class="peda-view"></div>`;support.prepend(notices);
-  const area=support.querySelector('.peda-view');if(view==='continuity-demo'){showContinuityDemo(area);return;}if(!getUser()){area.innerHTML=empty('Entre para pedir ajuda','Seus estudos locais continuam disponíveis sem conta. Para conversar com a escola, entre na sua conta.')+button('login','Entrar ou criar conta');return;}if(!ctx){area.innerHTML=empty('Apoio temporariamente indisponível',unavailable||'Não foi possível verificar seu acesso.')+button('refresh-context','Tentar novamente');return;}
+  const demo=view==='continuity-demo';
+  const signedIn=!!getUser();
+  const enabled=signedIn&&ctx&&!demo;
+  support.dataset.mode=demo?'demo':enabled?'student':'entry';
+  const icon=id=>`<svg class="home-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#nav-icon-${id}"/></svg>`;
+  const title=demo?'Demonstração do atendimento':'Fale com a escola';
+  const heading=`<h2 id="pedagogy-support-title">${icon('school')}${title}</h2>`;
+  const demoButton=button('continuity-demo','Demonstração');
+  const teacherButton=ctx&&!canSwitchWorkspace()?button('show-application','Sou professor'):'';
+  if(signedIn&&!ctx&&!demo&&!unavailable){
+   support.innerHTML=`${heading}<p role="status">Verificando a disponibilidade de apoio na sua escola…</p>`;
+   return;
+  }
+  if(!signedIn&&!demo){
+   support.innerHTML=`<div class="support-form">${heading}
+    <p>Entre para enviar e acompanhar pedidos de ajuda. A disponibilidade depende da participação da sua escola.</p></div>
+    <div class="support-actions"><button type="button" class="primary-button" data-peda-action="login">Entrar ou criar conta</button>${demoButton}</div>`;
+   support.prepend(notices);
+   return;
+  }
+  const tabs=enabled?`<div class="peda-student-tabs" role="group" aria-label="Atendimento escolar">
+   ${button('new-request','<svg aria-hidden="true" class="home-icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Novo pedido</span>')}
+   ${button('my-requests',icon('missions')+'<span>Meus pedidos</span>')}
+   ${button('notifications','<span class="support-bell">'+bell+'<b data-peda-unread>'+ctx.unread+'</b></span><span>Notificações</span>')}
+  </div>`:'';
+  support.innerHTML=`${heading}${tabs}
+   ${demo?button('new-request','Voltar ao apoio'):''}
+   <div class="peda-view"></div>
+   ${demo?'':`<div class="support-actions">${enabled?'<p class="peda-connection" data-peda-connection role="status"></p>':''}${demoButton}${teacherButton}</div>`}`;
+  support.prepend(notices);
+  const area=support.querySelector('.peda-view');
+  if(demo){showContinuityDemo(area);return;}
+  if(!ctx){area.innerHTML=empty('Apoio temporariamente indisponível',unavailable||'Não foi possível verificar seu acesso.')+button('refresh-context','Tentar novamente');return;}
+  markStudentTab();
+  updateUnread();
+  paintConnection();
   if(threadId){await loadThread(area);return;}if(view==='notifications'){await showNotifications(area);return;}if(view==='requests'){await showRequests(area,false);return;}await requestForm(area);
  }
  async function paintView(root,admin){const area=root.querySelector('.peda-view');
@@ -137,6 +175,7 @@ export function mountPedagogy({getToken,getUser,refreshAccount,signOut}){
  async function loadThread(area,silent=false,before=null,openPlan=false){const planWasOpen=area.querySelector(':scope > .continuity-panel')?.open;const priorStatus=thread?.request?.status,draft=silent?area.querySelector('[name=body]')?.value||'':'';const data=await api('thread',{id:threadId,...(before?{before}:{})});const latest=before?(thread?.messages||[]):data.messages;if(before){older=[...data.messages,...older];}else if(!silent)older=[];thread={...data,messages:latest};const rows=[...older,...latest].filter((m,index,all)=>all.findIndex(x=>x.id===m.id)===index),r=data.request;
   if(silent&&priorStatus===r.status&&area.querySelector('.peda-conversation')){const list=area.querySelector('.peda-messages'),known=[...list.querySelectorAll('[data-message-id]')].map(n=>n.dataset.messageId);if(known.every((id,index)=>rows[index]?.id===id)){if(rows.length>known.length)list.insertAdjacentHTML('beforeend',messagesHTML(rows.slice(known.length)));}else list.innerHTML=messagesHTML(rows);area.querySelector('[data-thread-status]').innerHTML=tag(r.status);const composer=area.querySelector('[data-peda-form="message"]');if(composer&&!data.canReply)composer.querySelectorAll('textarea,button').forEach(n=>n.disabled=true);return;}
   if(!area.isConnected||threadId!==r.id)return;
+  if(state.page==='apoio')markStudentTab();
   if(area.querySelector('[data-continuity-plan]')?.contains(document.activeElement)&&silent)return;
   const eligible=workspace==='admin'&&r.difficulty!=='sensitive'?await api('eligible_teachers',{id:r.id}):{items:[]};
   area.innerHTML=`<section class="peda-conversation" aria-labelledby="peda-thread-title"><div class="peda-toolbar">${button('back-requests','Voltar aos pedidos')}${button('refresh-thread','Atualizar conversa')}</div><h2 id="peda-thread-title">${esc(r.title)}</h2><div data-thread-status>${tag(r.status)}</div><p>Conte apenas o necessário para receber orientação pedagógica.</p>${data.hasOlder?button('older-messages','Mensagens anteriores',`data-id="${data.messages[0]?.id}"`):''}<div class="peda-messages" aria-live="polite" aria-relevant="additions text">${messagesHTML(rows)}</div>${r.status!=='closed'&&!r.assigned_to&&ctx.role!=='student'?button('claim','Assumir atendimento'):''}${data.canReply?`<form data-peda-form="message"><label>Sua mensagem<textarea name="body" required maxlength="4000" rows="4">${esc(draft)}</textarea></label><button class="primary-button">Enviar mensagem</button></form>`:r.status==='closed'?'<p>Atendimento concluído. O histórico permanece disponível.</p>':'<p>Assuma o atendimento para responder, se você tiver autorização.</p>'}${r.status!=='closed'&&(ctx.userId===r.student_id||ctx.userId===r.assigned_to||ctx.role==='admin')?button('close-thread','Concluir atendimento'):''}${workspace==='admin'&&r.difficulty!=='sensitive'?`<form data-peda-form="assign"><label>Reatribuir ao professor autorizado<select name="teacher_id" required>${eligible.items.map(t=>`<option value="${t.id}" ${r.assigned_to===t.id?'selected':''}>${esc(t.name)}</option>`).join('')}</select></label><button class="outline-button">Reatribuir</button></form>`:''}</section>`;
@@ -156,12 +195,52 @@ export function mountPedagogy({getToken,getUser,refreshAccount,signOut}){
   }
  }
  async function showNotifications(area){const data=await api('notifications',{offset});ctx.unread=data.unread;area.innerHTML='<h2>Notificações</h2>'+data.items.map(n=>`<article class="surface-card peda-row"><div><strong>${n.kind==='review'?'Sua solicitação foi atualizada':n.kind==='application'?'Nova solicitação de professor':n.kind==='message'?'Nova mensagem no atendimento':n.kind==='plan'?'Plano de apoio atualizado':n.kind==='resource'?'Recurso de recuperação disponível':n.kind==='plan_review'?'Plano de apoio precisa de revisão':n.kind==='status'?'Atendimento atualizado':'Novo pedido de ajuda'}</strong><p>${date(n.created_at)} · ${n.read_at?'Lida':'Não lida'}</p></div>${button('open-notification','Abrir',`data-id="${n.id}" ${n.request_id?`data-request="${n.request_id}" ${['plan','resource','plan_review'].includes(n.kind)?'data-continuity-notification':''}`:'data-application="true"'}`)}</article>`).join('')+(data.items.length?'':empty('Nenhuma notificação','As atualizações da sua instituição aparecem aqui.'))+pager(data.hasMore);updateUnread();}
- function updateUnread(){document.querySelectorAll('[data-peda-unread]').forEach(n=>n.textContent=ctx?.unread||0);}
- async function requestForm(area){if(!ctx.memberships.length){area.innerHTML=empty('Sua turma ainda precisa ser confirmada','Peça à administração da sua escola para vincular sua conta. Seus estudos continuam disponíveis.')+button('my-requests','Consultar pedidos anteriores');return;}
-  area.innerHTML=`<form data-peda-form="request" class="peda-request-form"><label>Como você quer ser chamado?<input name="display_name" required minlength="2" maxlength="120" value="${esc(ctx.profile?.display_name||'')}"></label><label>Sua turma<select name="class_id" data-student-class>${ctx.memberships.map(m=>`<option value="${m.class_id}">${esc(m.school_name+' · '+m.class_name)}</option>`).join('')}</select></label><label>Disciplina<select name="subject_id" data-student-subject required></select></label><label>Assunto<input name="title" required minlength="5" maxlength="140"></label><label>Tipo de dificuldade<select name="difficulty" data-student-difficulty>${Object.entries(difficulties).map(([id,name])=>`<option value="${id}">${name}</option>`).join('')}</select></label><label>Professor<select name="teacher_id" data-student-teacher><option value="">Fila de professores autorizados</option></select></label><p data-directory-state role="status"></p><label>Situação adicional (opcional)<select name="signal"><option value="">Prefiro não informar</option>${studentSignalOptions()}</select></label><label>Descreva sua dificuldade<textarea name="description" required minlength="20" maxlength="4000" rows="5" placeholder="Conte o que você tentou e em qual parte precisa de ajuda. Evite informações pessoais sensíveis."></textarea></label><p>Assuntos pessoais sensíveis devem usar o atendimento reservado à coordenação, quando disponível. Este canal não atende emergências.</p><button class="primary-button">Enviar pedido de ajuda</button></form>`;await loadDirectory(area.querySelector('form'));
+ function updateUnread(){
+  document.querySelectorAll('[data-peda-unread]').forEach(n=>{
+   n.textContent=ctx?.unread||0;
+   if(n.closest('.support-bell'))n.hidden=!ctx?.unread;
+  });
  }
- async function loadDirectory(form){directory=await api('directory',{class_id:form.elements.class_id.value});form.elements.subject_id.innerHTML=options(directory.subjects);updateTeachers(form);}
- function updateTeachers(form){const subject=form.elements.subject_id.value,sensitive=form.elements.difficulty.value==='sensitive',teachers=directory?.teachers.filter(t=>t.subject_id===subject)||[];form.elements.teacher_id.innerHTML='<option value="">Fila de professores autorizados</option>'+teachers.map(t=>`<option value="${t.teacher_id}">${esc(t.name)}</option>`).join('');form.elements.teacher_id.disabled=sensitive;const allowed=sensitive?directory?.coordination:teachers.length>0;form.querySelector('button[type="submit"],button.primary-button').disabled=!allowed;form.querySelector('[data-directory-state]').textContent=sensitive?(allowed?'Este pedido será lido somente pela coordenação autorizada.':'Canal reservado indisponível. Procure diretamente a coordenação. '+(directory?.contact||'')):allowed?'Somente professores autorizados para sua turma recebem este pedido.':'Não há professor disponível nesta disciplina. '+(directory?.coordination?'Você pode escolher atendimento reservado à coordenação. ':'')+(directory?.contact||'Converse diretamente com a coordenação.');}
+ async function requestForm(area){if(!ctx.memberships.length){area.innerHTML=empty('Sua turma ainda precisa ser confirmada','Peça à administração da sua escola para vincular sua conta. Seus estudos continuam disponíveis.')+button('my-requests','Consultar pedidos anteriores');return;}
+  area.innerHTML=`<form data-peda-form="request" class="peda-request-form">
+   <label>Como quer ser chamado?<input name="display_name" required minlength="2" maxlength="120" value="${esc(ctx.profile?.display_name||'')}"></label>
+   <label>Sua turma<select name="class_id" data-student-class>${ctx.memberships.map(m=>`<option value="${m.class_id}">${esc(m.school_name+' · '+m.class_name)}</option>`).join('')}</select></label>
+   <label>Disciplina<select name="subject_id" data-student-subject required></select></label>
+   <label>Tipo de dificuldade<select name="difficulty" data-student-difficulty>${Object.entries(difficulties).map(([id,name])=>`<option value="${id}">${name}</option>`).join('')}</select></label>
+   <label>Professor<select name="teacher_id" data-student-teacher></select></label>
+   <label>Situação adicional (opcional)<select name="signal"><option value="">Prefiro não informar</option>${studentSignalOptions()}</select></label>
+   <p class="request-wide" data-directory-state role="status"></p>
+   <label class="request-wide">Assunto<input name="title" required minlength="5" maxlength="140" placeholder="Exemplo: como comparar frações?"></label>
+   <label class="request-wide">Descreva sua dificuldade<textarea name="description" required minlength="20" maxlength="4000" rows="4" aria-describedby="support-description-note" placeholder="O que você já tentou? Em qual parte ficou com dúvida?"></textarea></label>
+   <p class="request-wide" id="support-description-note">Escreva pelo menos 20 caracteres. Evite dados pessoais. Para assuntos sensíveis, escolha o atendimento reservado à coordenação, quando disponível.</p>
+   <button class="primary-button request-wide" type="submit" disabled>Enviar pedido de ajuda</button>
+  </form>`;
+  await loadDirectory(area.querySelector('form'));
+ }
+ async function loadDirectory(form){
+  const {class_id,subject_id,teacher_id}=form.elements;
+  const selected=class_id.value;
+  directory=null;
+  form.querySelector('button[type=submit]').disabled=true;
+  subject_id.disabled=teacher_id.disabled=true;
+  subject_id.replaceChildren();
+  teacher_id.replaceChildren();
+  const status=form.querySelector('[data-directory-state]');
+  status.textContent='Consultando disciplinas e professores…';
+  try{
+   const data=await api('directory',{class_id:selected});
+   if(!form.isConnected||class_id.value!==selected)return;
+   directory=data;
+   subject_id.innerHTML=options(directory.subjects);
+   subject_id.disabled=false;
+   updateTeachers(form);
+  }catch(error){
+   if(!form.isConnected||class_id.value!==selected)return;
+   status.textContent='Não foi possível consultar a turma. Tente novamente.';
+   throw error;
+  }
+ }
+ function updateTeachers(form){if(!directory)return;const subject=form.elements.subject_id.value,sensitive=form.elements.difficulty.value==='sensitive',teachers=directory?.teachers.filter(t=>t.subject_id===subject)||[];form.elements.teacher_id.innerHTML='<option value="">Fila de professores</option>'+teachers.map(t=>`<option value="${t.teacher_id}">${esc(t.name)}</option>`).join('');if(sensitive)form.elements.teacher_id.innerHTML='<option value="">Somente coordenação</option>';form.elements.teacher_id.disabled=sensitive;const allowed=sensitive?directory?.coordination:teachers.length>0;form.querySelector('button[type="submit"],button.primary-button').disabled=!allowed;form.querySelector('[data-directory-state]').textContent=sensitive?(allowed?'Este pedido será lido somente pela coordenação autorizada.':'Canal reservado indisponível. Procure diretamente a coordenação. '+(directory?.contact||'')):allowed?'Somente professores autorizados para sua turma recebem este pedido.':'Não há professor disponível nesta disciplina. '+(directory?.coordination?'Você pode escolher atendimento reservado à coordenação. ':'')+(directory?.contact||'Converse diretamente com a coordenação.');}
  function applicationFields(cat){return `<label>Nome completo<input name="full_name" required minlength="2" maxlength="120" value="${esc(ctx?.profile?.display_name||'')}"></label><label>Instituição<select name="school_id" data-application-school required><option value="">Escolha a instituição</option>${options(cat.schools)}</select></label><div data-application-options></div><label>Informações complementares (opcional)<textarea name="notes" maxlength="2000" rows="3"></textarea></label><p>O e-mail confirmado e a análise institucional são etapas diferentes. Solicitar acesso não concede permissões.</p>${cat.schools.length?'':empty('Nenhuma instituição cadastrada','Solicite à administração a configuração da sua escola antes de enviar o cadastro.')}`;}
  function updateApplicationOptions(form,cat){const schoolId=form.elements.school_id.value,container=form.querySelector('[data-application-options]');container.innerHTML=`<fieldset><legend>Turmas atendidas</legend>${cat.classes.filter(c=>c.school_id===schoolId).map(c=>`<label class="peda-check"><input name="class_ids" type="checkbox" value="${c.id}">${esc(c.name)}</label>`).join('')||'<p>Selecione uma instituição com turmas cadastradas.</p>'}</fieldset><fieldset><legend>Disciplinas lecionadas</legend>${cat.subjects.filter(c=>c.school_id===schoolId).map(c=>`<label class="peda-check"><input name="subject_ids" type="checkbox" value="${c.id}">${esc(c.name)}</label>`).join('')||'<p>Selecione uma instituição com disciplinas cadastradas.</p>'}</fieldset>`;}
  async function showApplication(){if(!ctx)return navigate('social');const cat=await getCatalog(),dialog=document.createElement('dialog');dialog.className='peda-dialog';dialog.setAttribute('aria-labelledby','application-title');const opener=document.activeElement;dialog.innerHTML=`<div class="peda-toolbar"><h2 id="application-title">Solicitar cadastro de professor</h2><button type="button" data-close-peda>Fechar</button></div><form data-peda-form="apply">${applicationFields(cat)}<button class="primary-button" ${cat.schools.length?'':'disabled'}>Enviar solicitação</button></form><p role="status" data-application-error></p>`;dialog.addEventListener('close',()=>{dialog.remove();opener?.focus();});document.body.append(dialog);dialog.showModal();}
@@ -175,7 +254,7 @@ export function mountPedagogy({getToken,getUser,refreshAccount,signOut}){
  }
  async function openTeacherFields(form){if(form.querySelector('[data-teacher-fields]'))return;const cat=await getCatalog(),extra=document.createElement('section');if(!form.isConnected)return;extra.dataset.teacherFields='true';extra.innerHTML='<h3>Solicitação de cadastro</h3><label>Confirme a senha<input name="password_confirm" type="password" minlength="10" autocomplete="new-password" required></label>'+applicationFields(cat);form.querySelector('.social-actions').before(extra);const signup=form.querySelector('[data-teacher-form]');signup.type='submit';delete signup.dataset.teacherForm;signup.value='teacher-signup';signup.textContent='Enviar solicitação de professor';signup.disabled=!cat.schools.length;form.querySelector('[value="login"]').hidden=true;}
  async function afterAuthentication({intent='student',redirect=true}={}){const owner=getUser(),version=++generation;cleanupLive();ctx=null;unavailable='';recentRequests=null;setEnvironment();updateJourneyRequests();if(!owner){render();return null;}try{const data=await api('context');if(version!==generation||owner!==getUser())return null;if(data.userId!==owner)throw Error('A sessão mudou. Entre novamente na sua conta.');ctx=data;workspace=initialWorkspace();setEnvironment();refreshAccount?.();if(redirect){if(canSwitchWorkspace())navigate(state.page==='recompensas'?'recompensas':workspace==='admin'?'administracao':workspace==='teacher'?'professor':'inicio');else if(ctx.role==='admin')navigate('administracao');else if(ctx.role==='teacher')navigate('professor');else if(intent==='teacher'||ctx.applications.some(a=>a.status==='pending')||(ctx.teacherRegistrations||[]).some(r=>r.state==='pending'))navigate('professor-pendente');}render();activateLive();updateJourneyRequests();return ctx;}catch(error){if(version===generation){unavailable=error.message;ctx=null;setEnvironment();render();updateJourneyRequests();}return null;}}
- async function refreshData(silent=false){if(!ctx||busy||document.hidden||!activePage()||view==='continuity-demo')return;try{const n=await api('notifications');if(connectionState==='offline')connectionState='polling';paintConnection();ctx.unread=n.unread;updateUnread();const latest=await api('context');if(latest.role!==ctx.role||Boolean(latest.canSwitchWorkspace)!==Boolean(ctx.canSwitchWorkspace)){ctx=latest;threadId=null;setEnvironment();refreshAccount?.();if(!canSwitchWorkspace())return navigate(ctx.role==='admin'?'administracao':ctx.role==='teacher'?'professor':'inicio');return render();}ctx=latest;recentRequests=null;if(state.page==='professor-pendente'){const data=await api('context');ctx=data;if(ctx.role==='teacher')return navigate('professor');return render();}if(threadId){const area=currentRoot().querySelector('.peda-view');if(area)await loadThread(area,true);return;}if(currentRoot().contains(document.activeElement)&&document.activeElement.matches('input,textarea,select'))return;if(view==='continuity'&&!silent&&currentRoot().contains(document.activeElement)&&document.activeElement.closest('[data-continuity-roster]'))return;if(silent&&view!=='overview'&&view!=='notifications'&&!['requests','mine','history','applications'].includes(view))return;if(state.page==='apoio'&&view==='overview')return;await render();}catch(error){if(error.status===403||error.code==='42501'){threadId=null;await afterAuthentication({redirect:false});}else{connectionState='offline';paintConnection();if(!silent)notice(error.message,true);}}}
+ async function refreshData(silent=false){if(!ctx||busy||document.hidden||!activePage()||view==='continuity-demo')return;try{const n=await api('notifications');if(connectionState==='offline')connectionState='polling';paintConnection();ctx.unread=n.unread;updateUnread();const latest=await api('context');if(latest.role!==ctx.role||Boolean(latest.canSwitchWorkspace)!==Boolean(ctx.canSwitchWorkspace)){ctx=latest;threadId=null;setEnvironment();refreshAccount?.();if(!canSwitchWorkspace())return navigate(ctx.role==='admin'?'administracao':ctx.role==='teacher'?'professor':'inicio');return render();}ctx=latest;recentRequests=null;if(state.page==='professor-pendente'){const data=await api('context');ctx=data;if(ctx.role==='teacher')return navigate('professor');return render();}if(threadId){const area=currentRoot().querySelector('.peda-view');if(area)await loadThread(area,true);return;}if(currentRoot().contains(document.activeElement)&&document.activeElement.matches('input,textarea,select'))return;if(view==='continuity'&&!silent&&currentRoot().contains(document.activeElement)&&document.activeElement.closest('[data-continuity-roster]'))return;if(silent&&view!=='overview'&&view!=='notifications'&&!['requests','mine','history','applications'].includes(view))return;if(state.page==='apoio'&&['overview','directory'].includes(view))return;await render();}catch(error){if(error.status===403||error.code==='42501'){threadId=null;await afterAuthentication({redirect:false});}else{connectionState='offline';paintConnection();if(!silent)notice(error.message,true);}}}
  async function transact(work){if(busy)return;busy=true;const root=currentRoot(),dialog=document.querySelector('.peda-dialog'),controls=[...root.querySelectorAll('button'),...(dialog?.querySelectorAll('button')||[])].map(b=>[b,b.disabled]);for(const [b]of controls)b.disabled=true;root.setAttribute('aria-busy','true');try{await work();}catch(error){if(error.status===403||error.code==='42501')await afterAuthentication({redirect:false});const dialog=document.querySelector('.peda-dialog');if(dialog)dialog.querySelector('[data-application-error]').textContent=error.message;else notice(error.message,true);}finally{busy=false;for(const [b,disabled]of controls)if(b.isConnected)b.disabled=disabled;root.removeAttribute('aria-busy');}}
  document.addEventListener('change',async event=>{try{if(event.target.matches('[data-application-school]'))updateApplicationOptions(event.target.form,await getCatalog());if(event.target.matches('[data-student-class]'))await loadDirectory(event.target.form);if(event.target.matches('[data-student-subject],[data-student-difficulty]'))updateTeachers(event.target.form);if(event.target.matches('[data-peda-school]')){school=event.target.value;offset=0;threadId=null;render();}}catch(error){notice(error.message,true);}});
  document.addEventListener('click',async event=>{const b=event.target.closest('button');if(!b)return;
@@ -189,8 +268,20 @@ export function mountPedagogy({getToken,getUser,refreshAccount,signOut}){
   const action=b.dataset.pedaAction;if(!action)return;
   if(action==='login')return navigate('social');if(action==='logout')return signOut();if(action==='student')return navigate('inicio');if(action==='staff')return navigate(workspace==='teacher'?'professor':ctx?.role==='admin'?'administracao':'professor');if(action==='open-support')return navigate('apoio');
   if(action==='refresh-view')return refreshData(false);if(action==='refresh-context')return afterAuthentication({intent:loginMode});if(action==='show-application')return showApplication().catch(e=>notice(e.message,true));
-  if(action==='continuity-demo'){view=action;threadId=null;offset=0;return render();}
-  if(action==='new-request'||action==='my-requests'||action==='notifications'){view=action==='new-request'?'overview':action==='my-requests'?'requests':'notifications';offset=0;threadId=null;return render();}
+  if(action==='continuity-demo'){
+   view=action;threadId=null;offset=0;
+   await render();
+   support.querySelector('[data-peda-action="new-request"]')?.focus();
+   return;
+  }
+  if(action==='new-request'&&support.querySelector('[data-peda-form="request"]'))return;
+  if(action==='new-request'||action==='my-requests'||action==='notifications'){
+   view=action==='new-request'?'overview':action==='my-requests'?'requests':'notifications';
+   offset=0;threadId=null;
+   const pending=render();
+   if(state.page==='apoio')support.querySelector('.peda-student-tabs [aria-pressed=true],[data-peda-action="login"]')?.focus();
+   return pending;
+  }
   if(action==='open-thread'){threadId=b.dataset.id;return loadThread(currentRoot().querySelector('.peda-view'),false,null,b.hasAttribute('data-open-continuity')).catch(e=>notice(e.message,true));}
   if(action==='open-school'){if(ctx?.role!=='admin'||!ctx.schools.some(s=>s.id===b.dataset.id))return;school=b.dataset.id;view='settings';offset=0;threadId=null;return render();}
   if(action==='back-requests'){threadId=null;if(view!=='continuity')view='requests';return render();}
@@ -244,7 +335,7 @@ export function mountPedagogy({getToken,getUser,refreshAccount,signOut}){
   }
  });
  document.addEventListener('visibilitychange',()=>{if(document.hidden)cleanupLive();else{activateLive();refreshData(true);updateJourneyRequests();}});window.addEventListener('online',()=>{activateLive();refreshData(true);updateJourneyRequests();});window.addEventListener('pagehide',cleanupLive);
- support.innerHTML='<h2 id="pedagogy-support-title">Solicitar ajuda a um professor</h2>'+(getUser()?'<p role="status">Verificando sua conta e a disponibilidade de apoio…</p>':'<p>Entre na sua conta para consultar a disponibilidade da sua instituição.</p>'+button('login','Entrar ou criar conta'));
+ if(state.page==='apoio')render();
  const initial=location.hash.slice(1);if(Object.values(pages).some(p=>p.id==='page-'+initial))navigate(initial,false);
  return {decorateAccount,afterAuthentication,signupBody:teacherSignupBody,get intent(){return loginMode;},activationBody:teacherActivationBody,get context(){return ctx;},get workspace(){return workspace;}};
 }
