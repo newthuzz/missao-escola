@@ -531,3 +531,27 @@ html[data-theme=dark] .mission-tile-icon {color: color-mix(in srgb,var(--mission
  .mission-tile p {grid-column: 1/-1}
  .mission-tile-action {grid-column: 1/-1;justify-self: start}
 }
+
+.missions-rotation-heading {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: center;
+ justify-content: space-between;
+ gap: .55rem 1rem;
+}
+.missions-countdown {
+ display: inline-flex;
+ flex-wrap: wrap;
+ align-items: center;
+ gap: .35rem .55rem;
+ max-width: 100%;
+ padding: .45rem .75rem;
+ border: 1px solid var(--line);
+ border-radius: .8rem;
+ background: var(--brand-soft);
+ color: var(--ink);
+ font-size: .85rem;
+}
+.missions-countdown time {font-variant-numeric: tabular-nums;font-weight: 700}
+#missions-rotation .mission-tile {--mission-tone: #6955c4}
+#missions-rotation .mission-tile.is-complete {--mission-tone: var(--brand)}
