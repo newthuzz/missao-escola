@@ -5,7 +5,7 @@
  renderPersonalization=function(){
   const signature=JSON.stringify([learner.profile,learner.selectedGrade,learner.selectedSubject,learner.planHistory,learner.preferences,learner.plan?.date,learner.plan?.subject,learner.plan?.answeredIds,learner.plan?.reviewed,learner.plan?.level,learner.plan?.started,learner.plan?.finished,learner.observations.length,learner.observations.at(-1),today,state.subject,state.difficulty,progress.events.length,progress.purchases.length]);
   if(panelLearner===learner&&panelState===signature)return;
-  panelLearner=learner;panelState=signature;oldPersonalization();renderChoices();
+  panelLearner=learner;panelState=signature;oldPersonalization();fillSettings();
  };
  let savedState='',savedLearner=null;
  saveLearner=function(){
@@ -20,32 +20,6 @@
  function fillSettings(){const pref=learner.preferences||{};settings.elements.subject.innerHTML='<option value="">Nenhuma preferência</option>'+A.subjects(learner).map(s=>`<option value="${s.id}">${esc(subjectName(s.id))}</option>`).join('');for(const key of ['minutes','topic','assessment','subject'])settings.elements[key].value=pref[key]||'';}
  settings.addEventListener('click',e=>{if(!['export-study-data','export-study-before'].includes(e.target.id))return;try{const previous=e.target.id==='export-study-before',raw=previous?localStorage.getItem('missao-escola-personal-before-v2'):JSON.stringify(learner,null,2);if(!raw){document.querySelector('#study-storage-status').textContent='Não há uma cópia anterior à atualização neste navegador.';return;}const url=URL.createObjectURL(new Blob([raw],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=previous?'missao-escola-antes-v2.json':'missao-escola-estudos.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch{document.querySelector('#study-storage-status').textContent='Não foi possível exportar a cópia neste navegador.';}});
  settings.addEventListener('submit',e=>{e.preventDefault();const values=Object.fromEntries(new FormData(settings));if(values.assessment&&!A.validDate(values.assessment)){document.querySelector('#study-settings-status').textContent='Confira a data da avaliação.';return;}A.setPreferences(learner,values);saveLearner();renderPersonalization();const matches=A.unitsFor(learner,state.subject).some(u=>(u.title+' '+u.area+' '+u.objective).toLocaleLowerCase('pt-BR').includes(values.topic.trim().toLocaleLowerCase('pt-BR')));document.querySelector('#study-settings-status').textContent=values.topic&&!matches?'Preferências salvas. Não encontramos esse tema na matéria atual. Confira o mapa de conteúdos ou tente outro termo.':'Preferências aplicadas. Prepare outro caminho para ajustar o plano atual.';});
- const choices=document.createElement('div');choices.id='study-choices';choices.className='study-choices';settings.after(choices);
- const studyArrow='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 18 18 6M6 6h12v12"/></svg>';
- function studyIcon(subject){
-  const paths={
-   matematica:'<path d="M5 7h8M9 3v8m7 4 5 5m0-5-5 5M4 17h7m-7 4h7"/>',
-   portugues:'<path d="M3 5c4-2 7-1 9 1 2-2 5-3 9-1v14c-4-2-7-1-9 1-2-2-5-3-9-1Z M12 6v14"/>',
-   ciencias:'<path d="M19 4C8 3 2 9 6 16s14 1 13-12Z M5 20 15 9m-5 6h6m-6 0v-4"/>',
-   historia:'<path d="M5 3h14M5 21h14M7 3v4l10 10v4M17 3v4 0L7 17v4"/>',
-   geografia:'<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>',
-   ingles:'<path d="M4 4h16v12H9l-5 4Z M8 8h8M8 12h5"/>',
-   artes:'<path d="M12 3a9 9 0 1 0 0 18h2c2 0 3-3 1-4s-1-3 1-3h2c5 0 4-11-6-11Z"/><circle cx="7" cy="11" r=".8"/><circle cx="10" cy="7" r=".8"/><circle cx="15" cy="7" r=".8"/>',
-   'educacao-fisica':'<path d="M2 12h5l3-8 4 16 3-8h5"/>',
-   fisica:'<ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/>',
-   quimica:'<path d="M9 3h6m-5 0v7L4 20h16l-6-10V3M7 15h10"/>',
-   filosofia:'<path d="m12 3 9 9-9 9-9-9Z M9 12h6"/>',
-   sociologia:'<circle cx="9" cy="8" r="3"/><path d="M3 21v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m2 4a5 5 0 0 1 3 4v2"/>'
-  };
-  return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+(paths[subject]||paths.filosofia)+'</svg>';
- }
- function renderChoices(){
-  const options=A.recommend(learner,today).slice(0,3);
-  choices.innerHTML=`<div class="study-choices-heading"><div><span class="section-kicker">UM PASSO DE CADA VEZ</span><h2>Caminhos para hoje</h2></div><p>Escolha por onde quer começar.</p></div><div class="study-choice-grid">${options.map((s,i)=>{
-   const accent=/^#[0-9a-f]{6}$/i.test(s.color)?s.color:'#8eaaff';
-   return `<article class="surface-card study-choice-card" style="--study-accent:${accent}"><div class="study-choice-top"><span class="study-choice-icon" aria-hidden="true">${studyIcon(s.id)}</span><span class="study-choice-category">${i===0?'Sugestão para você':i===1?'Outra possibilidade':'Explore também'}</span><span class="study-choice-index" aria-hidden="true">0${i+1}</span></div><h3>${esc(subjectName(s.id))}</h3><p class="study-choice-description">${esc(s.reason)}</p><div class="study-choice-footer"><small class="study-choice-status"><span aria-hidden="true"></span>${s.model.count<3?'Primeiros passos':'Continue sua prática'}</small><button class="study-choice-button" data-study-choice="${s.id}">Estudar esta matéria <span aria-hidden="true">${studyArrow}</span></button></div></article>`;
-  }).join('')}</div>`;fillSettings();
- }
  const previousPlan=renderPlan;
  renderPlan=function(){previousPlan();const p=learner.plan;if(!p||p.subject!==state.subject)return;
   const u=A.unit(A.question(p.exampleId)?.unitId),path=A.learningPath(learner,p.subject,today).find(x=>x.unit.id===u?.id),pending=path?.prerequisites.filter(x=>!x.stats.mastered)||[];
@@ -69,11 +43,10 @@
   const text=state.hintIndex===1?'Pista conceitual: '+hint:state.hintIndex===2?'Passo intermediário: '+(q.hints?.[1]||`Compare cada alternativa com os dados da pergunta. Qual mantém a relação descrita? Explique antes de escolher.`):'Solução comentada · estudo com apoio: '+q.explanation;
   document.querySelector('#practice-hint').hidden=false;document.querySelector('#practice-hint').textContent=text;if(state.hintIndex>=3)document.querySelector('#practice-hint').insertAdjacentHTML('beforeend',studySolutionImage(q));document.querySelector('#practice-hint').setAttribute('role','status');if(state.planPractice&&learner.plan){const saved=learner.plan.attempts?.[q.id];if(saved)saved.helped=true;else learner.plan.hintedIds=[...new Set([...(learner.plan.hintedIds||[]),q.id])];saveLearner();}
  };
- document.addEventListener('click',e=>{const b=e.target.closest('[data-study-choice],[data-study-base],#repeat-study');if(!b)return;
-  if(b.dataset.studyChoice){startPersonalized(b.dataset.studyChoice);return;}
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-study-base],#repeat-study');if(!b)return;
   if(b.id==='repeat-study'){if(!confirm('Reiniciar as etapas desta sequência? Seu histórico e os pontos já recebidos serão mantidos.'))return;learner.plan=A.repeatPlan(learner);saveLearner();renderPlan();return;}
   const u=A.unit(b.dataset.studyBase);if(u){state.subject=u.subject;state.difficulty='auto';learner.plan=A.makePlan(learner,u.subject,today,'auto',u.id);saveLearner();renderPersonalization();renderPlan();selectTool('recuperacao');}
  });
- window.addEventListener('storage',e=>{if(e.key===PERSONAL_KEY)renderChoices();});
- renderChoices();renderPlan();
+ window.addEventListener('storage',e=>{if(e.key===PERSONAL_KEY)fillSettings();});
+ fillSettings();renderPlan();
 })();

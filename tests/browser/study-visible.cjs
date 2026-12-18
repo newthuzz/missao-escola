@@ -13,6 +13,10 @@ const assert=require('node:assert/strict'),http=require('node:http'),fs=require(
   await p.setViewportSize({width,height:1100});
   await p.evaluate(theme=>document.documentElement.dataset.theme=theme,theme);
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'overview overflow');
+  const start=await p.locator('#study-begin').boundingBox(),picker=await p.locator('.study-subject-picker').boundingBox();
+  assert.ok(start.y+start.height<=picker.y,'Start studying before subject choices');
+  assert.equal(await p.locator('[data-study-select][aria-pressed="true"]').count(),1);
+  assert.equal(await p.locator('[data-study-select] svg').count(),await p.locator('[data-study-select]').count());
   const button=await allTopics.boundingBox(),heading=await p.locator('.study-topics-header').boundingBox();
   const cards=await p.locator('.study-topic-grid').boundingBox();
   assert.ok(button.height>=48&&button.y+button.height<=cards.y+1);
@@ -31,11 +35,14 @@ const assert=require('node:assert/strict'),http=require('node:http'),fs=require(
   await p.locator('#page-aprendizagem').screenshot({path:out+`/overview-${width}-${theme}.png`});
  }
  await p.setViewportSize({width:360,height:844});await p.locator('#study-begin').click();assert.ok(await p.locator('#tool-resumo').isVisible());assert.ok(await p.locator('[data-study-home]').isVisible());await p.locator('#complete-summary').click();assert.ok(await p.locator('#tool-exercicios').isVisible());const plan=await p.evaluate(()=>({ids:learner.plan.questionIds,started:learner.plan.started}));assert.ok(plan.started);
+ assert.equal(await p.locator('#practice-meter').getAttribute('value'),'1');
+ assert.equal(await p.locator('#choice-list button').first().getAttribute('data-letter'),'A');
  await p.locator('[data-study-home]').click();assert.ok(await p.locator('[data-study-select="matematica"]').isVisible());await p.locator('[data-study-minutes="15"]').click();assert.deepEqual(await p.evaluate(()=>learner.plan.questionIds),plan.ids);assert.match(await p.locator('.study-time-feedback').innerText(),/sequência atual foi mantida/);
  p.once('dialog',d=>d.dismiss());await p.locator('[data-study-select="portugues"]').click();assert.equal(await p.evaluate(()=>state.subject),'matematica');assert.deepEqual(await p.evaluate(()=>learner.plan.questionIds),plan.ids);
  await preferences.focus();await p.keyboard.press('Enter');
  assert.equal(await preferences.getAttribute('aria-expanded'),'true');
  assert.ok(await p.locator('#study-settings').isVisible());
+ assert.match(await p.locator('.study-entry-route [aria-current="step"]').innerText(),/Prática/);
  const topic=p.locator('#study-settings [name="topic"]');
  assert.ok(await topic.evaluate(el=>el===document.activeElement));
  await topic.fill('frações');
@@ -54,9 +61,9 @@ const assert=require('node:assert/strict'),http=require('node:http'),fs=require(
  assert.equal(await allTopics.getAttribute('aria-expanded'),'false');
  assert.ok(await p.locator('#learning-library').isHidden());
  assert.ok(await p.locator('.study-topic-grid').isVisible());
- await p.locator('#study-begin').click();assert.equal(await p.evaluate(()=>state.tool),'exercicios');while(await p.evaluate(()=>!learner.plan.finished)){const answer=await p.evaluate(()=>state.currentQuestion.correct);await p.locator(`[data-answer-index="${answer}"]`).click();if(await p.evaluate(()=>!learner.plan.finished))await p.locator('#new-exercise').click();}assert.ok(await p.locator('#study-result-title').isVisible());await p.locator('#review-study').click();assert.ok(await p.locator('#plan-result').isVisible());await p.locator('[data-study-home]').click();
+ await p.locator('#study-begin').click();assert.equal(await p.evaluate(()=>state.tool),'exercicios');while(await p.evaluate(()=>!learner.plan.finished)){const answer=await p.evaluate(()=>state.currentQuestion.correct);await p.locator(`[data-answer-index="${answer}"]`).click();if(await p.evaluate(()=>!learner.plan.finished))await p.locator('#new-exercise').click();}assert.ok(await p.locator('#study-result-title').isVisible());assert.equal(await p.locator('.study-stats dd').count(),3);await p.locator('#review-study').click();assert.ok(await p.locator('#plan-result').isVisible());await p.locator('[data-study-home]').click();
  p.once('dialog',d=>d.accept());await p.locator('.study-topic-card [data-learning-unit]').last().click();assert.equal(await p.evaluate(()=>state.tool),'resumo');assert.ok(await p.locator('#tool-resumo').isVisible());await p.locator('[data-study-home]').click();
- await p.locator('[data-tool="exercicios"]').click();assert.equal(await p.evaluate(()=>state.planPractice),false);assert.ok(await p.locator('#tool-exercicios').isVisible());await p.locator('[data-study-home]').click();await p.locator('[data-tool="resumo"]').click();assert.ok(await p.locator('#tool-resumo').isVisible());await p.locator('[data-study-home]').click();
+ await p.locator('[data-tool="exercicios"]').click();assert.equal(await p.evaluate(()=>state.planPractice),false);assert.ok(await p.locator('#practice-meter').isHidden());assert.ok(await p.locator('#tool-exercicios').isVisible());await p.locator('[data-study-home]').click();await p.locator('[data-tool="resumo"]').click();assert.ok(await p.locator('#tool-resumo').isVisible());await p.locator('[data-study-home]').click();
  await p.evaluate(()=>document.documentElement.style.fontSize='200%');assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'200% text overflow');await p.evaluate(()=>document.documentElement.style.fontSize='');await p.locator('[data-study-minutes="10"]').focus();await p.keyboard.press('Enter');assert.equal(await p.locator('[data-study-minutes="10"]').getAttribute('aria-pressed'),'true');assert.deepEqual(errors,[]);
  console.log('PASS visible subjects/time/topics/modes, preference persistence, active plan preservation, cancel subject switch, library search, direct topic start, guided completion, 3 widths × 2 themes, 200% text and keyboard.');
  }finally{await browser?.close();await new Promise(r=>server.close(r));}

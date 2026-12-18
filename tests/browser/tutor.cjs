@@ -92,7 +92,7 @@ const A='00000000-0000-4000-8000-000000000001',B='00000000-0000-4000-8000-000000
   assert.equal(illustrated.answer,'');
   await page.evaluate(()=>{learner.plan=null;state.currentQuestion=null;renderSummary();selectTool('resumo');});
   await page.waitForFunction(()=>!document.querySelector('#tutor-send').disabled);
-  assert.equal(await page.locator('#tutor-context strong').textContent(),await page.locator('#summary-content h3').textContent());
+  assert.equal(await page.locator('#tutor-context strong').textContent(),await page.locator('#summary-content .worked-example h3').textContent());
   assert.ok(calls.filter(c=>c.body.op==='state').at(-1).body.context.exerciseId);
   console.log('PASS imported text and image questions, selected answer, minimized switch and actual worked example');
   state.fail=true;await field.fill('Não entendi, explica de outro jeito.');await field.press('Enter');await page.locator('#tutor-retry').waitFor({state:'visible'});
