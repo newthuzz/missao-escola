@@ -88,7 +88,7 @@ export async function onRequest({request,env,waitUntil}) {
             }
             emit('start',{conversationId:reserved.conversation.id,context,requestId:body.requestId});
             const formats=await tutorStyles(base,publicKey,auth);
-            const result=await deadline(provider.run({messages:modelMessages(context,{summary,recent:memory.recent},message,answer,checks,formats),maxOutputTokens:3000,stream:true,signal:abort.signal}),15000,abort.signal);
+            const result=await deadline(provider.run({imageUrl:context.exercise?.media[0],messages:modelMessages(context,{summary,recent:memory.recent},message,answer,checks,formats),maxOutputTokens:3000,stream:true,signal:abort.signal}),context.exercise?.media.length?30000:15000,abort.signal);
             let text='';
             const append=chunk=>{if(!chunk)return;if(text.length+chunk.length>12000)throw Error('Output limit');text+=chunk;emit('delta',{text:chunk});};
             if(result instanceof ReadableStream){
@@ -102,7 +102,7 @@ export async function onRequest({request,env,waitUntil}) {
             if(!text.trim())throw Error('Empty model response');
             if(abort.signal.aborted)throw Error('Generation aborted');
             await rpc('finish',{request_id:body.requestId,response:text,summary,summary_seq:summarySeq});
-            emit('done',{conversationId:reserved.conversation.id,context,requestId:body.requestId,text,checks,model:selected.model,provider:selected.name});
+            emit('done',{conversationId:reserved.conversation.id,context,requestId:body.requestId,text,checks,model:provider.model||selected.model,provider:selected.name});
           }catch(error){
             await reader?.cancel().catch(()=>{});
             await rpc('fail',{request_id:body.requestId}).catch(()=>{});

@@ -1,18 +1,28 @@
-import {TutorError} from './tutor-shared.mjs';
+import {TutorError,withQuestionImage} from './tutor-shared.mjs';
 export const GROQ_MODEL='openai/gpt-oss-20b';
 const encoder=new TextEncoder();
+const VISION_MODEL='meta-llama/llama-4-scout-17b-16e-instruct';
 export function createGroq(key,model=GROQ_MODEL){
- return {async run({messages,maxOutputTokens,stream,signal,timeoutMs=stream?75000:24000}){
+ return {model,async run({messages,imageUrl,maxOutputTokens,stream,signal,timeoutMs=stream?75000:24000}){
   const lifetime=new AbortController(),abort=()=>lifetime.abort();
   if(signal?.aborted)abort();else signal?.addEventListener('abort',abort,{once:true});
   const timer=setTimeout(abort,timeoutMs);
   const cleanup=()=>{clearTimeout(timer);signal?.removeEventListener('abort',abort);};
   try{
-   const response=await fetch('https://api.groq.com/openai/v1/chat/completions',{
+   const request=(model,messages)=>fetch('https://api.groq.com/openai/v1/chat/completions',{
     method:'POST',signal:lifetime.signal,headers:{Authorization:`Bearer ${key}`,'Content-Type':'application/json'},
     body:JSON.stringify({model,messages,stream:Boolean(stream),max_completion_tokens:maxOutputTokens,
      ...(model.startsWith('openai/gpt-oss-')?{reasoning_effort:'low',include_reasoning:false}:{})})
    });
+   // GPT-OSS accepts text only. Use vision for illustrated exercises on the same
+   // provider. A rejected image/model can still be explained from the PDF text.
+   this.model=imageUrl&&model===GROQ_MODEL?VISION_MODEL:model;
+   let response=await request(this.model,imageUrl?withQuestionImage(messages,imageUrl,'groq'):messages);
+   if(imageUrl&&[400,403,404,413,415,422].includes(response.status)){
+     await response.body?.cancel();
+     this.model=model;
+     response=await request(model,messages);
+   }
    if(!response.ok){
     // Do not log the provider body: it can contain credentials or student text.
     console.error('Tutor Groq HTTP',response.status);

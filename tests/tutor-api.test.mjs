@@ -13,11 +13,16 @@ async function harness(run,options={}) {
    assert.match(url,/select=styles&tutor=eq.true/);assert.equal(init.headers.Authorization,'Bearer test-token');
    return Response.json(options.formats?[{styles:options.formats}]:[]);
   }
-  if(url.includes('/learner_backups'))return Response.json([{snapshot:{learner:{profile:{grade:7,name:'PRIVATE NAME'},...(options.diagnostic?{diagnostic:{questionIds:[q.id],finished:false}}:{})},progress:{events:[]}}}]);
+  if(url.includes('/learner_backups'))return Response.json([{snapshot:{learner:{profile:{grade:options.grade||7,name:'PRIVATE NAME'},...(options.diagnostic?{diagnostic:{questionIds:[q.id],finished:false}}:{})},progress:{events:[]}}}]);
   if(url==='https://api.groq.com/openai/v1/chat/completions'){
    const body=JSON.parse(init.body);inputs.push({model:body.model,input:{stream:body.stream,messages:body.messages},body});
    assert.equal(init.headers.Authorization,'Bearer private-groq-test-key');
-   assert.equal(body.model,'openai/gpt-oss-20b');assert.equal(body.include_reasoning,false);assert.equal(body.reasoning_effort,'low');
+   if(Array.isArray(body.messages.at(-1).content)){
+    assert.match(body.model,/llama-4-scout/);
+    if(options.rejectImage)return Response.json({error:'unsupported image'},{status:400});
+   }else{
+    assert.equal(body.model,'openai/gpt-oss-20b');assert.equal(body.include_reasoning,false);assert.equal(body.reasoning_effort,'low');
+   }
    assert.equal(body.max_completion_tokens,body.stream?3000:1400);
    if(options.providerError)return Response.json({error:{message:'secret provider body'}},{status:429});
    if(!body.stream)return Response.json({choices:[{message:{content:'Resumo contextual'},finish_reason:'stop'}]});
@@ -125,3 +130,27 @@ for(const authorized of [false,true])test('Only authorized style choices reach t
  assert.doesNotMatch(sent,/attendance|injected-format/);
  assert.doesNotMatch(JSON.stringify(calls),/injected-format|uma ideia por passo/);
 },{formats:authorized?['simple','injected-format']:null}));
+
+for(const groq of [true,false]){
+ test('PDF exercise includes the question crop and text on '+(groq?'Groq':'OpenAI'),()=>harness(async({handle,inputs})=>{
+  const item=questions.get('pdf-mat500-019');
+  const request={...payload,context:{exerciseId:item.id,version:item.revision,mode:'study',media:['https://forged.example']}};
+  const result=await(await handle(request)).text();
+  assert.match(result,/event: done/);
+  const messages=inputs[0].input.messages;
+  assert.match(JSON.stringify(messages),/parábola/);
+  assert.doesNotMatch(JSON.stringify(messages),/forged.example|-r.webp/);
+  const [text,image]=messages.at(-1).content;
+  assert.match(text.text,/Pq essa conta/);
+  assert.equal(groq?image.image_url.url:image.image_url,'https://missao-escola.arthur-m2602.workers.dev/assets/questoes/mat500-019.webp');
+ },{groq,grade:12}));
+}
+test('unsupported image falls back to the same provider with the transcript and no image attachment',()=>harness(async({handle,inputs,calls})=>{
+ const item=questions.get('pdf-mat500-019');
+ const result=await(await handle({...payload,context:{exerciseId:item.id,version:item.revision,mode:'study'}})).text();
+ assert.match(result,/event: done/);
+ assert.equal(inputs.length,2);
+ assert.equal(typeof inputs[1].body.messages.at(-1).content,'string');
+ assert.match(JSON.stringify(inputs[1].body.messages),/parábola/);
+ assert.equal(calls.filter(c=>c.p_op==='reserve').length,1);
+},{groq:true,grade:12,rejectImage:true}));

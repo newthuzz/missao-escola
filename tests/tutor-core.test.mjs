@@ -9,6 +9,7 @@ test('server exercise IDs and versions match the real browser bank',()=>{
  const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8'),context=vm.createContext({});
  const script=[...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(m=>m[1]).find(s=>s.includes('root.Curriculum=data'));
  vm.runInContext(script,context);vm.runInContext(fs.readFileSync(new URL('../study-content.js',import.meta.url),'utf8'),context);
+ vm.runInContext(fs.readFileSync(new URL('../imported-questions.js',import.meta.url),'utf8'),context);
  assert.equal(context.Curriculum.questions.length,questions.size);
  for(const current of context.Curriculum.questions)assert.equal(questions.get(current.id)?.revision,exerciseVersion(current),current.id);
 });
@@ -50,4 +51,25 @@ test('free text, followups and topic changes reach the model without command rou
   assert.ok(messages.some(m=>m.role==='user'&&m.content.startsWith(message)));assert.ok(messages.some(m=>m.content.includes('18 por 3')));
  }
  // This proves transport and context handling, not real-model semantic quality.
+});
+
+test('imported questions use canonical text or PDF transcripts with only the statement image',()=>{
+ const imported=[...questions.values()].filter(q=>q.sourceNumber);
+ assert.ok(imported.length>1200);
+ for(const q of imported){
+  const input={exerciseId:q.id,version:q.revision,mode:'diagnostic'};
+  const {exercise,mode}=authorizedContext(input,{learner:{selectedGrade:12}});
+  assert.equal(mode,'diagnostic');
+  assert.equal(exercise.answer,undefined);
+  assert.equal(exercise.explanation,undefined);
+  assert.deepEqual(exercise.choices,q.answers);
+  if(q.questionImage){
+   assert.ok(fs.existsSync(new URL('../'+q.questionImage,import.meta.url)));
+   assert.ok(exercise.statement.length>40&&exercise.statement!==q.question);
+   assert.deepEqual(exercise.media,[new URL(q.questionImage,'https://missao-escola.arthur-m2602.workers.dev').href]);
+  }else{
+   assert.equal(exercise.statement,q.question);
+   assert.deepEqual(exercise.media,[]);
+  }
+ }
 });

@@ -22,11 +22,15 @@ Em celulares, os botões de tutor e perfil ficam acima da navegação inferior. 
 
 O navegador envia somente ID, versão e modo, além da pergunta e da resposta informada pelo aluno. A versão inclui enunciado, alternativas, gabarito, explicação e dicas; mudanças editoriais relevantes separam a conversa anterior. O gabarito existente no banco público do app é usado localmente para calcular a versão, mas não é aceito do cliente como verdade pelo backend.
 
-`scripts/build-tutor-catalog.mjs` gera o catálogo do servidor a partir dos bancos reais de `index.html` e `study-content.js`. O backend consulta esse catálogo pelo ID e rejeita versões antigas, IDs inexistentes e questões acima da faixa do perfil salvo. O perfil é lido do backup privado do usuário, sem enviar nome, e-mail ou idade ao modelo. O contexto contém o ano escolar e a ilha correspondente ao XP salvo; as ilhas continuam sendo marcos de progresso, não disciplinas.
+`scripts/build-tutor-catalog.mjs` gera o catálogo do servidor a partir dos bancos de `index.html`, `study-content.js` e `imported-questions.js`. O backend consulta esse catálogo pelo ID e rejeita versões antigas, IDs inexistentes e questões acima da faixa do perfil salvo. O perfil é lido do backup privado do usuário, sem enviar nome, e-mail ou idade ao modelo. O contexto contém o ano escolar e a ilha correspondente ao XP salvo; as ilhas continuam sendo marcos de progresso, não disciplinas.
 
 Prática, exemplo resolvido e teste inicial são identificados pelas funções reais da aplicação. A seleção do aluno acompanha a pergunta. Durante o diagnóstico, a ajuda é conceitual e o gabarito não integra o contexto do modelo. Um diagnóstico ainda ativo no backup também impõe essa restrição, mesmo se o cliente solicitar modo de estudo.
 
-O banco atual contém perguntas textuais de múltipla escolha, sem anexos de imagem/gráfico. Não foram inventadas mídias ausentes. Perguntas abertas e discursivas podem ser fornecidas no texto livre, com a resposta no campo opcional. Isso não cria notas oficiais nem transforma o banco existente em uma plataforma de provas discursivas.
+Em exercícios com imagem, o servidor usa o recorte do enunciado em `assets/questoes` e a transcrição de `server/tutor-pdf-text.json`. Essa transcrição vem da camada de texto dos PDFs e pode perder detalhes de gráficos, frações e fórmulas. Ao importar novas imagens, inclua o texto pela mesma chave da questão. O navegador não envia capturas da tela. A função constrói a URL pública do enunciado com o domínio do Missão Escola em `server/tutor-core.mjs`. Se o endereço do site mudar, atualize esse domínio.
+
+Com a Groq padrão, questões ilustradas usam o modelo de visão Llama 4 Scout. Se o provedor recusar o anexo ou esse modelo, o tutor pode usar o texto extraído com o modelo configurado. O envio de imagens usa o mesmo provedor da conversa. O diagnóstico continua sem acesso a resolução e gabarito.
+
+Perguntas abertas e discursivas podem ser fornecidas no texto livre, com a resposta no campo opcional. Isso não cria notas oficiais nem transforma o banco existente em uma plataforma de provas discursivas.
 
 A troca de exercício ou conta aborta a requisição e invalida seu identificador de geração na interface. Uma resposta antiga não pode preencher o chat da nova questão. O backend cancela a leitura do stream e sinaliza o cancelamento da chamada HTTP à OpenAI quando há desconexão; isso não garante estorno de processamento já realizado pelo provedor. Minimizar e reabrir preserva a conversa quando o contexto continua o mesmo.
 

@@ -672,6 +672,10 @@ var allEssayTopics = [...essayTopics, ...previousEssayTopics];
 
 // server/tutor-shared.mjs
 var MODEL = "gpt-5-mini";
+function withQuestionImage(messages, url, provider) {
+  const index = messages.findLastIndex((m) => m.role === "user");
+  return messages.map((m, i) => i !== index ? m : { ...m, content: provider === "groq" ? [{ type: "text", text: m.content }, { type: "image_url", image_url: { url } }] : [{ type: "input_text", text: m.content }, { type: "input_image", image_url: url }] });
+}
 var TutorError = class extends Error {
   constructor(message, status = 400) {
     super(message);
@@ -682,7 +686,7 @@ var TutorError = class extends Error {
 // server/tutor-openai.mjs
 var encoder = new TextEncoder();
 function createOpenAI(key) {
-  return { async run({ messages, maxOutputTokens, stream, signal, timeoutMs = stream ? 75e3 : 24e3 }) {
+  return { async run({ messages, imageUrl, maxOutputTokens, stream, signal, timeoutMs = stream ? 75e3 : 24e3 }) {
     const lifetime = new AbortController();
     const abort = () => lifetime.abort();
     if (signal?.aborted) abort();
@@ -694,7 +698,7 @@ function createOpenAI(key) {
     };
     let response;
     try {
-      response = await fetch("https://api.openai.com/v1/responses", {
+      const request = (messages2) => fetch("https://api.openai.com/v1/responses", {
         method: "POST",
         signal: lifetime.signal,
         headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
@@ -703,11 +707,16 @@ function createOpenAI(key) {
           store: false,
           stream: Boolean(stream),
           reasoning: { effort: "low" },
-          instructions: messages.filter((m) => m.role === "system").map((m) => m.content).join("\n\n"),
-          input: messages.filter((m) => m.role !== "system").map((m) => ({ role: m.role, content: m.content })),
+          instructions: messages2.filter((m) => m.role === "system").map((m) => m.content).join("\n\n"),
+          input: messages2.filter((m) => m.role !== "system").map((m) => ({ role: m.role, content: m.content })),
           max_output_tokens: maxOutputTokens
         })
       });
+      response = await request(imageUrl ? withQuestionImage(messages, imageUrl, "openai") : messages);
+      if (imageUrl && [400, 413, 415, 422].includes(response.status)) {
+        await response.body?.cancel();
+        response = await request(messages);
+      }
       if (!response.ok) {
         console.error("Tutor OpenAI HTTP", response.status);
         throw new TutorError(response.status === 429 ? "O servi\xE7o de IA atingiu um limite de uso. Tente novamente mais tarde." : "O servi\xE7o de IA est\xE1 indispon\xEDvel. Tente novamente mais tarde.", 502);
@@ -789,8 +798,9 @@ function createOpenAI(key) {
 // server/tutor-groq.mjs
 var GROQ_MODEL = "openai/gpt-oss-20b";
 var encoder2 = new TextEncoder();
+var VISION_MODEL = "meta-llama/llama-4-scout-17b-16e-instruct";
 function createGroq(key, model = GROQ_MODEL) {
-  return { async run({ messages, maxOutputTokens, stream, signal, timeoutMs = stream ? 75e3 : 24e3 }) {
+  return { model, async run({ messages, imageUrl, maxOutputTokens, stream, signal, timeoutMs = stream ? 75e3 : 24e3 }) {
     const lifetime = new AbortController(), abort = () => lifetime.abort();
     if (signal?.aborted) abort();
     else signal?.addEventListener("abort", abort, { once: true });
@@ -800,18 +810,25 @@ function createGroq(key, model = GROQ_MODEL) {
       signal?.removeEventListener("abort", abort);
     };
     try {
-      const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      const request = (model2, messages2) => fetch("https://api.groq.com/openai/v1/chat/completions", {
         method: "POST",
         signal: lifetime.signal,
         headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
         body: JSON.stringify({
-          model,
-          messages,
+          model: model2,
+          messages: messages2,
           stream: Boolean(stream),
           max_completion_tokens: maxOutputTokens,
-          ...model.startsWith("openai/gpt-oss-") ? { reasoning_effort: "low", include_reasoning: false } : {}
+          ...model2.startsWith("openai/gpt-oss-") ? { reasoning_effort: "low", include_reasoning: false } : {}
         })
       });
+      this.model = imageUrl && model === GROQ_MODEL ? VISION_MODEL : model;
+      let response = await request(this.model, imageUrl ? withQuestionImage(messages, imageUrl, "groq") : messages);
+      if (imageUrl && [400, 403, 404, 413, 415, 422].includes(response.status)) {
+        await response.body?.cancel();
+        this.model = model;
+        response = await request(model, messages);
+      }
       if (!response.ok) {
         console.error("Tutor Groq HTTP", response.status);
         throw new TutorError(response.status === 429 ? "A Groq atingiu o limite de uso. Aguarde um pouco e tente novamente." : response.status === 401 ? "A chave da Groq n\xE3o foi aceita. Confira GROQ_API_KEY no Supabase." : response.status === 403 || response.status === 404 ? "O modelo n\xE3o est\xE1 dispon\xEDvel nesta conta Groq. Confira GROQ_MODEL no Supabase." : "N\xE3o foi poss\xEDvel obter uma resposta da Groq. Tente novamente.", 502);

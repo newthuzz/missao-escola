@@ -14,18 +14,27 @@
       if(q&&Number.isInteger(state.diagnosticAnswer))answer=q.answers[state.diagnosticAnswer];
     }else if(state.page==='aprendizagem'){
       if(state.tool==='exercicios')q=state.currentQuestion;
-      if(state.tool==='resumo')q=A.question(learner.plan?.exampleId)||state.currentQuestion;
+      if(state.tool==='resumo')q=A.question(state.summaryQuestionId);
       mode=q?'study':'general';
-      if(q&&lastAnswer?.id===q.id)answer=q.answers[lastAnswer.index]||'';
+      if(state.tool==='exercicios'&&q){
+        const index=lastAnswer?.id===q.id?lastAnswer.index:state.planPractice?learner.plan?.attempts?.[q.id]?.firstAnswer:null;
+        if(Number.isInteger(index))answer=q.answers[index]||'';
+      }
     }
-    if(q?.sourceNumber)return {mode:'general',question:null,studentAnswer:''};
     return {mode,question:q?{id:q.id,unitId:q.unitId,subject:q.subject,level:q.level,question:q.question,answers:q.answers||[],correct:q.correct,explanation:q.explanation,hints:q.hints||[]}:null,studentAnswer:answer};
   };
   const changed=()=>window.dispatchEvent(new CustomEvent('missao-study-context'));
   for(const name of ['renderQuestion','renderDiagnostic','renderSummary','navigate','selectTool','answerQuestion']){
     const previous=window[name];if(typeof previous!=='function')continue;
-    window[name]=function(...args){if(name==='answerQuestion'&&state.currentQuestion&&!state.answered)lastAnswer={id:state.currentQuestion.id,index:args[0]};const result=previous.apply(this,args);changed();return result;};
+    window[name]=function(...args){
+      if(name==='answerQuestion'&&state.currentQuestion&&!state.answered)lastAnswer={id:state.currentQuestion.id,index:args[0]};
+      const result=previous.apply(this,args);
+      if(name==='renderQuestion'&&lastAnswer?.id!==state.currentQuestion?.id)lastAnswer=null;
+      changed();
+      return result;
+    };
   }
+  window.addEventListener('missao-account-change',()=>{lastAnswer=null;});
   document.addEventListener('click',event=>{if(event.target.closest('[data-diagnostic-answer]'))changed();});
   window.TutorStudy=Object.freeze({snapshot,returnContext:()=>({page:state.page}),restoreContext(saved){const q=A.question(saved?.questionId);if(state.page!=='aprendizagem'||!q||!A.eligible(learner,q.subject).some(item=>item.id===q.id))return;if(learner.plan?.started&&!learner.plan.finished){window.resumeStudy?.(false);return;}state.subject=q.subject;learner.selectedSubject=q.subject;state.currentQuestion=q;state.planPractice=false;renderQuestion();selectTool('exercicios');},markHelped(id){if(id&&state.currentQuestion?.id===id&&state.page==='aprendizagem'){state.helped=true;if(state.planPractice&&learner.plan){learner.plan.hintedIds=[...new Set([...(learner.plan.hintedIds||[]),id])];saveLearner();}}}});
   const css=document.createElement('link');css.rel='stylesheet';css.href='./tutor.css';document.head.append(css);

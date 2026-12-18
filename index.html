@@ -1039,6 +1039,7 @@ function renderPlan(){
 function renderSummary(){
  const p=learner.plan&&learner.plan.subject===state.subject?learner.plan:null;
  const q=p?A.question(p.exampleId):state.currentQuestion||A.select(learner,state.subject,today,{level:state.difficulty});
+ state.summaryQuestionId=q?.id||null;
  if(!q){$('summary-content').innerHTML='<div class="example-card"><h2>Escolha uma matéria e um nível disponível.</h2><p>Você pode ajustar seu ano no perfil ou voltar ao nível adaptativo.</p></div>';return;}
  $('summary-content').innerHTML=`<article class="example-card"><span class="section-kicker">CONCEITO EM AÇÃO · ${subjectName(q.subject).toUpperCase()}</span><h2>${q.skill}</h2><p>Um exemplo resolvido para observar o caminho. Depois, explique com suas palavras e tente uma prática.</p><div class="worked-example"><span class="section-kicker">VAMOS PENSAR NESTA SITUAÇÃO</span><h3>${esc(q.question)}</h3>${studyQuestionImage(q)}${studyQuestionSource(q)}<p>${esc(q.explanation)}</p>${studySolutionImage(q)}</div><div class="example-instructions"><span>✦</span><div>O que a pergunta pede? Que informação ajuda a chegar à resposta? Como você explicaria o raciocínio a outra pessoa?</div></div><button class="primary-button" id="complete-summary" ${p&&!p.started?'disabled':''}>${p?.reviewed?'Ir para a prática →':'Entendi, ir para a prática →'}</button>${p&&!p.started?'<p>Inicie seu estudo dirigido antes de registrar esta etapa.</p>':''}</article>`;
 

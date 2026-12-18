@@ -1,7 +1,7 @@
-import {MODEL,TutorError} from './tutor-shared.mjs';
+import {MODEL,TutorError,withQuestionImage} from './tutor-shared.mjs';
 const encoder=new TextEncoder();
 export function createOpenAI(key) {
-  return {async run({messages,maxOutputTokens,stream,signal,timeoutMs=stream?75000:24000}) {
+  return {async run({messages,imageUrl,maxOutputTokens,stream,signal,timeoutMs=stream?75000:24000}) {
     const lifetime=new AbortController();
     const abort=()=>lifetime.abort();
     if(signal?.aborted)abort();else signal?.addEventListener('abort',abort,{once:true});
@@ -9,12 +9,17 @@ export function createOpenAI(key) {
     const cleanup=()=>{clearTimeout(timer);signal?.removeEventListener('abort',abort);};
     let response;
     try {
-      response=await fetch('https://api.openai.com/v1/responses',{method:'POST',signal:lifetime.signal,
+      const request=messages=>fetch('https://api.openai.com/v1/responses',{method:'POST',signal:lifetime.signal,
         headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
         body:JSON.stringify({model:MODEL,store:false,stream:Boolean(stream),reasoning:{effort:'low'},
           instructions:messages.filter(m=>m.role==='system').map(m=>m.content).join('\n\n'),
           input:messages.filter(m=>m.role!=='system').map(m=>({role:m.role,content:m.content})),
           max_output_tokens:maxOutputTokens})});
+      response=await request(imageUrl?withQuestionImage(messages,imageUrl,'openai'):messages);
+      if(imageUrl&&[400,413,415,422].includes(response.status)){
+        await response.body?.cancel();
+        response=await request(messages);
+      }
       if(!response.ok){console.error('Tutor OpenAI HTTP',response.status);throw new TutorError(response.status===429?'O serviço de IA atingiu um limite de uso. Tente novamente mais tarde.':'O serviço de IA está indisponível. Tente novamente mais tarde.',502);}
       if(!stream){
         const result=await response.json();

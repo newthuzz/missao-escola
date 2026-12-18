@@ -88,7 +88,7 @@ export function mountTutor(launcher) {
   }
   function showMessages(messages){
     log.replaceChildren();
-    if(!messages.length){const p=document.createElement('p');p.className='tutor-empty';p.textContent='Qual é a sua dúvida? Se for uma atividade de fora do site, inclua o enunciado.';log.append(p);}
+    if(!messages.length){const p=document.createElement('p');p.className='tutor-empty';p.textContent=descriptor.question&&!viewingHistory?'Estou acompanhando esta questão. Em qual parte você quer ajuda?':'Qual é a sua dúvida? Se for uma atividade de fora do site, inclua o enunciado.';log.append(p);}
     for(const m of messages){const node=bubble(m.role,m.content);if(m.role==='assistant')renderMath(node.body,m.content);}
     log.scrollTop=log.scrollHeight;
   }
@@ -164,7 +164,8 @@ export function mountTutor(launcher) {
   panel.addEventListener('submit',event=>{
     event.preventDefault();const message=field.value.trim();if(!message||busy||viewingHistory||!ready)return;
     if(!user){status('Entre na sua conta para enviar sua pergunta.');return;}
-    const payload={message,answer:answerField.value.trim()||window.TutorStudy.snapshot().studentAnswer||'',requestId:crypto.randomUUID(),context:descriptor.context};
+    if(syncContext()){load();return;}
+    const payload={message,answer:answerField.value.trim()||descriptor.studentAnswer||'',requestId:crypto.randomUUID(),context:descriptor.context};
     field.value='';fitMessage();send(payload);
   });
   function fitMessage(){field.style.height='auto';field.style.height=Math.min(96,field.scrollHeight+2)+'px';}
@@ -195,16 +196,21 @@ export function mountTutor(launcher) {
   });
   $('tutor-history').addEventListener('change',()=>{const id=$('tutor-history').value;$('tutor-tools').hidden=true;$('tutor-options').setAttribute('aria-expanded','false');cancel();viewingHistory=Boolean(id);showMessages([]);load(id||null);});
   panel.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();toggle(false);}});
-  window.addEventListener('missao-study-context',()=>{
-    const next=read(),key=contextKey(next.context);descriptor=next;
-    if(key===signature)return;signature=key;cancel();viewingHistory=false;conversationId=null;field.value='';answerField.value='';fitMessage();showMessages([]);contextLabel();controls();if(!panel.hidden)load();
-  });
+  function syncContext(){
+    descriptor=read();
+    const key=contextKey(descriptor.context);
+    if(key===signature)return false;
+    signature=key;cancel();viewingHistory=false;conversationId=null;
+    field.value='';answerField.value='';fitMessage();showMessages([]);contextLabel();controls();
+    return true;
+  }
+  window.addEventListener('missao-study-context',()=>{if(syncContext()&&!panel.hidden)load();});
   window.addEventListener('missao-account-change',()=>{
     const next=getAccountUser();if(next===user)return;cancel();user=next;viewingHistory=false;conversationId=null;threads=[];field.value='';answerField.value='';fitMessage();showMessages([]);listThreads();controls();if(!panel.hidden)load();
   });
   function toggle(force){
     const open=force??panel.hidden;panel.hidden=!open;launcher.setAttribute('aria-expanded',String(open));launcher.setAttribute('aria-label',open?'Minimizar Tutor IA':'Abrir Tutor IA');
-    if(open){descriptor=read();signature=contextKey(descriptor.context);if((!conversationId||!ready)&&!busy)load();if(matchMedia('(pointer: coarse)').matches)panel.focus({preventScroll:true});else if(user&&ready)field.focus();else panel.focus({preventScroll:true});}else launcher.focus();
+    if(open){syncContext();if((!conversationId||!ready)&&!busy)load();if(matchMedia('(pointer: coarse)').matches)panel.focus({preventScroll:true});else if(user&&ready)field.focus();else panel.focus({preventScroll:true});}else launcher.focus();
   }
   window.addEventListener('missao-account-ready',()=>{let saved;try{saved=JSON.parse(sessionStorage.getItem('missao-tutor-return'));sessionStorage.removeItem('missao-tutor-return');}catch{}if(!saved||!getAccountUser())return;window.navigate(saved.page||'aprendizagem');window.TutorStudy.restoreContext?.(saved);toggle(true);});
   contextLabel();controls();showMessages([]);
