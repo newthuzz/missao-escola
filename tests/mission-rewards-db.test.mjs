@@ -11,6 +11,8 @@ try {
  await db.exec(sql('migrations/20261130150129_mission_rewards_studio.sql'));
  await db.exec(sql('migrations/20261216161812_rewards_prices.sql'));
  await db.exec(sql('migrations/20261216162327_daily_chest.sql'));
+ await db.exec(sql('schema.sql'));
+ await db.exec(sql('migrations/20261218142500_study_mission_mp.sql'));
  const prices=(await db.query('select code,cost from mission_rewards.studio_items()')).rows;
  const site=readFileSync(new URL('../index.html',import.meta.url),'utf8');
  assert.equal(prices.length,17);
@@ -165,6 +167,24 @@ try {
  await db.query('insert into auth.sessions(id,user_id) values($1,$2)',[session,ids.student]);
  await db.query("select set_config('request.jwt.claims',$1,false)",[JSON.stringify({session_id:session})]);
  assert.equal((await student('balance')).balance,135);
+ const {study_date:studyDate}=(await db.query("select to_char(now() at time zone 'America/Sao_Paulo','YYYY-MM-DD') as study_date")).rows[0];
+ const events=[
+  ...['central','revisao','praticar','organizar'].map(code=>({
+   id:studyDate+':mission:'+code,date:studyDate,kind:'mission'
+  })),
+  ...['fim','resumo','questao'].map(kind=>({date:studyDate,kind}))
+ ];
+ const saveStudy=(records,revision)=>asUser(db,ids.student,()=>db.query(
+  'select revision from public.save_learner_backup($1,$2)',
+  [JSON.stringify({progress:{events:records},learner:{},routine:{}}),revision]
+ ));
+ await saveStudy(events.slice(0,4),0);
+ assert.equal((await student('balance')).balance,135);
+ await saveStudy(events,1);
+ assert.equal((await student('balance')).balance,150);
+ await saveStudy([...events,{kind:'mission',date:studyDate,id:studyDate+':mission:other'}],2);
+ assert.equal((await student('balance')).balance,150);
+ assert.equal((await student('state')).history.filter(row=>row.description.startsWith('Missão de estudo · ')).length,3);
  await db.query('delete from auth.sessions where id=$1',[session]);
  await assert.rejects(()=>student('balance'),error=>error.code==='42501');
  console.log('PASS Mission Rewards SQL: verified activity and personalized goal, duplicates, rules and school projects, reserve/stock/status/refund/delivery, ownership, admin audit, demo isolation, revoked session.');

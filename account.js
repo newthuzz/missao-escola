@@ -156,7 +156,12 @@ function startSync(){
   readMeta:()=>{try{return JSON.parse(localStorage.getItem(META_KEY));}catch{return null;}},
   writeMeta:value=>localStorage.setItem(META_KEY,JSON.stringify(value)),canApply,onStatus:showSync,
   fetchRemote:async()=>{const access=await token();if(session?.user?.id!==id)throw Error('A conta foi alterada.');const rows=await request('/rest/v1/learner_backups?select=snapshot,revision,updated_at',{token:access});if(session?.user?.id!==id)throw Error('A conta foi alterada.');backup=rows[0]||null;return backup;},
-  saveRemote:async(value,revision)=>{const access=await token();if(session?.user?.id!==id)throw Error('A conta foi alterada.');const rows=await saveBackup(access,value,revision);if(session?.user?.id!==id)throw Error('A conta foi alterada.');backup=rows[0]||null;return rows;}
+  saveRemote:async(value,revision)=>{const access=await token();if(session?.user?.id!==id)throw Error('A conta foi alterada.');const rows=await saveBackup(access,value,revision);if(session?.user?.id!==id)throw Error('A conta foi alterada.');backup=rows[0]||null;
+   if(value.progress?.events?.some(event=>event.date===J.dateKey()&&event.kind==='mission'&&
+    J.fixedMissions.some(mission=>mission.auto&&event.id===event.date+':mission:'+mission.id))){
+    window.dispatchEvent(new Event('missao-study-missions-synced'));
+   }
+   return rows;}
  });return sync.tick();
 }
 let mirrorQueued=false;

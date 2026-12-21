@@ -418,6 +418,10 @@ export async function openProgramMissions(){
  }
  selectSection('missions',true);
 }
+window.addEventListener('missao-study-missions-synced',()=>{
+ refreshStudio();
+ if(state.page==='recompensas'&&mode==='real'&&stateData)void refresh().catch(()=>{});
+});
 function refreshStudio(){
  if(getAccountUser())void syncStudio('studio_state').catch(()=>{});
 }
