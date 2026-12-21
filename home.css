@@ -253,12 +253,12 @@ html[data-theme="dark"] .op-card {--label:color-mix(in srgb,var(--tone) 57%,whit
  .op-card {grid-template-columns:minmax(0,1fr)}
 }
 @media(min-width:761px) {
- body:is([data-screen="oportunidades"],[data-screen="apoio"],[data-screen="missoes"]) .sidebar {max-width:44vw}
- body:is([data-screen="oportunidades"],[data-screen="apoio"],[data-screen="missoes"]) .profile-dock {max-width:calc(44vw - 2rem)}
- body:is([data-screen="oportunidades"],[data-screen="apoio"],[data-screen="missoes"]) #tutor-launcher {right:6px;width:46px;height:46px;min-height:0;padding:4px;border-radius:50%;justify-content:center}
- body:is([data-screen="oportunidades"],[data-screen="apoio"],[data-screen="missoes"]) #tutor-launcher>span:first-child {width:32px;height:36px}
- body:is([data-screen="oportunidades"],[data-screen="apoio"],[data-screen="missoes"]) #tutor-launcher>span:nth-child(2) {display:none}
- #page-oportunidades,#page-apoio,#page-missoes,body:is([data-screen="oportunidades"],[data-screen="apoio"],[data-screen="missoes"]) .app-footer {padding-right:clamp(0px,calc(760px - 50vw),40px)}
+ body:is([data-screen="oportunidades"],[data-screen="apoio"],[data-screen="missoes"],[data-screen="rotina"]) .sidebar {max-width:44vw}
+ body:is([data-screen="oportunidades"],[data-screen="apoio"],[data-screen="missoes"],[data-screen="rotina"]) .profile-dock {max-width:calc(44vw - 2rem)}
+ body:is([data-screen="oportunidades"],[data-screen="apoio"],[data-screen="missoes"],[data-screen="rotina"]) #tutor-launcher {right:6px;width:46px;height:46px;min-height:0;padding:4px;border-radius:50%;justify-content:center}
+ body:is([data-screen="oportunidades"],[data-screen="apoio"],[data-screen="missoes"],[data-screen="rotina"]) #tutor-launcher>span:first-child {width:32px;height:36px}
+ body:is([data-screen="oportunidades"],[data-screen="apoio"],[data-screen="missoes"],[data-screen="rotina"]) #tutor-launcher>span:nth-child(2) {display:none}
+ #page-oportunidades,#page-apoio,#page-missoes,#page-rotina,body:is([data-screen="oportunidades"],[data-screen="apoio"],[data-screen="missoes"],[data-screen="rotina"]) .app-footer {padding-right:clamp(0px,calc(760px - 50vw),40px)}
 }
 
 /* Rede de Apoio */
