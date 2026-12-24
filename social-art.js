@@ -53,9 +53,37 @@ export function avatar(value='fox',{figure=false,headOnly=false,look={},animated
  if(headOnly)return `<svg viewBox="0 0 160 ${floatingModels.has(id)?160:124}" preserveAspectRatio="xMidYMid meet" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="${uid}-fur" x2=".8" y2="1"><stop stop-color="${base}"/><stop offset="1" stop-color="${shade}"/></linearGradient><linearGradient id="${uid}-visor" x2="1" y2="1"><stop stop-color="${ink}"/><stop offset="1" stop-color="${shade}"/></linearGradient></defs>${art}${extra}</svg>`;
  return `<svg viewBox="0 0 160 160" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="${uid}-bg" x2="1" y2="1"><stop stop-color="${ink}"/><stop offset="1" stop-color="${shade}"/></linearGradient><linearGradient id="${uid}-fur" x2=".8" y2="1"><stop stop-color="${base}"/><stop offset="1" stop-color="${shade}"/></linearGradient><linearGradient id="${uid}-visor" x2="1" y2="1"><stop stop-color="${ink}"/><stop offset="1" stop-color="${shade}"/></linearGradient><clipPath id="${uid}-clip"><circle cx="80" cy="80" r="78"/></clipPath></defs><g clip-path="url(#${uid}-clip)"><circle cx="80" cy="80" r="79" fill="url(#${uid}-bg)"/><circle cx="80" cy="71" r="55" fill="${base}" opacity=".16"/><circle cx="80" cy="80" r="70" fill="none" stroke="${cream}" stroke-opacity=".2"/><path d="m18 103 18-19 13 15m64 30 15-19 20 18" fill="none" stroke="${cream}" opacity=".18"/><g fill="${cream}" opacity=".8"><circle cx="26" cy="45" r="2"/><circle cx="135" cy="103" r="2"/><path d="m128 26 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z"/></g><ellipse cx="80" cy="151" rx="51" ry="9" fill="${ink}" opacity=".35"/>${art}${extra}</g><circle cx="80" cy="80" r="78" fill="none" stroke="${cream}" stroke-opacity=".4" stroke-width="2"/></svg>`;
 }
+// The skyline fills the available width. The landmark keeps its proportions on narrow cards.
+const scenes={
+ aurora:['#70cddc','#ffe3ac','#67b4a9','#297c83','#164e60',
+  '<path fill="#fff4d2" d="M-18 2L-10-66H10L18 2Z"/><path fill="#dc6047" d="M-14-31H14L16-16H-16ZM-16-62V-77L0-89L16-77V-62Z"/><path fill="#204c61" d="M-21-65H21V-60H-21ZM-5 2V-13H5V2Z"/><path fill="#ffef99" d="M-9-75H9V-65H-9Z"/><path fill="#fff9b8" opacity=".42" d="M-8-71L-190-92V-50Z"/>'],
+ forest:['#449b9d','#cdeab3','#62a787','#227064','#114447',
+  '<path fill="#b76942" d="M-40 2V-34L-13-61L17-34V2Z"/><path fill="#ffd889" d="M-27-25H-13V-9H-27ZM-2-25H9V2H-2Z"/><path fill="#244550" d="M-54-30L-14-72L29-30H16L-14-58L-41-30ZM9-49V-72H18V-40Z"/><path d="M13-79Q-2-90 16-101" stroke="#fff" opacity=".6" stroke-width="5" stroke-linecap="round" fill="none"/>'],
+ crystal:['#7664bc','#ffc6dc','#987bcc','#61539d','#393774',
+  '<path fill="#c1f6ff" d="M-14 4L-24-64L0-100L20-68L10 4Z"/><path fill="#938af4" d="M0-100L3-51L20-68L10 4H-7L3-51L-24-64Z"/><path fill="#ffc6ef" d="M-34 4L-58-35L-51-59L-29-48L-14 4ZM20 4L32-42L53-52L57-33L39 4Z"/><path fill="#bd87ee" d="M-51-59L-43-26L-29-48L-14 4H-26ZM53-52L31 4H39L57-33Z"/>'],
+ cosmos:['#142749','#776ab5','#565398','#383e77','#192b54',
+  '<path fill="#879bd4" d="M-39 2V-40H39V2Z"/><path fill="#d1def8" d="M-39-40A39 39 0 0 1 39-40Z"/><path fill="#34436e" d="M-45-44H45V-37H-45ZM-22-44Q-22-75 0-79Q-8-69-7-44Z"/><path stroke="#233659" stroke-width="13" d="M-10-61L-58-90"/><path stroke="#8bb6ee" stroke-width="9" d="M-51-99L-65-77"/><path stroke="#ffdf97" stroke-width="12" d="M-21-21H-11M-3-21H7M15-21H25"/>']
+};
 export function landscape(value='aurora'){
- const id=covers[value]?value:'aurora',pal={aurora:['#bce4ca','#f9d779','#79b799','#397f72'],forest:['#a4d9c6','#e7efaf','#4e9b89','#286762'],crystal:['#d9d1ef','#fff0c1','#9b91c9','#625a9e'],cosmos:['#27385a','#f3daa0','#7279ab','#444d7a']}[id];
- return `<svg viewBox="0 0 640 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="${pal[0]}" d="M0 0h640v220H0z"/><circle cx="505" cy="58" r="29" fill="${pal[1]}"/><path d="m0 170 110-80 95 49 126-99 151 105 91-54 67 48v81H0" fill="${pal[2]}"/><path d="M0 196q100-83 220-20t220-12 200 2v54H0" fill="${pal[3]}"/><path d="M320 220q-88-25-21-53t-8-35" fill="none" stroke="${pal[1]}" stroke-width="10" opacity=".65"/>${id==='forest'?'<g fill="#286762"><path d="m85 162 32-74 32 74zm64 8 26-60 26 60zm300-23 25-60 25 60z"/></g>':id==='crystal'?'<g fill="#e9e3ff"><path d="m100 175 12-55 28 40-18 26zm330-26 12-55 28 40-18 26z"/></g>':id==='cosmos'?'<g fill="#fff0c1"><circle cx="85" cy="36" r="3"/><circle cx="210" cy="69" r="3"/><circle cx="357" cy="25" r="3"/><path d="m435 73 3-8 3 8 8 3-8 3-3 8-3-8-8-3z"/></g>':''}</svg>`;
+ const id=Object.hasOwn(scenes,value)?value:'aurora';
+ const [sky,haze,far,near,ink,landmark]=scenes[id],gradient='sky-'+(++serial);
+ const stars=Array.from({length:23},(_,i)=>`<circle cx="${(i*137)%800}" cy="${8+i*23%75}" r="${i%3?1:1.9}"/>`).join('');
+ const trees=[[-130,.38],[-115,.6],[-94,.47],[-78,.74],[80,.6],[98,1],[119,.72],[136,.48]].map(([x,k])=>`<path transform="translate(${x} 0) scale(${k})" d="M0-90L-18-46H-11L-26-17H-18L-32 5H32L18-17H26L11-46H18Z"/>`).join('');
+ return `<svg width="100%" height="100%" aria-hidden="true" focusable="false">
+ <defs><linearGradient id="${gradient}" x2="0" y2="1"><stop stop-color="${sky}"/><stop offset=".72" stop-color="${haze}"/></linearGradient></defs>
+ <rect width="100%" height="100%" fill="url(#${gradient})"/>
+ <svg width="100%" height="100%" viewBox="0 0 800 160" preserveAspectRatio="none">
+ <g fill="#fff" opacity=".72">${stars}</g>
+ <path fill="${far}" d="M0 62L53 87L113 45L169 88L230 65L297 102L352 78L415 105L529 66L612 94L735 58L800 73V160H0Z"/>
+ <path fill="${near}" d="M0 75Q112 62 211 111T473 107T800 88V160H0Z"/>
+ <path fill="${haze}" opacity=".55" d="M80 119H690L308 160H0Z"/>
+ <path fill="${ink}" d="M0 92Q94 99 167 131L326 160H0ZM800 91Q667 85 533 122L327 160H800Z"/>
+ </svg>
+ <svg x="0" width="100%" height="100%" viewBox="0 0 400 160" preserveAspectRatio="xMaxYMid meet">
+ <circle cx="132" cy="56" r="32" fill="#ffefbb" opacity=".16"/><circle cx="132" cy="56" r="23" fill="#ffefbb"/>
+ <g fill="#fff" opacity=".85"><path d="M66 19l2 8 8 2-8 2-2 8-2-8-8-2 8-2ZM337 26l2 7 7 2-7 2-2 7-2-7-7-2 7-2Z"/></g>
+ <g transform="translate(252 119)">${landmark}<g fill="${ink}">${trees}<path d="M-185 27Q-64-20 26-4L148-14V41H-185Z"/></g></g>
+ </svg></svg>`;
 }
 export function emblem(tier=0){
  const motifs=[

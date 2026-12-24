@@ -326,3 +326,77 @@ html[data-theme=dark] :is(#page-social .explorer-tabs button.active,#page-conqui
 @media(max-width:480px){
  #rank-personal-panel .badge-item{padding:.85rem;column-gap:.7rem}
 }
+
+/* Capas panorâmicas e cartão de amizade */
+#page-social .explorer-cover{height:clamp(8rem,14vw,12rem)}
+#page-social .explorer-cover>span{top:1rem;left:1rem;font-size:.76rem;letter-spacing:.02em;max-width:60%;background:#112740cc;color:white}
+#page-social .explorer-profile-body{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1rem;align-items:center;padding:0 clamp(1rem,2vw,1.6rem) 1.3rem}
+#page-social .explorer-profile-body>.social-identity{margin-top:-2rem;align-items:flex-end}
+#page-social .explorer-profile-body>.social-identity>div{padding:2.6rem 0 .25rem;min-width:0;overflow-wrap:anywhere}
+#page-social .explorer-profile-body>.social-actions{margin:1rem 0 0}
+#page-social .friend-pass{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.8rem;grid-column:1/-1;border-radius:1rem;background:var(--panel-2);padding:1rem;border:1px solid var(--line)}
+.friend-pass .social-code{display:block;font-size:1.12rem;letter-spacing:.1em;font-family:monospace;color:var(--brand);margin-top:.25rem;overflow-wrap:anywhere;user-select:all}
+#page-social .friend-pass button,#rank-league-panel .explorer-league>button{background:#197548;color:white;border-color:transparent;min-height:46px}
+html[data-theme=dark] :is(#page-social .friend-pass button,#rank-league-panel .explorer-league>button){background:#80dfbb;color:#102e26}
+#page-social .social-section-heading{margin-bottom:.85rem;flex-wrap:wrap}
+#page-social .explorer-people{grid-template-columns:repeat(auto-fill,minmax(min(100%,17rem),1fr));align-items:start}
+#page-social .explorer-person{overflow:hidden}
+#page-social .person-cover{height:5.8rem;margin:-.85rem -.85rem 0}
+#page-social .explorer-person>.social-identity{margin-top:-1.45rem;position:relative;align-items:flex-start}
+#page-social .explorer-person .explorer-avatar{width:3.8rem;height:3.8rem;flex-basis:3.8rem}
+#page-social .explorer-person .social-identity>div{padding-top:2rem;overflow-wrap:anywhere;min-width:0}
+#page-social .explorer-person .social-actions{border-top:1px solid var(--line);padding-top:.45rem;margin-top:.8rem}
+#page-social .explorer-person summary{color:var(--brand);font-size:.9rem;min-height:44px;overflow-wrap:anywhere}
+#page-social .explorer-person details{width:100%}
+#page-social .explorer-invite{position:relative}
+#page-social .explorer-invite>div{padding-right:1rem}
+#page-social .explorer-invite form{gap:1rem}
+#page-social .explorer-invite label{min-width:0}
+#page-social .explorer-invite input{width:100%}
+
+/* Liga semanal */
+#rank-league-panel .explorer-heading>div>:is(span,p){display:none}
+#rank-league-panel .explorer-heading{align-items:center;flex-wrap:wrap;margin-bottom:.75rem}
+#rank-league-panel .social-notice:empty{display:none}
+#rank-league-panel .explorer-league{--pad:clamp(1rem,2.4vw,1.6rem);padding:0 var(--pad) var(--pad);display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:1.1rem;background:var(--panel)}
+.league-sky{height:clamp(7rem,12vw,10rem);margin:0 calc(-1 * var(--pad));grid-column:1/-1}
+#rank-league-panel .league-heading{gap:.9rem;min-width:0}
+#rank-league-panel .league-heading>svg{width:clamp(3.4rem,6vw,5rem);filter:drop-shadow(0 3px 4px #11224425)}
+#rank-league-panel .league-heading h3{font-size:1.55rem;line-height:1.15;margin:.2rem 0;overflow-wrap:anywhere}
+#rank-league-panel .league-heading p,#rank-league-panel .explorer-league>p{margin:0}
+#rank-league-panel .league-stats{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+#rank-league-panel .league-stats div{background:var(--panel-2);border-radius:1rem;padding:.8rem 1.25rem}
+#rank-league-panel .league-stats strong{font-size:1.65rem;color:var(--brand)}
+#rank-league-panel .explorer-league>button{grid-area:3/2}
+#rank-league-panel .social-fine{grid-area:3/1;font-size:.9rem}
+#rank-league-panel .explorer-section h3{margin:0 0 1rem}
+#rank-league-panel .explorer-ranking li{padding:.8rem;border:0;gap:.75rem}
+#rank-league-panel .explorer-ranking li.is-me{background:color-mix(in srgb,var(--brand) 10%,var(--panel));box-shadow:inset 0 0 0 1px var(--brand)}
+#rank-league-panel .rank-position{display:grid;place-items:center;width:2rem;height:2rem;text-align:center;border-radius:50%;font-size:.9rem}
+#rank-league-panel .podium .rank-position{background:#ffe5a1;color:#71430c}
+#rank-league-panel .podium:nth-child(2) .rank-position{background:#dae5f4;color:#344963}
+#rank-league-panel .podium:nth-child(3) .rank-position{background:#ffcfab;color:#713718}
+#rank-league-panel .explorer-ranking li>strong{font-size:1.15rem;color:var(--brand)}
+#rank-league-panel .explorer-ranking .social-identity{min-width:0;overflow-wrap:anywhere}
+#rank-league-panel .explorer-ranking .social-you{order:-1}
+#rank-league-panel .explorer-ranking .rank-position{order:-2}
+@media(max-width:1060px){
+ #rank-league-panel .explorer-league{grid-template-columns:minmax(0,1fr)}
+ #rank-league-panel .explorer-league>button,#rank-league-panel .social-fine{grid-area:auto}
+ #rank-league-panel .league-stats div{text-align:center;padding:.75rem .4rem}
+}
+@media(max-width:620px){
+ #page-social .explorer-profile-body{grid-template-columns:minmax(0,1fr);gap:.85rem}
+ #page-social .explorer-profile-body>.social-actions{margin:0}
+ #page-social .explorer-profile-body button{width:100%}
+ #page-social .explorer-profile-body .explorer-avatar{flex-basis:4.6rem;width:4.6rem;height:4.6rem}
+ #page-social .explorer-profile-body>.social-identity{gap:.8rem}
+ #page-social .friend-pass{justify-content:center;text-align:center}
+ #rank-league-panel .explorer-ranking li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;padding:.75rem .4rem;gap:.35rem}
+ #rank-league-panel .explorer-ranking .social-you{grid-area:2/2;justify-self:start}
+ #rank-league-panel .explorer-ranking .social-identity{gap:.5rem}
+ #rank-league-panel .explorer-ranking .compact .explorer-avatar{width:34px;height:34px;flex-basis:34px}
+ #rank-league-panel .explorer-ranking .compact strong{font-size:.95rem}
+ #rank-league-panel .explorer-section{padding:.85rem}
+ #rank-league-panel .league-heading .section-kicker{font-size:.7rem}
+}
