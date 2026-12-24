@@ -90,7 +90,7 @@ function renderAccount(message=''){
  const keepSettingsOpen=mobileAccount.matches&&page.querySelector('.account-settings')?.open;
  setIslandAvatarAccount(session?.user?.id);
  page.innerHTML=`
-  <div class="section-heading"><h1>${staffAccount?'Minha conta institucional':'Minha conta'}</h1><p class="account-intro">Seu perfil, seus amigos e seus estudos sincronizados.</p></div>
+  <div class="section-heading orbit-heading"><h1>${staffAccount?'Minha conta institucional':'Minha conta'}</h1><p class="account-intro">${staffAccount?"Gerencie seu acesso à escola.":signedIn?"Acompanhe seus estudos e encontre seus amigos.":"Entre para salvar seu progresso e estudar com amigos."}</p><img src="./assets/mascot/mascot.webp" loading="lazy" alt="" width="96" height="105"></div>
   <details class="social-box account-tools ${signedIn?'account-connected':'account-access'}" ${!signedIn||keepMobileSyncOpen?'open':''}>
    <summary><span class="account-label-desktop">Minha conta e sincronização</span><span class="account-label-mobile">${signedIn?'Sincronização':'Acesso à conta'}</span>${signedIn?'<span class="account-label-mobile account-sync-action" hidden> · Escolher cópia</span>':''}</summary>
    <p role="status">${esc(message)}</p>
