@@ -400,3 +400,4 @@ html[data-theme=dark] :is(#page-social .friend-pass button,#rank-league-panel .e
  #rank-league-panel .explorer-section{padding:.85rem}
  #rank-league-panel .league-heading .section-kicker{font-size:.7rem}
 }
+.social-rules + .social-actions { margin-top: 1.3rem; }
