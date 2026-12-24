@@ -312,3 +312,17 @@ html[data-theme=dark] :is(#page-social .explorer-tabs button.active,#page-conqui
  #page-social .explorer-section:has(.crew-empty){padding:.85rem 1rem}
  #page-social .explorer-section:has(.crew-empty) h3{margin-bottom:.25rem}
 }
+
+/* Medalhas da coleção */
+#rank-personal-panel :is(.rank-medal,.badge-medal,.rank-card>span) {
+ width:3.65rem;height:auto;aspect-ratio:80/86;background:none;border:0;box-shadow:none;overflow:visible;
+}
+#rank-personal-panel .rank-medal {width:clamp(4rem,9vw,7rem)}
+#rank-personal-panel .rank-card>span {width:4.25rem}
+#rank-personal-panel .award-art {width:100%;height:auto;display:block;filter:drop-shadow(0 3px 2px #13254126)}
+#rank-personal-panel .badge-item:not(.earned) .award-art {filter:saturate(.54)}
+#rank-personal-panel .badge-item.earned {background:linear-gradient(115deg,color-mix(in srgb,#ffbc36 12%,var(--panel)),var(--panel))}
+@media(max-width:480px){
+ #rank-personal-panel .badge-medal{width:3rem}
+ #rank-personal-panel .badge-item{padding:.85rem;column-gap:.7rem}
+}

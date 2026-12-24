@@ -1041,15 +1041,55 @@ function renderMap(){
   </svg>`;
 }
 
-function collectionIcon(id){
- return `<svg class="home-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#nav-icon-${id}"/></svg>`;
+// Enamel illustrations share one frame. Drawing coordinates use a 40 × 40 face.
+const awardArt={
+ sprout:['mint','M20 34V18M20 25Q4 25 5 10Q20 10 20 25M20 19Q20 5 35 5Q35 19 20 19'],
+ compass:['blue','M20 4A16 16 0 1 0 20 36A16 16 0 1 0 20 4M10 30L16 16L30 10L24 24ZM16 16L24 24'],
+ rocket:['coral','M11 23Q16 5 35 5Q35 24 17 29ZM13 18L5 19L3 27L11 23M22 27L21 35L13 37L17 29M23 13a3 3 0 1 0 .1 0M10 29L5 35'],
+ shield:['violet','M20 3L35 9Q35 30 20 37Q5 30 5 9ZM20 10L23 17L30 19L23 22L20 29L17 22L10 19L17 17Z'],
+ crown:['gold','M6 29L3 11L13 18L20 5L27 18L37 11L34 29ZM8 34H32M20 17L23 21L20 25L17 21Z'],
+ recovery:['mint','M5 12L15 6L25 11L35 5V29L25 35L15 30L5 36ZM15 6V30M25 11V35'],
+ goal:['coral','M25 6A15 15 0 1 0 34 18M20 13A8 8 0 1 0 27 21M19 21L34 6M28 12V5L34 2V6H38L35 12Z'],
+ review:['blue','M4 7Q12 4 20 10Q28 4 36 7V31Q28 28 20 34Q12 28 4 31ZM20 10V34M9 14L15 16M25 16L31 14M9 21L15 23'],
+ growth:['gold','M13 27Q-1 6 20 4Q41 6 27 27ZM14 32H26M17 36H23M20 27V20L14 15M20 20L26 15'],
+ return:['violet','M6 17A15 15 0 1 1 9 30M5 6V18H16M20 12V21L26 25'],
+ step:['blue','M10 36V6Q16 2 24 7L34 6L30 14L34 22Q28 25 20 21L10 22M4 36H17'],
+ curious:['mint','M28 17A11 11 0 1 1 6 17A11 11 0 1 1 28 17M25 25L35 35M13 17H21M17 13V21'],
+ motion:['gold','M24 3L6 23H17L14 37L34 15H23Z'],
+ routine:['coral','M20 3Q34 15 32 26Q29 37 20 37Q3 35 8 16L14 21Q12 11 20 3ZM20 20Q9 34 20 37Q29 34 20 20'],
+ week:['blue','M5 10H35V34H5ZM5 17H35M12 5V12M28 5V12M13 25L18 29L27 21'],
+ horizon:['mint','M3 30L15 9L21 19L27 12L37 30ZM10 18L15 21L19 16M6 35H34'],
+ traveler:['violet','M5 20A15 15 0 1 0 35 20A15 15 0 1 0 5 20M6 20Q-8 39 22 24Q47 10 33 12M12 14L17 10'],
+ together:['coral','M20 35L5 20Q-2 3 15 7L20 12L25 7Q42 3 35 20ZM7 22H14L18 16L22 26L26 21H33'],
+ diversity:['violet','M20 3L37 12L20 21L3 12ZM4 20L20 29L36 20M4 28L20 37L36 28'],
+ practice:['blue','M6 31L9 22L28 3L37 12L18 31L4 36ZM23 8L32 17M9 22L18 31M24 35H36'],
+ recap:['mint','M9 4H31V36H9ZM14 13H26M14 19H23M15 26L19 30L26 23'],
+ finish:['gold','M10 5H30Q30 25 20 26Q10 25 10 5ZM10 9H3Q4 20 14 20M30 9H37Q36 20 26 20M20 26V33M11 35H29'],
+ orbit:['violet','M20 4L24 15L36 16L27 24L30 36L20 29L10 36L13 24L4 16L16 15Z'],
+ dedication:['coral','M5 32V24H12V32ZM17 32V17H24V32ZM29 32V10H36V32ZM5 16L18 5M10 5H18V12']
+};
+const enamel={mint:['#147569','#46dca5'],blue:['#2253ac','#5cbeff'],coral:['#b13a50','#ff9272'],gold:['#95460d','#ffa926'],violet:['#5a35b1','#b08aff']};
+function collectionIcon(id,rank=false){
+ const [tone,path]=awardArt[id],[shade,light]=enamel[tone];
+ return `<svg class="award-art" viewBox="0 0 80 86" aria-hidden="true">
+ ${rank?'<path fill="'+shade+'" stroke="'+light+'" stroke-width="2" d="M20 43L9 82L24 76L32 84L42 49L48 84L57 76L71 82L60 43Z"/>':''}
+ <g transform="translate(0 ${rank?0:6})">
+ <circle cx="40" cy="38" r="35" fill="#994e15"/>
+ <circle cx="40" cy="36" r="35" fill="#ffc452" stroke="#ffdf87" stroke-width="2"/>
+ <path d="M8 32A33 33 0 0 1 67 17L55 12L20 50Z" fill="#fff3b2"/>
+ <circle cx="40" cy="36" r="29" fill="${shade}" stroke="#ac611d" stroke-width="2"/>
+ <path d="M13 38A27 27 0 0 1 66 29Q33 22 13 45Z" fill="${light}" opacity=".65"/>
+ <circle cx="40" cy="36" r="27" fill="none" stroke="${light}" stroke-width="1.6"/>
+ <g transform="translate(20 16)" stroke-linecap="round" stroke-linejoin="round">
+ <path d="${path}" stroke="${shade}" stroke-width="6" fill="none"/>
+ <path d="${path}" stroke="#fff9dc" stroke-width="3.2" fill="none"/></g>
+ <path fill="white" d="M15 4L17 12L25 14L17 16L15 24L13 16L5 14L13 12Z"/></g></svg>`;
 }
 function renderRanks(){
- const symbols=['study','journey','missions','school','ranks'];
- const medals=['journey','missions','study','impact','routine','opportunities','study','impact','routine','missions','school','ranks','friends'];
- const p=J.progress(progress),r=J.rank(progress),next=J.ranks.find(rank=>rank.min>p.xp),pct=next?(p.xp-r.min)/(next.min-r.min)*100:100;$('rank-overview').innerHTML=`<div class="rank-medal">${collectionIcon(symbols[J.ranks.findIndex(x=>x.name===r.name)])}</div><div><span class="section-kicker">SEU RANK ATUAL · NÍVEL ${p.level}</span><h2>${r.name}</h2><p>${next?`Faltam ${next.min-p.xp} XP para ${next.name}.`:'Você chegou ao maior rank. A jornada continua nas próximas expedições.'} · Recorde de constância: ${J.streak(progress,today).best} dias</p><div class="meter"><i style="width:${pct}%"></i></div></div>`;$('rank-grid').innerHTML=J.ranks.map((rank,i)=>`<article class="rank-card ${r.name===rank.name?'current':p.xp>=rank.min?'earned':''}"><span>${collectionIcon(symbols[i])}</span><strong>${rank.name}</strong><small>${rank.min} XP · ${r.name===rank.name?'seu rank':p.xp>=rank.min?'alcançado':'a conquistar'}</small></article>`).join('');
+ const symbols=['sprout','compass','rocket','shield','crown'];
+ const p=J.progress(progress),r=J.rank(progress),next=J.ranks.find(rank=>rank.min>p.xp),pct=next?(p.xp-r.min)/(next.min-r.min)*100:100;$('rank-overview').innerHTML=`<div class="rank-medal">${collectionIcon(symbols[J.ranks.findIndex(x=>x.name===r.name)],true)}</div><div><span class="section-kicker">SEU RANK ATUAL · NÍVEL ${p.level}</span><h2>${r.name}</h2><p>${next?`Faltam ${next.min-p.xp} XP para ${next.name}.`:'Você chegou ao maior rank. A jornada continua nas próximas expedições.'} · Recorde de constância: ${J.streak(progress,today).best} dias</p><div class="meter"><i style="width:${pct}%"></i></div></div>`;$('rank-grid').innerHTML=J.ranks.map((rank,i)=>`<article class="rank-card ${r.name===rank.name?'current':p.xp>=rank.min?'earned':''}"><span>${collectionIcon(symbols[i],true)}</span><strong>${rank.name}</strong><small>${rank.min} XP · ${r.name===rank.name?'seu rank':p.xp>=rank.min?'alcançado':'a conquistar'}</small></article>`).join('');
   const missionCount=progress.events.filter(e=>e.kind==='mission').length,questions=progress.events.filter(e=>e.kind==='questao'||e.kind==='online-question').length;
-  const badges=[['✧','Primeiro passo','Conclua sua primeira missão',missionCount>=1],['⌁','Aprendiz curioso','Conclua um estudo dirigido',progress.events.some(e=>e.kind==='plano'||e.kind==='fim')],['✓','Mente em movimento','Acerte 5 questões',questions>=5],['♨','Uma nova rotina','Alcance uma sequência de 3 dias',J.streak(progress,today).best>=3],['❋','Semana de descobertas','Alcance uma sequência de 7 dias',J.streak(progress,today).best>=7],['♜','Novos horizontes','Chegue à segunda ilha',p.islandIndex>=1],['✦','Viajante estelar','Ganhe 1.800 XP',p.xp>=1800],['♡','Aprender junto','Conclua uma missão de colaboração',progress.events.some(e=>e.id.includes(':mission:colaborar'))]];
+  const badges=[['step','Primeiro passo','Conclua sua primeira missão',missionCount>=1],['curious','Aprendiz curioso','Conclua um estudo dirigido',progress.events.some(e=>e.kind==='plano'||e.kind==='fim')],['motion','Mente em movimento','Acerte 5 questões',questions>=5],['routine','Uma nova rotina','Alcance uma sequência de 3 dias',J.streak(progress,today).best>=3],['week','Semana de descobertas','Alcance uma sequência de 7 dias',J.streak(progress,today).best>=7],['horizon','Novos horizontes','Chegue à segunda ilha',p.islandIndex>=1],['traveler','Viajante estelar','Ganhe 1.800 XP',p.xp>=1800],['together','Aprender junto','Conclua uma missão de colaboração',progress.events.some(e=>e.id.includes(':mission:colaborar'))]];
   const earnedLearning=A.milestones(learner);
   badges.unshift(...[
    ['recovery','De volta à rota','Conclua um estudo da trilha de recuperação.'],
@@ -1057,8 +1097,18 @@ function renderRanks(){
    ['review','Revisão completa','Revise o exemplo e conclua a prática da mesma unidade.'],
    ['growth','Aprendi com o erro','Acerte sem pista uma questão que errou em um dia anterior.'],
    ['return','Retomada','Conclua em outro dia um estudo que ficou em andamento.']
-  ].map(([key,title,rule])=>['✦',title,rule,earnedLearning.includes(key)]));
-  $('all-badges').innerHTML=badges.map(([,name,desc,earned],i)=>`<article class="badge-item ${earned?'earned':''}"><div class="badge-medal">${collectionIcon(medals[i])}</div><strong>${name}</strong><small>${earned?'✓ Conquistada · ':''}${desc}</small></article>`).join('');$('badge-wall-count').textContent=badges.filter(b=>b[3]).length+' / '+badges.length+' conquistadas';
+  ].map(([key,title,rule])=>[key,title,rule,earnedLearning.includes(key)]));
+  const daysFor=kind=>new Set(progress.events.filter(e=>e.kind===kind).map(e=>e.date)).size;
+  const subjects=new Set(progress.events.filter(e=>e.kind==='questao').map(e=>e.id.split(':')[2]).filter(id=>A.subject(id)));
+  badges.push(
+   ['diversity','Entre mundos','Acerte questões de 3 matérias diferentes.',subjects.size>=3],
+   ['practice','Lápis em ação','Acerte 20 questões.',questions>=20],
+   ['recap','Memória ativa','Conclua revisões em 3 dias diferentes.',daysFor('resumo')>=3],
+   ['finish','Trilha de ouro','Conclua estudos dirigidos em 5 dias diferentes.',daysFor('fim')>=5],
+   ['orbit','Constelação','Complete 15 missões.',missionCount>=15],
+   ['dedication','Presença constante','Cumpra missões em 10 dias diferentes.',daysFor('mission')>=10]
+  );
+  $('all-badges').innerHTML=badges.map(([id,name,desc,earned])=>`<article class="badge-item ${earned?'earned':''}"><div class="badge-medal">${collectionIcon(id)}</div><strong>${name}</strong><small>${earned?'✓ Conquistada · ':''}${desc}</small></article>`).join('');$('badge-wall-count').textContent=badges.filter(b=>b[3]).length+' / '+badges.length+' conquistadas';
   $('recent-activity').innerHTML=progress.events.length?progress.events.slice(-10).reverse().map(e=>`<div class="activity-row"><span>${e.kind==='checkin'?'✧':'✦'}</span><div><strong>${esc(e.label)}</strong><small>${new Date(e.date+'T12:00:00').toLocaleDateString('pt-BR')} · +${e.xp} XP</small></div></div>`).join(''):'<div class="activity-empty">Seu diário começa no primeiro passo. Que tal uma missão?</div>';
 }
 function renderRewards(){
