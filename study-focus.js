@@ -1,23 +1,6 @@
 /* Study first: reuse the existing plan actions, rewards and persistence. */
 (()=>{
  const page=document.querySelector('#page-aprendizagem'),header=page.querySelector('.learning-header');
- function studyIcon(subject){
-  const paths={
-   matematica:'<path d="M5 7h8M9 3v8m7 4 5 5m0-5-5 5M4 17h7m-7 4h7"/>',
-   portugues:'<path d="M3 5c4-2 7-1 9 1 2-2 5-3 9-1v14c-4-2-7-1-9 1-2-2-5-3-9-1Z M12 6v14"/>',
-   ciencias:'<path d="M19 4C8 3 2 9 6 16s14 1 13-12Z M5 20 15 9m-5 6h6m-6 0v-4"/>',
-   historia:'<path d="M5 3h14M5 21h14M7 3v4l10 10v4M17 3v4 0L7 17v4"/>',
-   geografia:'<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>',
-   ingles:'<path d="M4 4h16v12H9l-5 4Z M8 8h8M8 12h5"/>',
-   artes:'<path d="M12 3a9 9 0 1 0 0 18h2c2 0 3-3 1-4s-1-3 1-3h2c5 0 4-11-6-11Z"/><circle cx="7" cy="11" r=".8"/><circle cx="10" cy="7" r=".8"/><circle cx="15" cy="7" r=".8"/>',
-   'educacao-fisica':'<path d="M2 12h5l3-8 4 16 3-8h5"/>',
-   fisica:'<ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/>',
-   quimica:'<path d="M9 3h6m-5 0v7L4 20h16l-6-10V3M7 15h10"/>',
-   filosofia:'<path d="m12 3 9 9-9 9-9-9Z M9 12h6"/>',
-   sociologia:'<circle cx="9" cy="8" r="3"/><path d="M3 21v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m2 4a5 5 0 0 1 3 4v2"/>'
-  };
-  return '<svg class="study-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+(paths[subject]||paths.filosofia)+'</svg>';
- }
  const icons={
   arrow:'M4 12h16m-7-7 7 7-7 7',
   back:'M20 12H4l7-7m-7 7 7 7',

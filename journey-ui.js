@@ -21,7 +21,7 @@ function showPlan(){
  requestAnimationFrame(()=>{if(state.page==='jornada')panel.scrollIntoView({block:'start',behavior:'instant'});});
 }
 $('home-welcome').after(invite);
-$('page-perfil').querySelector('.profile-intro').insertAdjacentHTML('afterend',`<div class="journey-settings">${button('edit',icon('journey')+' Preferências de estudo')}</div>`);
+$('page-perfil').querySelector('.profile-tools').insertAdjacentHTML('afterbegin',`<div class="journey-settings">${button('edit',icon('journey')+' Preferências de estudo')}</div>`);
 document.body.append(modal);
 
 let owner,epoch=0,revision=0,status='loading',prefs=clean(),saving=false,targets=[];
